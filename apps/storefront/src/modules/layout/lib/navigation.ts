@@ -39,3 +39,17 @@ export function countCartItems(
 ) {
   return (cart?.items ?? []).reduce((total, item) => total + item.quantity, 0)
 }
+
+export function markCurrentLink(
+  links: NavigationLink[],
+  pathname: string | null
+): NavigationLink[] {
+  return links.map((link) => ({
+    ...link,
+    current:
+      pathname !== null &&
+      (pathname === link.href || pathname.startsWith(`${link.href}/`))
+        ? true
+        : undefined,
+  }))
+}

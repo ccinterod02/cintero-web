@@ -45,5 +45,24 @@
         "description": "Concretamos contigo el pago y la entrega, y la imprimimos."
       }
     }
+  },
+  "Catalog": {
+    "metaTitle": "Catálogo · cintero3d",
+    "metaDescription": "Figuras y decoración impresas en 3D.",
+    "categoryMetaTitle": "{name} · cintero3d",
+    "titleStart": "Figuras y ",
+    "titleAccent": "decoración",
+    "pieceCount": "{count, plural, one {# pieza} other {# piezas}}",
+    "categoriesLabel": "Categorías",
+    "all": "Todo",
+    "sortNavigation": "Ordenar",
+    "sortLabel": "Ordenar: {option}",
+    "sort": {
+      "created_at": "Novedades",
+      "price_asc": "Precio: de menor a mayor",
+      "price_desc": "Precio: de mayor a menor"
+    },
+    "loadMore": "Ver más piezas",
+    "empty": "Todavía no hay piezas en esta categoría."
   }
 }

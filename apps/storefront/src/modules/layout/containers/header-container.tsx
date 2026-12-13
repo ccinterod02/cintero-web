@@ -1,4 +1,4 @@
-import { Header } from "@components/organisms/header"
+import { CurrentLinkHeader } from "@modules/layout/containers/current-link-header"
 import { retrieveCart } from "@lib/data/cart"
 import { listCategories } from "@lib/data/categories"
 import {
@@ -15,7 +15,7 @@ export async function HeaderContainer({ countryCode }: { countryCode: string }) 
   ])
 
   return (
-    <Header
+    <CurrentLinkHeader
       homeHref={`/${countryCode}`}
       navigationLabel={t("navigation")}
       menuLabel={t("menu")}

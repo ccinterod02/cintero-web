@@ -2,33 +2,26 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getCategoryByHandle } from "@lib/data/categories"
-import CategoryTemplate from "@modules/categories/templates"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
-import { parseOptionValueIds } from "@lib/util/product-option-filters"
+import { CatalogContainer } from "@modules/store/containers/catalog-container"
+import { parsePage, parseSortBy } from "@modules/store/lib/catalog"
+import { getTranslations } from "next-intl/server"
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
-  searchParams: Promise<
-    Record<string, string | string[] | undefined> & {
-      sortBy?: SortOptions
-      page?: string
-      optionValueIds?: string | string[]
-    }
-  >
+  searchParams: Promise<{ sortBy?: string; page?: string }>
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
+  const t = await getTranslations("Catalog")
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | Medusa Store"
-
-    const description = productCategory.description ?? `${title} category.`
+    const title = t("categoryMetaTitle", { name: productCategory.name })
 
     return {
-      title: `${title} | Medusa Store`,
-      description,
+      title,
+      description: productCategory.description || title,
       alternates: {
         canonical: `${params.category.join("/")}`,
       },
@@ -39,10 +32,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage(props: Props) {
-  const searchParams = await props.searchParams
-  const params = await props.params
-  const { sortBy, page } = searchParams
-  const optionValueIds = parseOptionValueIds(searchParams)
+  const [params, { sortBy, page }] = await Promise.all([
+    props.params,
+    props.searchParams,
+  ])
 
   const productCategory = await getCategoryByHandle(params.category)
 
@@ -51,12 +44,11 @@ export default async function CategoryPage(props: Props) {
   }
 
   return (
-    <CategoryTemplate
-      category={productCategory}
-      sortBy={sortBy}
-      page={page}
+    <CatalogContainer
       countryCode={params.countryCode}
-      optionValueIds={optionValueIds}
+      sortBy={parseSortBy(sortBy)}
+      page={parsePage(page)}
+      category={productCategory}
     />
   )
 }

@@ -3,6 +3,7 @@ import {
   buildFooterLinks,
   buildNavigationLinks,
   countCartItems,
+  markCurrentLink,
 } from "./navigation"
 
 describe("buildNavigationLinks", () => {
@@ -60,5 +61,33 @@ describe("countCartItems", () => {
 
   it("sums the quantities of the items", () => {
     expect(countCartItems({ items: [{ quantity: 2 }, { quantity: 3 }] })).toBe(5)
+  })
+})
+
+describe("markCurrentLink", () => {
+  const links = [
+    { label: "Figuras", href: "/es/categories/figuras" },
+    { label: "Novedades", href: "/es/store" },
+  ]
+
+  it("marks the link whose href equals the pathname", () => {
+    expect(markCurrentLink(links, "/es/store").map((link) => link.current)).toEqual([
+      undefined,
+      true,
+    ])
+  })
+
+  it("marks a link when the pathname is below its href", () => {
+    expect(
+      markCurrentLink(links, "/es/categories/figuras/dragones")[0].current
+    ).toBe(true)
+  })
+
+  it("does not match a sibling that only shares a prefix", () => {
+    expect(markCurrentLink(links, "/es/storefront")[1].current).toBeUndefined()
+  })
+
+  it("marks nothing without a pathname", () => {
+    expect(markCurrentLink(links, null).some((link) => link.current)).toBe(false)
   })
 })
