@@ -1,0 +1,9 @@
+{
+  "Product": {
+    "color": "Color",
+    "quantity": "Cantidad",
+    "decreaseQuantity": "Quitar una",
+    "increaseQuantity": "Añadir una",
+    "addToCart": "Añadir al carrito"
+  }
+}

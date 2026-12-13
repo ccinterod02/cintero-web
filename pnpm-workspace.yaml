@@ -4,6 +4,7 @@ packages:
 
 # pnpm 11+
 allowBuilds:
+  "@parcel/watcher": false
   "@medusajs/telemetry": true
   "@swc/core": true
   "esbuild": true

@@ -1,3 +1,4 @@
+const createNextIntlPlugin = require("next-intl/plugin")
 const checkEnvVariables = require("./check-env-variables")
 
 checkEnvVariables()
@@ -76,4 +77,6 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
+
+module.exports = withNextIntl(nextConfig)
