@@ -1,0 +1,21 @@
+packages:
+  - "apps/**"
+  - "!apps/backend/.medusa/**"
+
+# pnpm 11+
+allowBuilds:
+  "@medusajs/telemetry": true
+  "@swc/core": true
+  "esbuild": true
+  "msgpackr-extract": true
+  "protobufjs": false
+  "unrs-resolver": true
+
+overrides:
+  "@types/react": "^19.3.3"
+  "@types/react-dom": "^19.3.0"
+  "tsconfig-paths": "^4.2.0"
+
+# pnpm 10.x
+onlyBuiltDependencies:
+  - "@medusajs/telemetry"
