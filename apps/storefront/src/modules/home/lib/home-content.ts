@@ -1,0 +1,54 @@
+import type { ProductCardProps } from "@components/molecules/product-card"
+import { getProductPrice } from "@lib/util/get-product-price"
+import type { HttpTypes } from "@medusajs/types"
+
+const tones = ["sand", "rose", "sand", "ink"] as const
+
+export function toCategoryTiles({
+  countryCode,
+  categories,
+  actionLabel,
+}: {
+  countryCode: string
+  categories: { name: string; handle: string }[]
+  actionLabel: string
+}) {
+  return categories.map((category, index) => ({
+    title: category.name,
+    href: `/${countryCode}/categories/${category.handle}`,
+    actionLabel,
+    tone: tones[index % tones.length],
+  }))
+}
+
+export function toProductCards({
+  countryCode,
+  locale,
+  products,
+}: {
+  countryCode: string
+  locale: string
+  products: HttpTypes.StoreProduct[]
+}): ProductCardProps[] {
+  return products.map((product) => {
+    const price = product.variants?.length
+      ? getProductPrice({ product }).cheapestPrice
+      : null
+
+    return {
+      title: product.title,
+      href: `/${countryCode}/products/${product.handle}`,
+      categoryLabel: product.categories?.[0]?.name,
+      image: product.thumbnail
+        ? { src: product.thumbnail, alt: product.title }
+        : undefined,
+      price: price
+        ? {
+            amount: price.calculated_price_number,
+            currencyCode: price.currency_code,
+            locale,
+          }
+        : undefined,
+    }
+  })
+}

@@ -5,5 +5,45 @@
     "decreaseQuantity": "Quitar una",
     "increaseQuantity": "Añadir una",
     "addToCart": "Añadir al carrito"
+  },
+  "Layout": {
+    "navigation": "Principal",
+    "menu": "Menú",
+    "cart": "Carrito ({count})",
+    "news": "Novedades",
+    "footerNavigation": "Pie",
+    "howItWorks": "Cómo funciona",
+    "contact": "Contacto",
+    "privacy": "Privacidad"
+  },
+  "Home": {
+    "metaTitle": "cintero3d · Objetos impresos en 3D",
+    "metaDescription": "Figuras y decoración impresas en 3D bajo pedido.",
+    "heroHeadlineStart": "Objetos impresos en 3D para casas con ",
+    "heroHeadlineAccent": "carácter",
+    "heroHeadlineEnd": ".",
+    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos solo cuando las pides.",
+    "heroPrimaryAction": "Ver el catálogo",
+    "heroSecondaryAction": "Cómo funciona",
+    "exploreTitle": "Explora",
+    "exploreAction": "Ver piezas →",
+    "newsTitle": "Novedades",
+    "newsAction": "Ver todo",
+    "stepsTitleStart": "Así ",
+    "stepsTitleAccent": "funciona",
+    "steps": {
+      "choose": {
+        "title": "Eliges tu pieza",
+        "description": "La que más te guste del catálogo."
+      },
+      "order": {
+        "title": "Nos haces el pedido",
+        "description": "Sin pagar nada en la web."
+      },
+      "contact": {
+        "title": "Te contactamos",
+        "description": "Concretamos contigo el pago y la entrega, y la imprimimos."
+      }
+    }
   }
 }
