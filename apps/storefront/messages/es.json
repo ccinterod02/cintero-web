@@ -98,5 +98,44 @@
     "continueShopping": "Seguir comprando",
     "empty": "Tu carrito está vacío.",
     "emptyAction": "Ver el catálogo"
+  },
+  "Checkout": {
+    "metaTitle": "Finalizar pedido · cintero3d",
+    "backToCart": "Volver al carrito",
+    "home": "cintero3d",
+    "titleStart": "Finalizar ",
+    "titleAccent": "pedido",
+    "summaryTitle": "Tu pedido",
+    "detailsLabel": "Ver resumen ({count, plural, one {# pieza} other {# piezas}})",
+    "quantityUnits": "{count} ud.",
+    "total": "Total",
+    "legend": "Tus datos",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "name": "Nombre y apellidos",
+    "phone": "Teléfono",
+    "phoneHint": "Te llamamos o escribimos aquí para concretar el pedido.",
+    "note": "No pagas nada ahora. Cuando recibamos tu pedido te contactamos para concretar el pago y la entrega.",
+    "privacyStart": "He leído y acepto la ",
+    "privacyLink": "política de privacidad",
+    "privacyEnd": ".",
+    "submit": "Enviar pedido",
+    "submitError": "No se ha podido enviar el pedido. Inténtalo de nuevo.",
+    "errors": {
+      "email": {
+        "required": "Escribe tu email.",
+        "invalid": "Escribe un email válido."
+      },
+      "name": {
+        "required": "Escribe tu nombre y apellidos."
+      },
+      "phone": {
+        "required": "Escribe tu teléfono.",
+        "invalid": "Escribe un teléfono con al menos 9 dígitos."
+      },
+      "privacy": {
+        "required": "Debes aceptar la política de privacidad."
+      }
+    }
   }
 }
