@@ -20,6 +20,17 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        surface: "#F3EEE5",
+        "surface-raised": "#FFFFFF",
+        "surface-sand": "#E2D5C0",
+        ink: "#13221D",
+        "ink-muted": "#4F5B56",
+        cobalt: "#2A44D4",
+        "on-cobalt": "#FFFFFF",
+        rose: {
+          DEFAULT: "#F2B8C6",
+        },
+        danger: "#B3261E",
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -35,6 +46,9 @@ module.exports = {
         },
       },
       borderRadius: {
+        sm: "4px",
+        md: "6px",
+        lg: "8px",
         none: "0px",
         soft: "2px",
         base: "4px",
@@ -56,18 +70,17 @@ module.exports = {
       },
       fontSize: {
         "3xl": "2rem",
+        "display-xl": ["72px", { lineHeight: "76px", fontWeight: "600" }],
+        "display-l": ["40px", { lineHeight: "44px", fontWeight: "600" }],
+        "display-m": ["24px", { lineHeight: "30px", fontWeight: "600" }],
+        price: ["22px", { lineHeight: "28px", fontWeight: "600" }],
+        "body-l": ["19px", { lineHeight: "30px", fontWeight: "400" }],
+        body: ["16px", { lineHeight: "24px", fontWeight: "400" }],
+        label: ["13px", { lineHeight: "16px", fontWeight: "600" }],
       },
       fontFamily: {
-        sans: [
-          "Inter",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Ubuntu",
-          "sans-serif",
-        ],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
       keyframes: {
         ring: {
