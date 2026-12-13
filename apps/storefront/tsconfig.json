@@ -19,6 +19,9 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
+      "@components/*": [
+        "./src/components/*"
+      ],
       "@lib/*": [
         "./src/lib/*"
       ],
