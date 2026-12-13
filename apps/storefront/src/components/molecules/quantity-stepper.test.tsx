@@ -63,4 +63,13 @@ describe("QuantityStepper", () => {
     expect(increase).toBeDisabled()
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it("disables both buttons when disabled", () => {
+    render(
+      <QuantityStepper {...labels} value={2} onChange={vi.fn()} disabled />
+    )
+
+    expect(screen.getByRole("button", { name: "Añadir una" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Quitar una" })).toBeDisabled()
+  })
 })

@@ -8,6 +8,7 @@ type QuantityStepperProps = {
   onChange: (value: number) => void
   min?: number
   max?: number
+  disabled?: boolean
   className?: string
 }
 
@@ -22,6 +23,7 @@ export function QuantityStepper({
   onChange,
   min = 1,
   max = 99,
+  disabled = false,
   className,
 }: QuantityStepperProps) {
   return (
@@ -36,7 +38,7 @@ export function QuantityStepper({
       <button
         type="button"
         aria-label={decreaseLabel}
-        disabled={value <= min}
+        disabled={disabled || value <= min}
         onClick={() => onChange(value - 1)}
         className={stepClasses}
       >
@@ -48,7 +50,7 @@ export function QuantityStepper({
       <button
         type="button"
         aria-label={increaseLabel}
-        disabled={value >= max}
+        disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
         className={stepClasses}
       >
