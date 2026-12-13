@@ -1,21 +1,36 @@
 import { retrieveCart } from "@lib/data/cart"
-import { retrieveCustomer } from "@lib/data/customer"
-import CartTemplate from "@modules/cart/templates"
+import { CartContainer } from "@modules/cart/containers/cart-container"
+import { toCartLines, toCartSummary } from "@modules/cart/lib/cart-view"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Cart",
-  description: "View your cart",
+type Props = {
+  params: Promise<{ countryCode: string }>
 }
 
-export default async function Cart() {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Cart")
+
+  return { title: t("metaTitle") }
+}
+
+export default async function Cart(props: Props) {
+  const { countryCode } = await props.params
   const cart = await retrieveCart().catch((error) => {
     console.error(error)
     return notFound()
   })
 
-  const customer = await retrieveCustomer()
-
-  return <CartTemplate cart={cart} customer={customer} />
+  return (
+    <CartContainer
+      lines={toCartLines(cart, countryCode)}
+      summary={
+        cart
+          ? toCartSummary(cart)
+          : { subtotal: 0, total: 0, currencyCode: "eur" }
+      }
+      countryCode={countryCode}
+    />
+  )
 }
