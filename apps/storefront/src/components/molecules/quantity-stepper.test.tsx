@@ -40,6 +40,17 @@ describe("QuantityStepper", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it("stops at 99 when no maximum is given", async () => {
+    const onChange = vi.fn()
+    render(<QuantityStepper {...labels} value={99} onChange={onChange} />)
+
+    const increase = screen.getByRole("button", { name: "Añadir una" })
+    await userEvent.click(increase)
+
+    expect(increase).toBeDisabled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it("does not go above the maximum", async () => {
     const onChange = vi.fn()
     render(

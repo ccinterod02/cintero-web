@@ -54,6 +54,22 @@ describe("ColorSwatchGroup", () => {
     expect(onChange).toHaveBeenCalledWith("blue")
   })
 
+  it("checks nothing when the value is not one of the colors", () => {
+    render(
+      <ColorSwatchGroup
+        label="Color"
+        options={colors}
+        value="green"
+        onChange={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole("group", { name: "Color:" })).toBeInTheDocument()
+    expect(
+      screen.getAllByRole("radio").filter((radio) => (radio as HTMLInputElement).checked)
+    ).toHaveLength(0)
+  })
+
   it("paints each swatch with its color", () => {
     const { container } = render(
       <ColorSwatchGroup
