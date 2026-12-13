@@ -4,7 +4,21 @@
     "quantity": "Cantidad",
     "decreaseQuantity": "Quitar una",
     "increaseQuantity": "Añadir una",
-    "addToCart": "Añadir al carrito"
+    "addToCart": "Añadir al carrito",
+    "adding": "Añadiendo…",
+    "addError": "No se ha podido añadir al carrito. Inténtalo de nuevo.",
+    "selectionUnavailable": "Esta combinación no está disponible.",
+    "outOfStock": "Agotado.",
+    "breadcrumb": "Ruta",
+    "galleryThumbnail": "Ver foto {number}",
+    "details": "Detalles",
+    "detailMaterial": "Material",
+    "detailDimensions": "Tamaño",
+    "detailWeight": "Peso",
+    "dimensionsValue": "{length} × {width} × {height} cm",
+    "weightValue": "{value} g",
+    "relatedTitleStart": "También te puede ",
+    "relatedTitleAccent": "gustar"
   },
   "Layout": {
     "navigation": "Principal",

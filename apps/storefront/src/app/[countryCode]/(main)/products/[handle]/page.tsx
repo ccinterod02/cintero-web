@@ -2,7 +2,9 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
-import ProductTemplate from "@modules/products/templates"
+import { ProductContainer } from "@modules/products/containers/product-container"
+import { RelatedProductsContainer } from "@modules/products/containers/related-products-container"
+import { Suspense } from "react"
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "@lib/util/inventory"
 import {
@@ -15,6 +17,9 @@ import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
 }
+
+const PRODUCT_PAGE_FIELDS =
+  "*variants.calculated_price,+variants.inventory_quantity,*variants.images,*variants.options,+metadata,+tags,*categories,*options,*options.values,*images"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -113,7 +118,7 @@ export default async function ProductPage(props: Props) {
 
   const pricedProduct = await listProducts({
     countryCode: params.countryCode,
-    queryParams: { handle: params.handle },
+    queryParams: { handle: params.handle, fields: PRODUCT_PAGE_FIELDS },
   }).then(({ response }) => response.products[0])
 
   if (!pricedProduct) {
@@ -135,10 +140,17 @@ export default async function ProductPage(props: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <ProductTemplate
+      <ProductContainer
         product={pricedProduct}
-        region={region}
         countryCode={params.countryCode}
+        related={
+          <Suspense fallback={null}>
+            <RelatedProductsContainer
+              product={pricedProduct}
+              countryCode={params.countryCode}
+            />
+          </Suspense>
+        }
       />
     </>
   )
