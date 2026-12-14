@@ -8,7 +8,6 @@ const fileBackendUrl = "https://files.example.invalid/static"
 process.env.FILE_BACKEND_URL = fileBackendUrl
 
 medusaIntegrationTestRunner({
-  inApp: true,
   testSuite: ({ api, getContainer }) => {
     describe("uploaded file urls", () => {
       let headers: Record<string, string>

@@ -7,7 +7,6 @@ import arrangedDelivery from "../../src/migration-scripts/storefront-delivery-op
 jest.setTimeout(120 * 1000)
 
 medusaIntegrationTestRunner({
-  inApp: true,
   testSuite: ({ api, getContainer }) => {
     describe("arranged delivery option", () => {
       let headers: Record<string, string>
@@ -30,7 +29,7 @@ medusaIntegrationTestRunner({
           fields: ["id", "stock_locations.id"],
         })
         salesChannelId = salesChannels.find(
-          (channel) => channel.stock_locations.length > 0,
+          (channel) => (channel.stock_locations ?? []).length > 0,
         )!.id
 
         const { data: keys } = await query.graph({
@@ -40,7 +39,9 @@ medusaIntegrationTestRunner({
         })
         headers = {
           "x-publishable-api-key": keys.find((key) =>
-            key.sales_channels.some((channel) => channel.id === salesChannelId),
+            (key.sales_channels ?? []).some(
+              (channel) => channel?.id === salesChannelId,
+            ),
           )!.token,
         }
 
