@@ -24,10 +24,10 @@ const toOptionsLabel = (variantTitle: string | null | undefined) =>
 
 export function toCartLines(
   cart: CartLike,
-  countryCode: string
+  countryCode: string,
 ): CartLineData[] {
   const items = [...(cart?.items ?? [])].sort((a, b) =>
-    (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+    (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1,
   )
 
   return items.map((item) => {

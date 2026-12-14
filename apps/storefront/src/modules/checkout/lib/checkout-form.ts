@@ -21,7 +21,7 @@ const COUNTRY_CODE = "es"
 const digitCount = (value: string) => value.replace(/\D/g, "").length
 
 export function validateCheckoutForm(
-  values: CheckoutFormValues
+  values: CheckoutFormValues,
 ): CheckoutFormErrors {
   const errors: CheckoutFormErrors = {}
   const email = values.email.trim()
@@ -61,7 +61,7 @@ export function splitFullName(fullName: string) {
 }
 
 export function buildCartUpdate(
-  values: CheckoutFormValues
+  values: CheckoutFormValues,
 ): HttpTypes.StoreUpdateCart {
   const { firstName, lastName } = splitFullName(values.name)
   const address = {

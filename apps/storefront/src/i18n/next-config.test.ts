@@ -18,7 +18,7 @@ describe("next.config", () => {
 
   it("points next-intl at the request config", () => {
     expect(config.turbopack?.resolveAlias?.["next-intl/config"]).toBe(
-      "./src/i18n/request.ts"
+      "./src/i18n/request.ts",
     )
   })
 
@@ -31,7 +31,7 @@ describe("next.config", () => {
     expect(config.images?.unoptimized).toBe(true)
     expect(await config.rewrites?.()).toHaveProperty("beforeFiles")
     expect(await config.headers?.()).toEqual(
-      expect.arrayContaining([expect.objectContaining({ source: "/:path*" })])
+      expect.arrayContaining([expect.objectContaining({ source: "/:path*" })]),
     )
   })
 })

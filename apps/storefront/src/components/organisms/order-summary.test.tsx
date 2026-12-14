@@ -62,7 +62,9 @@ describe("OrderSummaryDetails", () => {
     const details = container.querySelector("details")
     expect(details).not.toHaveAttribute("open")
     const summary = container.querySelector("summary")!
-    expect(within(summary).getByText("Ver resumen (3 piezas)")).toBeInTheDocument()
+    expect(
+      within(summary).getByText("Ver resumen (3 piezas)"),
+    ).toBeInTheDocument()
     expect(within(summary).getByText(/68,00/)).toBeInTheDocument()
   })
 

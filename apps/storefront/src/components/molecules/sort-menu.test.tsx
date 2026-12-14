@@ -22,7 +22,10 @@ describe("SortMenu", () => {
     render(<SortMenu {...props} />)
 
     expect(
-      screen.getByRole("link", { name: "Precio: de menor a mayor", hidden: true })
+      screen.getByRole("link", {
+        name: "Precio: de menor a mayor",
+        hidden: true,
+      }),
     ).toHaveAttribute("href", "/es/store?sortBy=price_asc")
   })
 
@@ -30,7 +33,7 @@ describe("SortMenu", () => {
     render(<SortMenu {...props} />)
 
     expect(
-      screen.getByRole("link", { name: "Novedades", hidden: true })
+      screen.getByRole("link", { name: "Novedades", hidden: true }),
     ).toHaveAttribute("aria-current", "true")
   })
 })

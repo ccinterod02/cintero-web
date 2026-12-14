@@ -21,7 +21,7 @@ describe("Header", () => {
 
     expect(screen.getByRole("link", { name: "cintero3d" })).toHaveAttribute(
       "href",
-      "/es"
+      "/es",
     )
   })
 
@@ -35,12 +35,11 @@ describe("Header", () => {
       "Decoración",
       "Novedades",
     ])
-    expect(within(navigation).getByRole("link", { name: "Figuras" })).toHaveAttribute(
-      "aria-current",
-      "page"
-    )
     expect(
-      within(navigation).getByRole("link", { name: "Decoración" })
+      within(navigation).getByRole("link", { name: "Figuras" }),
+    ).toHaveAttribute("aria-current", "page")
+    expect(
+      within(navigation).getByRole("link", { name: "Decoración" }),
     ).not.toHaveAttribute("aria-current")
   })
 
@@ -49,9 +48,11 @@ describe("Header", () => {
 
     expect(screen.getByRole("link", { name: "Carrito (2)" })).toHaveAttribute(
       "href",
-      "/es/cart"
+      "/es/cart",
     )
-    expect(screen.getByText("2", { selector: "[data-cart-count]" })).toBeInTheDocument()
+    expect(
+      screen.getByText("2", { selector: "[data-cart-count]" }),
+    ).toBeInTheDocument()
   })
 
   it("shows no count badge when the cart is empty", () => {
@@ -59,7 +60,7 @@ describe("Header", () => {
       <Header
         {...props}
         cart={{ href: "/es/cart", label: "Carrito (0)", count: 0 }}
-      />
+      />,
     )
 
     expect(container.querySelector("[data-cart-count]")).toBeNull()

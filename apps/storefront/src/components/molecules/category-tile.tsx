@@ -27,7 +27,7 @@ export function CategoryTile({
       href={href}
       className={clsx(
         "flex min-h-[150px] flex-col justify-between rounded-lg p-6 no-underline hover:text-inherit hover:opacity-90",
-        toneClasses[tone]
+        toneClasses[tone],
       )}
     >
       <span className="font-display text-[30px] font-semibold leading-tight">

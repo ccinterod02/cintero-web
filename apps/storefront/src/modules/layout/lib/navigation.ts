@@ -35,14 +35,14 @@ export function buildFooterLinks({
 }
 
 export function countCartItems(
-  cart: { items?: { quantity: number }[] | null } | null
+  cart: { items?: { quantity: number }[] | null } | null,
 ) {
   return (cart?.items ?? []).reduce((total, item) => total + item.quantity, 0)
 }
 
 export function markCurrentLink(
   links: NavigationLink[],
-  pathname: string | null
+  pathname: string | null,
 ): NavigationLink[] {
   return links.map((link) => ({
     ...link,

@@ -8,7 +8,7 @@ describe("Button", () => {
     render(<Button>Añadir al carrito</Button>)
 
     expect(
-      screen.getByRole("button", { name: "Añadir al carrito" })
+      screen.getByRole("button", { name: "Añadir al carrito" }),
     ).toHaveAttribute("type", "button")
   })
 
@@ -17,7 +17,7 @@ describe("Button", () => {
     render(
       <form onSubmit={onSubmit}>
         <Button type="submit">Enviar pedido</Button>
-      </form>
+      </form>,
     )
 
     await userEvent.click(screen.getByRole("button", { name: "Enviar pedido" }))
@@ -30,7 +30,7 @@ describe("Button", () => {
     render(
       <Button disabled onClick={onClick}>
         Continuar
-      </Button>
+      </Button>,
     )
 
     await userEvent.click(screen.getByRole("button", { name: "Continuar" }))
@@ -43,16 +43,16 @@ describe("Button", () => {
       <>
         <Button>Ver el catálogo</Button>
         <Button variant="secondary">Ver más piezas</Button>
-      </>
+      </>,
     )
 
     expect(screen.getByRole("button", { name: "Ver el catálogo" })).toHaveClass(
       "bg-cobalt",
-      "text-on-cobalt"
+      "text-on-cobalt",
     )
     expect(screen.getByRole("button", { name: "Ver más piezas" })).toHaveClass(
       "border-ink",
-      "bg-transparent"
+      "bg-transparent",
     )
   })
 

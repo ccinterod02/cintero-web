@@ -9,13 +9,13 @@ describe("Breadcrumb", () => {
         label="Ruta"
         items={[{ label: "Figuras", href: "/es/categories/figuras" }]}
         current="Dragón"
-      />
+      />,
     )
 
     expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Figuras" })).toHaveAttribute(
       "href",
-      "/es/categories/figuras"
+      "/es/categories/figuras",
     )
     expect(screen.getByText("Dragón")).toHaveAttribute("aria-current", "page")
   })

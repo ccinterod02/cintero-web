@@ -12,7 +12,7 @@ describe("Footer", () => {
           { label: "Contacto", href: "/es/contacto" },
           { label: "Privacidad", href: "/es/privacidad" },
         ]}
-      />
+      />,
     )
 
     expect(screen.getByRole("contentinfo")).toHaveTextContent("cintero3d")
@@ -20,7 +20,7 @@ describe("Footer", () => {
     expect(
       within(navigation)
         .getAllByRole("link")
-        .map((link) => [link.textContent, link.getAttribute("href")])
+        .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
       ["Cómo funciona", "/es/como-funciona"],
       ["Contacto", "/es/contacto"],

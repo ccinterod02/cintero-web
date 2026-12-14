@@ -10,7 +10,7 @@ export type OrderConfirmationData = {
 
 export function toOrderConfirmation(
   order: HttpTypes.StoreOrder,
-  countryCode: string
+  countryCode: string,
 ): OrderConfirmationData {
   return {
     displayId: order.display_id ?? order.id,

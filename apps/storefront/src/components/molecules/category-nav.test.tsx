@@ -16,7 +16,7 @@ describe("CategoryNav", () => {
     render(<CategoryNav {...props} />)
 
     expect(
-      screen.getByRole("navigation", { name: "Categorías" })
+      screen.getByRole("navigation", { name: "Categorías" }),
     ).toBeInTheDocument()
   })
 
@@ -25,11 +25,11 @@ describe("CategoryNav", () => {
 
     expect(screen.getByRole("link", { name: "Todo" })).toHaveAttribute(
       "href",
-      "/es/store"
+      "/es/store",
     )
     expect(screen.getByRole("link", { name: "Macetas" })).toHaveAttribute(
       "href",
-      "/es/categories/macetas"
+      "/es/categories/macetas",
     )
   })
 
@@ -38,10 +38,10 @@ describe("CategoryNav", () => {
 
     expect(screen.getByRole("link", { name: "Todo" })).toHaveAttribute(
       "aria-current",
-      "page"
+      "page",
     )
     expect(screen.getByRole("link", { name: "Figuras" })).not.toHaveAttribute(
-      "aria-current"
+      "aria-current",
     )
   })
 })

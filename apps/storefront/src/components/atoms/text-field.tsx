@@ -32,7 +32,7 @@ export function TextField({
         aria-describedby={describedBy}
         className={clsx(
           "h-12 rounded-md border bg-surface-raised px-3 font-sans text-base text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
-          error ? "border-danger" : "border-ink"
+          error ? "border-danger" : "border-ink",
         )}
       />
       {hint && (

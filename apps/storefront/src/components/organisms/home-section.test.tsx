@@ -7,23 +7,28 @@ describe("HomeSection", () => {
     render(
       <HomeSection title="Explora">
         <p>Contenido</p>
-      </HomeSection>
+      </HomeSection>,
     )
 
-    expect(screen.getByRole("heading", { level: 2, name: "Explora" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Explora" }),
+    ).toBeInTheDocument()
     expect(screen.getByText("Contenido")).toBeInTheDocument()
   })
 
   it("shows the action link when given one", () => {
     render(
-      <HomeSection title="Novedades" action={{ label: "Ver todo", href: "/es/store" }}>
+      <HomeSection
+        title="Novedades"
+        action={{ label: "Ver todo", href: "/es/store" }}
+      >
         <p>Contenido</p>
-      </HomeSection>
+      </HomeSection>,
     )
 
     expect(screen.getByRole("link", { name: "Ver todo" })).toHaveAttribute(
       "href",
-      "/es/store"
+      "/es/store",
     )
   })
 
@@ -31,7 +36,7 @@ describe("HomeSection", () => {
     render(
       <HomeSection title="Explora">
         <p>Contenido</p>
-      </HomeSection>
+      </HomeSection>,
     )
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument()

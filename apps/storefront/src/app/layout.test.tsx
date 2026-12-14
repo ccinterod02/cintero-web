@@ -22,9 +22,7 @@ vi.mock("@lib/util/env", () => ({
 }))
 
 async function renderLayout() {
-  return renderToStaticMarkup(
-    await RootLayout({ children: <p>Contenido</p> })
-  )
+  return renderToStaticMarkup(await RootLayout({ children: <p>Contenido</p> }))
 }
 
 describe("RootLayout", () => {
@@ -38,7 +36,7 @@ describe("RootLayout", () => {
     expect(html).toContain('lang="es"')
     expect(html).toContain('class="display-font sans-font"')
     expect(html).toContain(
-      '<body class="bg-surface font-sans text-ink antialiased">'
+      '<body class="bg-surface font-sans text-ink antialiased">',
     )
   })
 
@@ -50,7 +48,7 @@ describe("RootLayout", () => {
 
   it("gives the page access to the translations", async () => {
     expect(await renderLayout()).toContain(
-      '<div data-intl-provider=""><main class="relative"><p>Contenido</p></main></div>'
+      '<div data-intl-provider=""><main class="relative"><p>Contenido</p></main></div>',
     )
   })
 })

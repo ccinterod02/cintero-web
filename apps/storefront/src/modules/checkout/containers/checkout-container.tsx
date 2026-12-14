@@ -8,10 +8,7 @@ import {
   type CheckoutFormValues,
 } from "@modules/checkout/lib/checkout-form"
 import { submitOrder } from "@modules/checkout/lib/submit-order"
-import type {
-  CartLineData,
-  CartSummaryData,
-} from "@modules/cart/lib/cart-view"
+import type { CartLineData, CartSummaryData } from "@modules/cart/lib/cart-view"
 import { useLocale, useTranslations } from "next-intl"
 import { useState, type FormEvent } from "react"
 

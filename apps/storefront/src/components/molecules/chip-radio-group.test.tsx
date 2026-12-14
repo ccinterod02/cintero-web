@@ -12,7 +12,12 @@ const sizes = [
 describe("ChipRadioGroup", () => {
   it("names the chosen value in its legend", () => {
     render(
-      <ChipRadioGroup label="Talla" options={sizes} value="M" onChange={vi.fn()} />
+      <ChipRadioGroup
+        label="Talla"
+        options={sizes}
+        value="M"
+        onChange={vi.fn()}
+      />,
     )
 
     expect(screen.getByRole("group", { name: "Talla: M" })).toBeInTheDocument()
@@ -20,7 +25,12 @@ describe("ChipRadioGroup", () => {
 
   it("offers one radio per value with the chosen one checked", () => {
     render(
-      <ChipRadioGroup label="Talla" options={sizes} value="M" onChange={vi.fn()} />
+      <ChipRadioGroup
+        label="Talla"
+        options={sizes}
+        value="M"
+        onChange={vi.fn()}
+      />,
     )
 
     expect(screen.getAllByRole("radio")).toHaveLength(3)
@@ -31,7 +41,12 @@ describe("ChipRadioGroup", () => {
   it("reports the value the customer picks", async () => {
     const onChange = vi.fn()
     render(
-      <ChipRadioGroup label="Talla" options={sizes} value="M" onChange={onChange} />
+      <ChipRadioGroup
+        label="Talla"
+        options={sizes}
+        value="M"
+        onChange={onChange}
+      />,
     )
 
     await userEvent.click(screen.getByRole("radio", { name: "L" }))

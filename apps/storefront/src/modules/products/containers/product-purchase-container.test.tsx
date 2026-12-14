@@ -25,7 +25,7 @@ const price = (amount: number) => ({
 const variant = (
   id: string,
   options: Record<string, string>,
-  overrides: Record<string, unknown> = {}
+  overrides: Record<string, unknown> = {},
 ) => ({
   id,
   manage_inventory: false,
@@ -61,8 +61,16 @@ const product = {
     },
   ],
   variants: [
-    variant("var_1", { color: "Negro", size: "S" }, { manage_inventory: true, inventory_quantity: 0 }),
-    variant("var_2", { color: "Negro", size: "M" }, { calculated_price: price(30) }),
+    variant(
+      "var_1",
+      { color: "Negro", size: "S" },
+      { manage_inventory: true, inventory_quantity: 0 },
+    ),
+    variant(
+      "var_2",
+      { color: "Negro", size: "M" },
+      { calculated_price: price(30) },
+    ),
     variant("var_3", { color: "Azul", size: "S" }),
   ],
 } as never
@@ -71,7 +79,7 @@ function renderContainer() {
   return render(
     <ProductPurchaseContainer product={product} countryCode="es">
       <p>detalles</p>
-    </ProductPurchaseContainer>
+    </ProductPurchaseContainer>,
   )
 }
 
@@ -102,7 +110,9 @@ describe("ProductPurchaseContainer", () => {
     addToCart.mockResolvedValue(undefined)
     renderContainer()
 
-    await userEvent.click(screen.getByRole("button", { name: "increaseQuantity" }))
+    await userEvent.click(
+      screen.getByRole("button", { name: "increaseQuantity" }),
+    )
     await userEvent.click(screen.getByRole("button", { name: "addToCart" }))
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/es/cart"))
@@ -115,7 +125,9 @@ describe("ProductPurchaseContainer", () => {
 
   it("shows the pending state until the item is added", async () => {
     let finish: () => void = () => {}
-    addToCart.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+    addToCart.mockReturnValue(
+      new Promise<void>((resolve) => (finish = resolve)),
+    )
     renderContainer()
 
     await userEvent.click(screen.getByRole("button", { name: "addToCart" }))

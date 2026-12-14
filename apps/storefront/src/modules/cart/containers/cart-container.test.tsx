@@ -40,7 +40,7 @@ const summary = { subtotal: 68, total: 68, currencyCode: "eur" }
 
 function renderContainer(items = lines) {
   return render(
-    <CartContainer lines={items} summary={summary} countryCode="es" />
+    <CartContainer lines={items} summary={summary} countryCode="es" />,
   )
 }
 
@@ -57,10 +57,10 @@ describe("CartContainer", () => {
     expect(screen.getByText("pieceCount:3")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "checkout" })).toHaveAttribute(
       "href",
-      "/es/checkout"
+      "/es/checkout",
     )
     expect(
-      screen.getByRole("link", { name: "continueShopping" })
+      screen.getByRole("link", { name: "continueShopping" }),
     ).toHaveAttribute("href", "/es/store")
   })
 
@@ -68,14 +68,14 @@ describe("CartContainer", () => {
     renderContainer()
 
     await userEvent.click(
-      screen.getAllByRole("button", { name: "increaseQuantity" })[0]
+      screen.getAllByRole("button", { name: "increaseQuantity" })[0],
     )
 
     await waitFor(() =>
       expect(updateLineItem).toHaveBeenCalledWith({
         lineId: "item_1",
         quantity: 3,
-      })
+      }),
     )
     await waitFor(() => expect(notifyCartUpdated).toHaveBeenCalledTimes(1))
     expect(refresh).toHaveBeenCalledTimes(1)
@@ -94,24 +94,24 @@ describe("CartContainer", () => {
   it("disables the line controls while the update runs", async () => {
     let finish: () => void = () => {}
     updateLineItem.mockReturnValue(
-      new Promise<void>((resolve) => (finish = resolve))
+      new Promise<void>((resolve) => (finish = resolve)),
     )
     renderContainer()
 
     await userEvent.click(
-      screen.getAllByRole("button", { name: "increaseQuantity" })[0]
+      screen.getAllByRole("button", { name: "increaseQuantity" })[0],
     )
 
     expect(screen.getAllByRole("button", { name: "remove" })[0]).toBeDisabled()
     expect(
-      screen.getAllByRole("button", { name: "increaseQuantity" })[0]
+      screen.getAllByRole("button", { name: "increaseQuantity" })[0],
     ).toBeDisabled()
 
     finish()
     await waitFor(() =>
       expect(
-        screen.getAllByRole("button", { name: "remove" })[0]
-      ).not.toBeDisabled()
+        screen.getAllByRole("button", { name: "remove" })[0],
+      ).not.toBeDisabled(),
     )
   })
 
@@ -120,7 +120,7 @@ describe("CartContainer", () => {
     renderContainer()
 
     await userEvent.click(
-      screen.getAllByRole("button", { name: "increaseQuantity" })[0]
+      screen.getAllByRole("button", { name: "increaseQuantity" })[0],
     )
 
     expect(await screen.findByRole("alert")).toHaveTextContent("updateError")
@@ -143,7 +143,7 @@ describe("CartContainer", () => {
     expect(screen.getByText("empty")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "emptyAction" })).toHaveAttribute(
       "href",
-      "/es/store"
+      "/es/store",
     )
   })
 })

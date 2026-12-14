@@ -36,7 +36,9 @@ describe("design tokens", () => {
       body: ["16px", { lineHeight: "24px", fontWeight: "400" }],
       label: ["13px", { lineHeight: "16px", fontWeight: "600" }],
     })
-    expect(config.theme.extend.fontFamily.display[0]).toBe("var(--font-display)")
+    expect(config.theme.extend.fontFamily.display[0]).toBe(
+      "var(--font-display)",
+    )
     expect(config.theme.extend.fontFamily.sans[0]).toBe("var(--font-sans)")
     expect(config.theme.extend.borderRadius).toMatchObject({
       sm: "4px",

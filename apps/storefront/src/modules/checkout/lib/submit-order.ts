@@ -15,7 +15,7 @@ export async function submitOrder(values: CheckoutFormValues) {
 
   const options = await listCartShippingMethods(cart.id)
   const arranged = options?.find(
-    (option) => option.type?.code === ARRANGED_OPTION_CODE
+    (option) => option.type?.code === ARRANGED_OPTION_CODE,
   )
   if (!arranged) {
     throw new Error("The arranged delivery option is not available")

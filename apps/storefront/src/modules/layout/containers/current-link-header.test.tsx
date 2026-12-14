@@ -30,10 +30,10 @@ describe("CurrentLinkHeader", () => {
 
     expect(screen.getByRole("link", { name: "Novedades" })).toHaveAttribute(
       "aria-current",
-      "page"
+      "page",
     )
     expect(screen.getByRole("link", { name: "Figuras" })).not.toHaveAttribute(
-      "aria-current"
+      "aria-current",
     )
   })
 
@@ -42,7 +42,7 @@ describe("CurrentLinkHeader", () => {
     render(<CurrentLinkHeader {...props} />)
 
     expect(screen.getByRole("link", { name: "Novedades" })).not.toHaveAttribute(
-      "aria-current"
+      "aria-current",
     )
   })
 })

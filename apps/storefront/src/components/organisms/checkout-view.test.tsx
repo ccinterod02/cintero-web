@@ -54,11 +54,11 @@ describe("CheckoutView", () => {
 
     expect(container.querySelector("details")).toBeInTheDocument()
     expect(
-      screen.getByRole("complementary", { name: "Tu pedido" })
+      screen.getByRole("complementary", { name: "Tu pedido" }),
     ).toBeInTheDocument()
     expect(screen.getByLabelText("Email")).toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Enviar pedido" })
+      screen.getByRole("button", { name: "Enviar pedido" }),
     ).toBeInTheDocument()
   })
 })

@@ -20,7 +20,11 @@ describe("buildCategoryNavItems", () => {
       allLabel: "Todo",
     })
 
-    expect(items[0]).toEqual({ label: "Todo", href: "/es/store", current: true })
+    expect(items[0]).toEqual({
+      label: "Todo",
+      href: "/es/store",
+      current: true,
+    })
     expect(items.slice(1).map((item) => item.href)).toEqual([
       "/es/categories/figuras",
       "/es/categories/macetas",
@@ -35,9 +39,9 @@ describe("buildCategoryNavItems", () => {
       currentHandle: "macetas",
     })
 
-    expect(items.filter((item) => item.current).map((item) => item.label)).toEqual(
-      ["Macetas"]
-    )
+    expect(
+      items.filter((item) => item.current).map((item) => item.label),
+    ).toEqual(["Macetas"])
   })
 })
 
@@ -62,7 +66,10 @@ describe("buildSortOptions", () => {
         href: "/es/store?sortBy=price_asc",
         current: true,
       },
-      { label: "Precio: de mayor a menor", href: "/es/store?sortBy=price_desc" },
+      {
+        label: "Precio: de mayor a menor",
+        href: "/es/store?sortBy=price_desc",
+      },
     ])
   })
 })
@@ -77,7 +84,7 @@ describe("buildNextPage", () => {
         count: 30,
         pageSize: 12,
         label: "Ver más piezas",
-      })
+      }),
     ).toEqual({
       label: "Ver más piezas",
       href: "/es/store?sortBy=price_desc&page=2",
@@ -93,7 +100,7 @@ describe("buildNextPage", () => {
         count: 30,
         pageSize: 12,
         label: "Ver más piezas",
-      })
+      }),
     ).toBeUndefined()
   })
 })

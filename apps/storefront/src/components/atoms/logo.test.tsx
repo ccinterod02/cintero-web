@@ -9,7 +9,7 @@ describe("Logo", () => {
     expect(container).toHaveTextContent("cintero3d")
     expect(container.querySelector("svg")).toHaveAttribute(
       "aria-hidden",
-      "true"
+      "true",
     )
   })
 
@@ -33,11 +33,11 @@ describe("Logo", () => {
       <>
         <Logo />
         <Logo />
-      </>
+      </>,
     )
 
     const ids = Array.from(container.querySelectorAll("mask")).map(
-      (mask) => mask.id
+      (mask) => mask.id,
     )
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(2)

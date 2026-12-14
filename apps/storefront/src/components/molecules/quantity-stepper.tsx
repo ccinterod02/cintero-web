@@ -32,7 +32,7 @@ export function QuantityStepper({
       aria-label={label}
       className={clsx(
         "inline-flex items-center rounded-md border border-ink bg-surface-raised",
-        className
+        className,
       )}
     >
       <button

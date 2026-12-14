@@ -75,7 +75,7 @@ export function Logo({ variant = "full", className }: LogoProps) {
     <span
       className={clsx(
         "inline-flex items-center gap-[0.3em] font-display font-semibold leading-none",
-        className
+        className,
       )}
     >
       <Mark />

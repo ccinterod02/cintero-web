@@ -67,7 +67,7 @@ beforeEach(() => {
 describe("CheckoutContainer", () => {
   it("shows the piece count, the lines and the total", () => {
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     expect(screen.getByText("detailsLabel:3")).toBeInTheDocument()
@@ -75,26 +75,26 @@ describe("CheckoutContainer", () => {
     expect(screen.getAllByText(/68,00/).length).toBeGreaterThan(0)
     expect(screen.getByRole("link", { name: "privacyLink" })).toHaveAttribute(
       "href",
-      "/es/privacy"
+      "/es/privacy",
     )
   })
 
   it("shows the field errors and calls nothing when the form is empty", async () => {
     const user = userEvent.setup()
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     await user.click(submitButton())
 
     expect(screen.getByLabelText("email")).toHaveAccessibleDescription(
-      "errors.email.required"
+      "errors.email.required",
     )
     expect(screen.getByLabelText("name")).toHaveAccessibleDescription(
-      "errors.name.required"
+      "errors.name.required",
     )
     expect(screen.getByLabelText("phone")).toHaveAccessibleDescription(
-      /errors\.phone\.required/
+      /errors\.phone\.required/,
     )
     expect(screen.getByText("errors.privacy.required")).toBeInTheDocument()
     expect(updateCart).not.toHaveBeenCalled()
@@ -103,7 +103,7 @@ describe("CheckoutContainer", () => {
   it("shows the format errors for a bad email and a short phone", async () => {
     const user = userEvent.setup()
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     await user.type(screen.getByLabelText("email"), "ana@")
@@ -113,10 +113,10 @@ describe("CheckoutContainer", () => {
     await user.click(submitButton())
 
     expect(screen.getByLabelText("email")).toHaveAccessibleDescription(
-      "errors.email.invalid"
+      "errors.email.invalid",
     )
     expect(screen.getByLabelText("phone")).toHaveAccessibleDescription(
-      /errors\.phone\.invalid/
+      /errors\.phone\.invalid/,
     )
     expect(updateCart).not.toHaveBeenCalled()
   })
@@ -124,7 +124,7 @@ describe("CheckoutContainer", () => {
   it("places the order through the cart functions in order", async () => {
     const user = userEvent.setup()
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     await fillValidForm(user)
@@ -132,7 +132,7 @@ describe("CheckoutContainer", () => {
 
     await waitFor(() => expect(placeOrder).toHaveBeenCalledWith("cart_1"))
     expect(updateCart).toHaveBeenCalledWith(
-      expect.objectContaining({ email: "ana@example.com" })
+      expect.objectContaining({ email: "ana@example.com" }),
     )
     expect(setShippingMethod).toHaveBeenCalledWith({
       cartId: "cart_1",
@@ -140,16 +140,16 @@ describe("CheckoutContainer", () => {
     })
     expect(initiatePaymentSession).toHaveBeenCalledWith(
       { id: "cart_1" },
-      { provider_id: "pp_system_default" }
+      { provider_id: "pp_system_default" },
     )
     expect(updateCart.mock.invocationCallOrder[0]).toBeLessThan(
-      setShippingMethod.mock.invocationCallOrder[0]
+      setShippingMethod.mock.invocationCallOrder[0],
     )
     expect(setShippingMethod.mock.invocationCallOrder[0]).toBeLessThan(
-      initiatePaymentSession.mock.invocationCallOrder[0]
+      initiatePaymentSession.mock.invocationCallOrder[0],
     )
     expect(initiatePaymentSession.mock.invocationCallOrder[0]).toBeLessThan(
-      placeOrder.mock.invocationCallOrder[0]
+      placeOrder.mock.invocationCallOrder[0],
     )
   })
 
@@ -159,10 +159,10 @@ describe("CheckoutContainer", () => {
     updateCart.mockReturnValue(
       new Promise((resolve) => {
         release = () => resolve({ id: "cart_1" })
-      })
+      }),
     )
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     await fillValidForm(user)
@@ -177,7 +177,7 @@ describe("CheckoutContainer", () => {
     const user = userEvent.setup()
     initiatePaymentSession.mockRejectedValue(new Error("boom"))
     render(
-      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
     )
 
     await fillValidForm(user)

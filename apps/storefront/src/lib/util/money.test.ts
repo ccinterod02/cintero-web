@@ -4,7 +4,7 @@ import { convertToLocale } from "./money"
 describe("convertToLocale", () => {
   it("formats euros the Spanish way", () => {
     expect(
-      convertToLocale({ amount: 12.5, currency_code: "eur", locale: "es-ES" })
+      convertToLocale({ amount: 12.5, currency_code: "eur", locale: "es-ES" }),
     ).toMatch(/^12,50\s€$/)
   })
 

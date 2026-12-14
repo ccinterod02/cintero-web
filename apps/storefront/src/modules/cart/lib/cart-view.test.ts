@@ -15,7 +15,7 @@ const item = (overrides: Record<string, unknown> = {}) => ({
 })
 
 const cart = (items: unknown[]) =>
-  ({ currency_code: "eur", subtotal: 40, total: 48, items } as never)
+  ({ currency_code: "eur", subtotal: 40, total: 48, items }) as never
 
 describe("toCartLines", () => {
   it("maps an item to a line linking to its product", () => {
@@ -34,7 +34,10 @@ describe("toCartLines", () => {
   })
 
   it("shows a multi-option variant as Medusa titles it", () => {
-    const [line] = toCartLines(cart([item({ variant_title: "Negro / M" })]), "es")
+    const [line] = toCartLines(
+      cart([item({ variant_title: "Negro / M" })]),
+      "es",
+    )
 
     expect(line.optionsLabel).toBe("Negro / M")
   })
@@ -42,7 +45,7 @@ describe("toCartLines", () => {
   it("omits the label for the default variant", () => {
     const [line] = toCartLines(
       cart([item({ variant_title: "Default variant" })]),
-      "es"
+      "es",
     )
 
     expect(line.optionsLabel).toBeUndefined()
@@ -51,7 +54,7 @@ describe("toCartLines", () => {
   it("omits the options label and image when missing", () => {
     const [line] = toCartLines(
       cart([item({ variant_title: undefined, thumbnail: null })]),
-      "es"
+      "es",
     )
 
     expect(line.optionsLabel).toBeUndefined()
@@ -68,7 +71,7 @@ describe("toCartLines", () => {
           product_handle: undefined,
         }),
       ]),
-      "es"
+      "es",
     )
 
     expect(line.title).toBe("Negro")
@@ -82,7 +85,7 @@ describe("toCartLines", () => {
         item({ id: "old", created_at: "2026-12-01T10:00:00Z" }),
         item({ id: "new", created_at: "2026-12-02T10:00:00Z" }),
       ]),
-      "es"
+      "es",
     )
 
     expect(lines.map((line) => line.id)).toEqual(["new", "old"])

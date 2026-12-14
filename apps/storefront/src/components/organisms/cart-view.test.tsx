@@ -45,7 +45,7 @@ describe("CartView", () => {
     render(<CartView {...props()} />)
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Tu carrito" })
+      screen.getByRole("heading", { level: 1, name: "Tu carrito" }),
     ).toBeInTheDocument()
     expect(screen.getByText("2 piezas")).toBeInTheDocument()
   })
@@ -63,13 +63,13 @@ describe("CartView", () => {
     expect(within(summary).getByText("Subtotal")).toBeInTheDocument()
     expect(within(summary).getByText("Total")).toBeInTheDocument()
     expect(
-      within(summary).getByText("No pagas nada ahora.")
+      within(summary).getByText("No pagas nada ahora."),
     ).toBeInTheDocument()
     expect(
-      within(summary).getByRole("link", { name: "Continuar" })
+      within(summary).getByRole("link", { name: "Continuar" }),
     ).toHaveAttribute("href", "/es/checkout")
     expect(
-      within(summary).getByRole("link", { name: "Seguir comprando" })
+      within(summary).getByRole("link", { name: "Seguir comprando" }),
     ).toHaveAttribute("href", "/es/store")
   })
 
@@ -78,7 +78,7 @@ describe("CartView", () => {
 
     expect(screen.getByText("Tu carrito está vacío.")).toBeInTheDocument()
     expect(
-      screen.getByRole("link", { name: "Ver el catálogo" })
+      screen.getByRole("link", { name: "Ver el catálogo" }),
     ).toHaveAttribute("href", "/es/store")
     expect(screen.queryByRole("complementary")).toBeNull()
     expect(screen.queryByText("2 piezas")).toBeNull()

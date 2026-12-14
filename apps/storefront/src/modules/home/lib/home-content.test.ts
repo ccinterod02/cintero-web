@@ -38,8 +38,22 @@ const product = {
   thumbnail: "http://localhost:9000/dragon.png",
   categories: [{ name: "Figuras" }],
   variants: [
-    { calculated_price: { calculated_amount: 30, original_amount: 30, currency_code: "eur", calculated_price: { price_list_type: "default" } } },
-    { calculated_price: { calculated_amount: 24, original_amount: 24, currency_code: "eur", calculated_price: { price_list_type: "default" } } },
+    {
+      calculated_price: {
+        calculated_amount: 30,
+        original_amount: 30,
+        currency_code: "eur",
+        calculated_price: { price_list_type: "default" },
+      },
+    },
+    {
+      calculated_price: {
+        calculated_amount: 24,
+        original_amount: 24,
+        currency_code: "eur",
+        calculated_price: { price_list_type: "default" },
+      },
+    },
   ],
 } as never
 

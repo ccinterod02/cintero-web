@@ -12,7 +12,7 @@ const price = (amount: number) => ({
 })
 
 const props = (
-  overrides: Partial<OrderConfirmationProps> = {}
+  overrides: Partial<OrderConfirmationProps> = {},
 ): OrderConfirmationProps => ({
   titleStart: "Pedido ",
   titleAccent: "recibido",
@@ -48,7 +48,7 @@ describe("OrderConfirmation", () => {
     render(<OrderConfirmation {...props()} />)
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Pedido recibido" })
+      screen.getByRole("heading", { level: 1, name: "Pedido recibido" }),
     ).toBeInTheDocument()
   })
 
@@ -76,7 +76,7 @@ describe("OrderConfirmation", () => {
     render(<OrderConfirmation {...props()} />)
 
     const rows = within(
-      screen.getByRole("list", { name: "Tu pedido" })
+      screen.getByRole("list", { name: "Tu pedido" }),
     ).getAllByRole("listitem")
 
     expect(rows).toHaveLength(2)
@@ -98,7 +98,7 @@ describe("OrderConfirmation", () => {
     render(<OrderConfirmation {...props()} />)
 
     expect(
-      screen.getByRole("link", { name: "Seguir explorando" })
+      screen.getByRole("link", { name: "Seguir explorando" }),
     ).toHaveAttribute("href", "/es/store")
   })
 })

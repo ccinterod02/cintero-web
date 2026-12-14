@@ -30,7 +30,7 @@ const order = (overrides: Record<string, unknown> = {}) =>
       },
     ],
     ...overrides,
-  } as never)
+  }) as never
 
 describe("toOrderConfirmation", () => {
   it("exposes the display id, currency and total", () => {
@@ -63,7 +63,7 @@ describe("toOrderConfirmation", () => {
 describe("toOrderConfirmation without a display id", () => {
   it("falls back to the order id", () => {
     expect(
-      toOrderConfirmation(order({ display_id: undefined }), "es").displayId
+      toOrderConfirmation(order({ display_id: undefined }), "es").displayId,
     ).toBe("order_1")
   })
 })

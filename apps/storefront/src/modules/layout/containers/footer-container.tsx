@@ -2,7 +2,11 @@ import { Footer } from "@components/organisms/footer"
 import { buildFooterLinks } from "@modules/layout/lib/navigation"
 import { getTranslations } from "next-intl/server"
 
-export async function FooterContainer({ countryCode }: { countryCode: string }) {
+export async function FooterContainer({
+  countryCode,
+}: {
+  countryCode: string
+}) {
   const t = await getTranslations("Layout")
 
   return (

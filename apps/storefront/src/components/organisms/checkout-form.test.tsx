@@ -10,7 +10,9 @@ const field = (label: string, overrides = {}) => ({
   ...overrides,
 })
 
-const props = (overrides: Partial<CheckoutFormProps> = {}): CheckoutFormProps => ({
+const props = (
+  overrides: Partial<CheckoutFormProps> = {},
+): CheckoutFormProps => ({
   legend: "Tus datos",
   fields: {
     email: field("Email", { placeholder: "tu@email.com" }),
@@ -38,10 +40,12 @@ describe("CheckoutForm", () => {
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email")
     expect(screen.getByLabelText("Nombre y apellidos")).toHaveAttribute(
       "autocomplete",
-      "name"
+      "name",
     )
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("type", "tel")
-    expect(screen.getByText("Te llamamos o escribimos aquí.")).toBeInTheDocument()
+    expect(
+      screen.getByText("Te llamamos o escribimos aquí."),
+    ).toBeInTheDocument()
     expect(screen.getByText("No pagas nada ahora.")).toBeInTheDocument()
     expect(screen.getByText("Tus datos")).toBeInTheDocument()
   })
@@ -50,7 +54,7 @@ describe("CheckoutForm", () => {
     render(<CheckoutForm {...props()} />)
 
     expect(
-      screen.getByRole("link", { name: "política de privacidad" })
+      screen.getByRole("link", { name: "política de privacidad" }),
     ).toHaveAttribute("href", "/es/privacy")
     expect(screen.getByRole("checkbox")).toBeRequired()
   })
@@ -63,9 +67,12 @@ describe("CheckoutForm", () => {
     render(
       <CheckoutForm
         {...base}
-        fields={{ ...base.fields, email: field("Email", { onChange: onEmail }) }}
+        fields={{
+          ...base.fields,
+          email: field("Email", { onChange: onEmail }),
+        }}
         privacy={{ ...base.privacy, onChange: onPrivacy }}
-      />
+      />,
     )
 
     await user.type(screen.getByLabelText("Email"), "a")
@@ -85,11 +92,11 @@ describe("CheckoutForm", () => {
           email: field("Email", { error: "Escribe un email válido." }),
         }}
         privacy={{ ...base.privacy, error: "Debes aceptar la política." }}
-      />
+      />,
     )
 
     expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
-      "Escribe un email válido."
+      "Escribe un email válido.",
     )
     expect(screen.getByText("Debes aceptar la política.")).toBeInTheDocument()
   })
@@ -105,14 +112,22 @@ describe("CheckoutForm", () => {
   })
 
   it("disables the submit button while pending", () => {
-    render(<CheckoutForm {...props({ submit: { label: "Enviar pedido", pending: true } })} />)
+    render(
+      <CheckoutForm
+        {...props({ submit: { label: "Enviar pedido", pending: true } })}
+      />,
+    )
 
     expect(screen.getByRole("button", { name: "Enviar pedido" })).toBeDisabled()
   })
 
   it("shows a general error as an alert", () => {
-    render(<CheckoutForm {...props({ errorMessage: "No se ha podido enviar." })} />)
+    render(
+      <CheckoutForm {...props({ errorMessage: "No se ha podido enviar." })} />,
+    )
 
-    expect(screen.getByRole("alert")).toHaveTextContent("No se ha podido enviar.")
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No se ha podido enviar.",
+    )
   })
 })

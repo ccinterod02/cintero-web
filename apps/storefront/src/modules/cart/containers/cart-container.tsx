@@ -30,7 +30,7 @@ export function CartContainer({
   const run = async (
     lineId: string,
     kind: Failure["kind"],
-    action: () => Promise<unknown>
+    action: () => Promise<unknown>,
   ) => {
     setPendingLineId(lineId)
     setFailure(undefined)
@@ -72,7 +72,7 @@ export function CartContainer({
           value: line.quantity,
           onChange: (quantity: number) =>
             run(line.id, "update", () =>
-              updateLineItem({ lineId: line.id, quantity })
+              updateLineItem({ lineId: line.id, quantity }),
             ),
         },
         remove: {
