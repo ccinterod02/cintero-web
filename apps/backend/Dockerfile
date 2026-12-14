@@ -16,6 +16,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=builder --chown=node:node /prod/node_modules ./node_modules
 COPY --from=builder --chown=node:node /repo/apps/backend/.medusa/server ./
+RUN mkdir -p /app/static && chown node:node /app/static
 USER node
 EXPOSE 9000
 CMD ["node_modules/.bin/medusa", "start"]
