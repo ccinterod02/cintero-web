@@ -2,6 +2,8 @@ packages:
   - "apps/**"
   - "!apps/backend/.medusa/**"
 
+minimumReleaseAge: 1440
+
 # pnpm 11+
 allowBuilds:
   "@parcel/watcher": false
