@@ -40,6 +40,7 @@ WORKDIR /app
 COPY --from=builder --chown=node:node /repo/apps/storefront/.next/standalone ./
 COPY --from=builder --chown=node:node /repo/apps/storefront/.next/static ./apps/storefront/.next/static
 COPY --from=builder --chown=node:node /repo/apps/storefront/public ./apps/storefront/public
+RUN mkdir -p apps/storefront/.next/cache/images && chown -R node:node apps/storefront/.next/cache
 USER node
 EXPOSE 8000
 CMD ["node", "apps/storefront/server.js"]
