@@ -27,7 +27,7 @@ describe("CartLine", () => {
 
     expect(screen.getByRole("link", { name: "Dragón" })).toHaveAttribute(
       "href",
-      "/es/products/dragon"
+      "/es/products/dragon",
     )
   })
 
@@ -54,7 +54,7 @@ describe("CartLine", () => {
           quantity: { ...props().quantity, onChange },
           remove: { label: "Quitar", onClick },
         })}
-      />
+      />,
     )
 
     await userEvent.click(screen.getByRole("button", { name: "Añadir una" }))

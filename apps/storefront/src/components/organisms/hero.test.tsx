@@ -17,7 +17,7 @@ describe("Hero", () => {
 
     const heading = screen.getByRole("heading", { level: 1 })
     expect(heading).toHaveTextContent(
-      "Objetos impresos en 3D para casas con carácter."
+      "Objetos impresos en 3D para casas con carácter.",
     )
     const accent = screen.getByText("carácter")
     expect(accent.tagName).toBe("EM")
@@ -28,29 +28,33 @@ describe("Hero", () => {
     render(<Hero {...props} />)
 
     expect(
-      screen.getByText("Figuras y decoración pensadas para quedarse.")
+      screen.getByText("Figuras y decoración pensadas para quedarse."),
     ).toBeInTheDocument()
   })
 
   it("offers the catalog as the primary action and the explanation as a text link", () => {
     render(<Hero {...props} />)
 
-    expect(screen.getByRole("link", { name: "Ver el catálogo" })).toHaveAttribute(
-      "href",
-      "/es/store"
-    )
+    expect(
+      screen.getByRole("link", { name: "Ver el catálogo" }),
+    ).toHaveAttribute("href", "/es/store")
     expect(screen.getByRole("link", { name: "Cómo funciona" })).toHaveAttribute(
       "href",
-      "#como"
+      "#como",
     )
   })
 
   it("shows the hero image when given one", () => {
     render(
-      <Hero {...props} image={{ src: "/hero.png", alt: "Pieza en una casa" }} />
+      <Hero
+        {...props}
+        image={{ src: "/hero.png", alt: "Pieza en una casa" }}
+      />,
     )
 
-    expect(screen.getByRole("img", { name: "Pieza en una casa" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("img", { name: "Pieza en una casa" }),
+    ).toBeInTheDocument()
   })
 
   it("keeps a sand slot when there is no image", () => {
@@ -58,7 +62,7 @@ describe("Hero", () => {
 
     expect(screen.queryByRole("img")).not.toBeInTheDocument()
     expect(container.querySelector("[data-picture-slot]")).toHaveClass(
-      "bg-surface-sand"
+      "bg-surface-sand",
     )
   })
 })

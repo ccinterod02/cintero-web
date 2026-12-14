@@ -17,7 +17,9 @@ vi.mock("@lib/data/cart", () => ({
 
 describe("HeaderContainer", () => {
   it("passes localized links and the cart count to the header", async () => {
-    const html = renderToStaticMarkup(await HeaderContainer({ countryCode: "es" }))
+    const html = renderToStaticMarkup(
+      await HeaderContainer({ countryCode: "es" }),
+    )
 
     expect(html).toContain('href="/es/categories/figuras"')
     expect(html).toContain('href="/es/store"')

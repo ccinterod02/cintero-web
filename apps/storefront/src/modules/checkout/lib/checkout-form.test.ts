@@ -24,7 +24,7 @@ describe("validateCheckoutForm", () => {
         name: "",
         phone: "",
         privacyAccepted: false,
-      })
+      }),
     ).toEqual({
       email: "required",
       name: "required",
@@ -43,9 +43,9 @@ describe("validateCheckoutForm", () => {
     expect(validateCheckoutForm({ ...valid, phone: "6123 4567" })).toEqual({
       phone: "invalid",
     })
-    expect(validateCheckoutForm({ ...valid, phone: "+34 612 345 678" })).toEqual(
-      {}
-    )
+    expect(
+      validateCheckoutForm({ ...valid, phone: "+34 612 345 678" }),
+    ).toEqual({})
   })
 
   it("rejects a phone with letters", () => {

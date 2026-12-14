@@ -13,7 +13,10 @@ export function HomeSection({ title, action, children }: HomeSectionProps) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="font-display text-display-l">{title}</h2>
         {action && (
-          <Link href={action.href} className="text-base font-semibold underline">
+          <Link
+            href={action.href}
+            className="text-base font-semibold underline"
+          >
             {action.label}
           </Link>
         )}

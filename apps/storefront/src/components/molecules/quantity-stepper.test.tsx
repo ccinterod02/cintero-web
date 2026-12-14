@@ -14,7 +14,7 @@ describe("QuantityStepper", () => {
     render(<QuantityStepper {...labels} value={2} onChange={vi.fn()} />)
 
     expect(screen.getByRole("group", { name: "Cantidad" })).toHaveTextContent(
-      "2"
+      "2",
     )
   })
 
@@ -54,7 +54,7 @@ describe("QuantityStepper", () => {
   it("does not go above the maximum", async () => {
     const onChange = vi.fn()
     render(
-      <QuantityStepper {...labels} value={9} max={9} onChange={onChange} />
+      <QuantityStepper {...labels} value={9} max={9} onChange={onChange} />,
     )
 
     const increase = screen.getByRole("button", { name: "Añadir una" })
@@ -66,7 +66,7 @@ describe("QuantityStepper", () => {
 
   it("disables both buttons when disabled", () => {
     render(
-      <QuantityStepper {...labels} value={2} onChange={vi.fn()} disabled />
+      <QuantityStepper {...labels} value={2} onChange={vi.fn()} disabled />,
     )
 
     expect(screen.getByRole("button", { name: "Añadir una" })).toBeDisabled()

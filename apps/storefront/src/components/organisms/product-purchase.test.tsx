@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ProductPurchase, type ProductPurchaseProps } from "./product-purchase"
 
-function build(overrides: Partial<ProductPurchaseProps> = {}): ProductPurchaseProps {
+function build(
+  overrides: Partial<ProductPurchaseProps> = {},
+): ProductPurchaseProps {
   return {
     title: "Dragón articulado",
     price: { amount: 24, currencyCode: "eur", locale: "es" },
@@ -53,15 +55,21 @@ describe("ProductPurchase", () => {
   it("shows the title, the price and the description", () => {
     render(<ProductPurchase {...build()} />)
 
-    expect(screen.getByRole("heading", { level: 1, name: "Dragón articulado" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Dragón articulado" }),
+    ).toBeInTheDocument()
     expect(screen.getByText(/^24,00\s€$/)).toBeInTheDocument()
-    expect(screen.getByText("Un dragón para la estantería.")).toBeInTheDocument()
+    expect(
+      screen.getByText("Un dragón para la estantería."),
+    ).toBeInTheDocument()
   })
 
   it("renders color options as swatches and other options as chips", () => {
     const { container } = render(<ProductPurchase {...build()} />)
 
-    expect(screen.getByRole("group", { name: "Color: Negro" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("group", { name: "Color: Negro" }),
+    ).toBeInTheDocument()
     expect(container.querySelectorAll("[data-swatch]")).toHaveLength(2)
     expect(screen.getByRole("group", { name: "Talla: S" })).toBeInTheDocument()
   })
@@ -88,7 +96,9 @@ describe("ProductPurchase", () => {
     const props = build()
     render(<ProductPurchase {...props} />)
 
-    await userEvent.click(screen.getByRole("button", { name: "Añadir al carrito" }))
+    await userEvent.click(
+      screen.getByRole("button", { name: "Añadir al carrito" }),
+    )
 
     expect(props.action.onClick).toHaveBeenCalledTimes(1)
   })
@@ -105,7 +115,7 @@ describe("ProductPurchase", () => {
             disabledReason: "Agotado",
           },
         })}
-      />
+      />,
     )
 
     const button = screen.getByRole("button", { name: "Añadir al carrito" })
@@ -124,7 +134,7 @@ describe("ProductPurchase", () => {
             onClick: vi.fn(),
           },
         })}
-      />
+      />,
     )
 
     expect(screen.getByRole("button", { name: "Añadiendo…" })).toBeDisabled()
@@ -142,24 +152,30 @@ describe("ProductPurchase", () => {
             errorMessage: "No se ha podido añadir",
           },
         })}
-      />
+      />,
     )
 
-    expect(screen.getByRole("alert")).toHaveTextContent("No se ha podido añadir")
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No se ha podido añadir",
+    )
   })
 
   it("renders the children after the action", () => {
     render(
       <ProductPurchase {...build()}>
         <p>Detalles extra</p>
-      </ProductPurchase>
+      </ProductPurchase>,
     )
 
     expect(screen.getByText("Detalles extra")).toBeInTheDocument()
   })
 
   it("omits the price and description when the product has none", () => {
-    render(<ProductPurchase {...build({ price: undefined, description: undefined })} />)
+    render(
+      <ProductPurchase
+        {...build({ price: undefined, description: undefined })}
+      />,
+    )
 
     expect(screen.queryByText(/€/)).not.toBeInTheDocument()
   })

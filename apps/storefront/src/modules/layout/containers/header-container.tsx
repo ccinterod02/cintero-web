@@ -7,7 +7,11 @@ import {
 } from "@modules/layout/lib/navigation"
 import { getTranslations } from "next-intl/server"
 
-export async function HeaderContainer({ countryCode }: { countryCode: string }) {
+export async function HeaderContainer({
+  countryCode,
+}: {
+  countryCode: string
+}) {
   const [t, categories, cart] = await Promise.all([
     getTranslations("Layout"),
     listCategories({ parent_category_id: "null" }),

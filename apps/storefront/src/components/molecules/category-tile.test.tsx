@@ -9,7 +9,7 @@ describe("CategoryTile", () => {
         href="/es/categories/figuras"
         title="Figuras"
         actionLabel="Ver piezas"
-      />
+      />,
     )
 
     const link = screen.getByRole("link", { name: /Figuras/ })
@@ -28,7 +28,7 @@ describe("CategoryTile", () => {
       <>
         <CategoryTile href="/a" title="A" actionLabel="Ver" tone="rose" />
         <CategoryTile href="/b" title="B" actionLabel="Ver" tone="ink" />
-      </>
+      </>,
     )
 
     expect(screen.getByRole("link", { name: /A/ })).toHaveClass("bg-rose")

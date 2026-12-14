@@ -35,7 +35,7 @@ describe("OrderConfirmationContainer", () => {
     expect(screen.getByText(/58,00/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "action" })).toHaveAttribute(
       "href",
-      "/es/store"
+      "/es/store",
     )
   })
 

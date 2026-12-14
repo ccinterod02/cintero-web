@@ -58,7 +58,10 @@ export function Header({
           </svg>
         </button>
 
-        <Link href={homeHref} className="text-[22px] no-underline md:text-[30px]">
+        <Link
+          href={homeHref}
+          className="text-[22px] no-underline md:text-[30px]"
+        >
           <Logo />
         </Link>
 
@@ -67,7 +70,7 @@ export function Header({
           aria-label={navigationLabel}
           className={clsx(
             "order-last w-full md:order-none md:flex md:w-auto",
-            open ? "flex" : "hidden"
+            open ? "flex" : "hidden",
           )}
         >
           <ul className="flex w-full flex-col py-2 md:flex-row md:gap-7 md:py-0">

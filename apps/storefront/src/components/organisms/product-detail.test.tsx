@@ -6,12 +6,16 @@ describe("ProductDetail", () => {
   it("lays out the breadcrumb, the gallery, the info and the related slot", () => {
     render(
       <ProductDetail
-        breadcrumb={{ label: "Ruta", items: [{ label: "Figuras", href: "/es/categories/figuras" }], current: "Dragón" }}
+        breadcrumb={{
+          label: "Ruta",
+          items: [{ label: "Figuras", href: "/es/categories/figuras" }],
+          current: "Dragón",
+        }}
         gallery={<div>galería</div>}
         related={<div>relacionados</div>}
       >
         <div>info</div>
-      </ProductDetail>
+      </ProductDetail>,
     )
 
     expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument()

@@ -31,7 +31,7 @@ export function ProductPurchaseContainer({
   const locale = useLocale()
   const router = useRouter()
   const [selection, setSelection] = useState<Selection>(() =>
-    defaultSelection(product)
+    defaultSelection(product),
   )
   const [quantity, setQuantity] = useState(1)
   const [pending, setPending] = useState(false)

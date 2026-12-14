@@ -6,7 +6,11 @@ type HowItWorksProps = {
   steps: Step[]
 }
 
-export function HowItWorks({ titleStart, titleAccent, steps }: HowItWorksProps) {
+export function HowItWorks({
+  titleStart,
+  titleAccent,
+  steps,
+}: HowItWorksProps) {
   return (
     <section id="como" className="bg-ink text-surface">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 py-14 md:px-6 md:py-20">

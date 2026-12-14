@@ -30,7 +30,7 @@ describe("buildNavigationLinks", () => {
         countryCode: "es",
         categories: [],
         newsLabel: "Novedades",
-      })
+      }),
     ).toEqual([{ label: "Novedades", href: "/es/store" }])
   })
 })
@@ -40,8 +40,12 @@ describe("buildFooterLinks", () => {
     expect(
       buildFooterLinks({
         countryCode: "es",
-        labels: { howItWorks: "Cómo funciona", contact: "Contacto", privacy: "Privacidad" },
-      })
+        labels: {
+          howItWorks: "Cómo funciona",
+          contact: "Contacto",
+          privacy: "Privacidad",
+        },
+      }),
     ).toEqual([
       { label: "Cómo funciona", href: "/es#como" },
       { label: "Contacto", href: "/es/contact" },
@@ -60,7 +64,9 @@ describe("countCartItems", () => {
   })
 
   it("sums the quantities of the items", () => {
-    expect(countCartItems({ items: [{ quantity: 2 }, { quantity: 3 }] })).toBe(5)
+    expect(countCartItems({ items: [{ quantity: 2 }, { quantity: 3 }] })).toBe(
+      5,
+    )
   })
 })
 
@@ -71,15 +77,14 @@ describe("markCurrentLink", () => {
   ]
 
   it("marks the link whose href equals the pathname", () => {
-    expect(markCurrentLink(links, "/es/store").map((link) => link.current)).toEqual([
-      undefined,
-      true,
-    ])
+    expect(
+      markCurrentLink(links, "/es/store").map((link) => link.current),
+    ).toEqual([undefined, true])
   })
 
   it("marks a link when the pathname is below its href", () => {
     expect(
-      markCurrentLink(links, "/es/categories/figuras/dragones")[0].current
+      markCurrentLink(links, "/es/categories/figuras/dragones")[0].current,
     ).toBe(true)
   })
 
@@ -88,6 +93,8 @@ describe("markCurrentLink", () => {
   })
 
   it("marks nothing without a pathname", () => {
-    expect(markCurrentLink(links, null).some((link) => link.current)).toBe(false)
+    expect(markCurrentLink(links, null).some((link) => link.current)).toBe(
+      false,
+    )
   })
 })

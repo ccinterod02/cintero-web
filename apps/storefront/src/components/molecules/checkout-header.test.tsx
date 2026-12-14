@@ -8,15 +8,15 @@ describe("CheckoutHeader", () => {
       <CheckoutHeader
         backLink={{ label: "Volver al carrito", href: "/es/cart" }}
         home={{ label: "cintero3d", href: "/es" }}
-      />
+      />,
     )
 
     expect(
-      screen.getByRole("link", { name: "Volver al carrito" })
+      screen.getByRole("link", { name: "Volver al carrito" }),
     ).toHaveAttribute("href", "/es/cart")
     expect(screen.getByRole("link", { name: /cintero/ })).toHaveAttribute(
       "href",
-      "/es"
+      "/es",
     )
   })
 
@@ -25,7 +25,7 @@ describe("CheckoutHeader", () => {
       <CheckoutHeader
         backLink={{ label: "Volver al carrito", href: "/es/cart" }}
         home={{ label: "cintero3d", href: "/es" }}
-      />
+      />,
     )
 
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument()

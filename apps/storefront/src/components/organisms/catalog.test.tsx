@@ -40,7 +40,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} titleStart="Figuras" titleAccent={undefined} />)
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /^Figuras$/
+      /^Figuras$/,
     )
   })
 
@@ -55,7 +55,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} />)
 
     expect(
-      screen.getByRole("link", { name: "Maceta geométrica" })
+      screen.getByRole("link", { name: "Maceta geométrica" }),
     ).toHaveAttribute("href", "/es/products/maceta")
     expect(screen.getAllByRole("article")).toHaveLength(2)
   })
@@ -64,7 +64,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} />)
 
     expect(
-      screen.getByRole("link", { name: "Ver más piezas" })
+      screen.getByRole("link", { name: "Ver más piezas" }),
     ).toHaveAttribute("href", "/es/store?page=2")
   })
 
@@ -72,7 +72,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} nextPage={undefined} />)
 
     expect(
-      screen.queryByRole("link", { name: "Ver más piezas" })
+      screen.queryByRole("link", { name: "Ver más piezas" }),
     ).not.toBeInTheDocument()
   })
 
@@ -80,7 +80,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} products={[]} nextPage={undefined} />)
 
     expect(
-      screen.getByText("Todavía no hay piezas en esta categoría.")
+      screen.getByText("Todavía no hay piezas en esta categoría."),
     ).toBeInTheDocument()
     expect(screen.queryByRole("article")).not.toBeInTheDocument()
   })
@@ -89,7 +89,7 @@ describe("Catalog", () => {
     render(<Catalog {...props} />)
 
     expect(
-      screen.getByRole("navigation", { name: "Categorías" })
+      screen.getByRole("navigation", { name: "Categorías" }),
     ).toBeInTheDocument()
     expect(screen.getByText("Ordenar: Novedades")).toBeInTheDocument()
   })

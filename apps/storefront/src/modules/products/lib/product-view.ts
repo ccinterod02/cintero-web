@@ -26,7 +26,7 @@ export function defaultSelection(product: HttpTypes.StoreProduct): Selection {
 
 export function findVariant(
   product: HttpTypes.StoreProduct,
-  selection: Selection
+  selection: Selection,
 ) {
   const selectedEntries = Object.entries(selection)
 
@@ -48,7 +48,7 @@ const hexOf = (value: HttpTypes.StoreProductOptionValue) => {
 
 export function toOptionGroups(
   product: HttpTypes.StoreProduct,
-  selection: Selection
+  selection: Selection,
 ): OptionGroupData[] {
   return (product.options ?? []).flatMap((option): OptionGroupData[] => {
     const seen = new Set<string>()
@@ -88,7 +88,10 @@ export function toOptionGroups(
       {
         ...base,
         kind: "chip" as const,
-        options: values.map((value) => ({ id: value.value, name: value.value })),
+        options: values.map((value) => ({
+          id: value.value,
+          name: value.value,
+        })),
       },
     ]
   })
@@ -96,7 +99,7 @@ export function toOptionGroups(
 
 export function selectPrice(
   product: HttpTypes.StoreProduct,
-  variantId: string | undefined
+  variantId: string | undefined,
 ) {
   const { cheapestPrice, variantPrice } = getProductPrice({
     product,
@@ -113,10 +116,8 @@ export function selectPrice(
 }
 
 export function getPurchaseState(
-  variant: HttpTypes.StoreProductVariant | undefined
-):
-  | { canBuy: true }
-  | { canBuy: false; reason: "unavailable" | "outOfStock" } {
+  variant: HttpTypes.StoreProductVariant | undefined,
+): { canBuy: true } | { canBuy: false; reason: "unavailable" | "outOfStock" } {
   if (!variant) {
     return { canBuy: false, reason: "unavailable" }
   }
@@ -131,7 +132,7 @@ export function toGalleryImages(
   {
     title,
     thumbnailLabel,
-  }: { title: string; thumbnailLabel: (number: number) => string }
+  }: { title: string; thumbnailLabel: (number: number) => string },
 ): GalleryImage[] {
   return (product.images ?? []).map((image, index) => ({
     id: image.id,
@@ -153,7 +154,7 @@ export function toDetailRows(
       height: number
     }) => string
     weightValue: (value: number) => string
-  }
+  },
 ): DetailRow[] {
   const rows: DetailRow[] = []
   const { length, width, height } = product

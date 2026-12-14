@@ -15,7 +15,7 @@ describe("ProductCard", () => {
     render(<ProductCard {...props} />)
 
     expect(
-      screen.getByRole("link", { name: "Dragón articulado" })
+      screen.getByRole("link", { name: "Dragón articulado" }),
     ).toHaveAttribute("href", "/es/products/dragon")
   })
 
@@ -29,10 +29,9 @@ describe("ProductCard", () => {
   it("shows the product image", () => {
     render(<ProductCard {...props} />)
 
-    expect(screen.getByRole("img", { name: "Dragón articulado", hidden: true })).toHaveAttribute(
-      "src",
-      expect.stringContaining("dragon.png")
-    )
+    expect(
+      screen.getByRole("img", { name: "Dragón articulado", hidden: true }),
+    ).toHaveAttribute("src", expect.stringContaining("dragon.png"))
   })
 
   it("shows a sand placeholder when the product has no image", () => {

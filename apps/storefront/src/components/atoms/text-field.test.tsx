@@ -6,7 +6,12 @@ import { TextField } from "./text-field"
 describe("TextField", () => {
   it("links its label to the input and passes input attributes through", () => {
     render(
-      <TextField label="Email" name="email" type="email" autoComplete="email" />
+      <TextField
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+      />,
     )
 
     const input = screen.getByLabelText("Email")
@@ -20,11 +25,11 @@ describe("TextField", () => {
 
     await userEvent.type(
       screen.getByLabelText("Nombre y apellidos"),
-      "Laura Otero"
+      "Laura Otero",
     )
 
     expect(screen.getByLabelText("Nombre y apellidos")).toHaveValue(
-      "Laura Otero"
+      "Laura Otero",
     )
   })
 
@@ -34,11 +39,11 @@ describe("TextField", () => {
         label="Teléfono"
         name="phone"
         hint="Te llamamos o escribimos aquí para concretar el pedido."
-      />
+      />,
     )
 
     expect(screen.getByLabelText("Teléfono")).toHaveAccessibleDescription(
-      "Te llamamos o escribimos aquí para concretar el pedido."
+      "Te llamamos o escribimos aquí para concretar el pedido.",
     )
   })
 
@@ -49,16 +54,16 @@ describe("TextField", () => {
         name="email"
         hint="Para avisarte de tu pedido."
         error="Escribe un email válido."
-      />
+      />,
     )
 
     const input = screen.getByLabelText("Email")
     expect(input).toHaveAttribute("aria-invalid", "true")
     expect(input).toHaveAccessibleDescription(
-      "Para avisarte de tu pedido. Escribe un email válido."
+      "Para avisarte de tu pedido. Escribe un email válido.",
     )
     expect(screen.getByText("Escribe un email válido.")).toHaveClass(
-      "text-danger"
+      "text-danger",
     )
   })
 

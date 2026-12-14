@@ -47,7 +47,7 @@ describe("RelatedProductsContainer", () => {
           tag_id: ["tag_1", "tag_2"],
           is_giftcard: false,
         }),
-      })
+      }),
     )
   })
 
@@ -57,7 +57,7 @@ describe("RelatedProductsContainer", () => {
     })
 
     const html = renderToStaticMarkup(
-      await RelatedProductsContainer({ product, countryCode: "es" })
+      await RelatedProductsContainer({ product, countryCode: "es" }),
     )
 
     expect(html).toContain("relatedTitleStart")
@@ -70,13 +70,17 @@ describe("RelatedProductsContainer", () => {
   it("renders nothing when there are no related products", async () => {
     listProducts.mockResolvedValue({ response: { products: [related("p0")] } })
 
-    expect(await RelatedProductsContainer({ product, countryCode: "es" })).toBeNull()
+    expect(
+      await RelatedProductsContainer({ product, countryCode: "es" }),
+    ).toBeNull()
   })
 
   it("renders nothing when the region is unknown", async () => {
     getRegion.mockResolvedValue(null)
 
-    expect(await RelatedProductsContainer({ product, countryCode: "xx" })).toBeNull()
+    expect(
+      await RelatedProductsContainer({ product, countryCode: "xx" }),
+    ).toBeNull()
     expect(listProducts).not.toHaveBeenCalled()
   })
 })

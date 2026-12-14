@@ -1,6 +1,12 @@
 import { ButtonLink } from "@components/atoms/button"
-import { CategoryNav, type CategoryNavProps } from "@components/molecules/category-nav"
-import { ProductCard, type ProductCardProps } from "@components/molecules/product-card"
+import {
+  CategoryNav,
+  type CategoryNavProps,
+} from "@components/molecules/category-nav"
+import {
+  ProductCard,
+  type ProductCardProps,
+} from "@components/molecules/product-card"
 import { SortMenu, type SortMenuProps } from "@components/molecules/sort-menu"
 
 export type CatalogProps = {

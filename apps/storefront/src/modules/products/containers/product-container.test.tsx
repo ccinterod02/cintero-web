@@ -4,8 +4,9 @@ import { ProductContainer } from "./product-container"
 
 vi.mock("next-intl/server", () => ({
   getLocale: async () => "es",
-  getTranslations: async () => (key: string, values?: Record<string, unknown>) =>
-    values ? `${key}:${Object.values(values).join(",")}` : key,
+  getTranslations:
+    async () => (key: string, values?: Record<string, unknown>) =>
+      values ? `${key}:${Object.values(values).join(",")}` : key,
 }))
 
 vi.mock("next-intl", () => ({
@@ -28,7 +29,7 @@ const baseProduct = {
 
 async function render(product: object) {
   return renderToStaticMarkup(
-    await ProductContainer({ product: product as never, countryCode: "es" })
+    await ProductContainer({ product: product as never, countryCode: "es" }),
   )
 }
 
@@ -83,7 +84,7 @@ describe("ProductContainer", () => {
         product: baseProduct as never,
         countryCode: "es",
         related: <p>relacionados</p>,
-      })
+      }),
     )
 
     expect(html).toContain("relacionados")

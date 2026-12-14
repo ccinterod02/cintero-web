@@ -3,7 +3,10 @@ import { ProductGallery } from "@components/molecules/product-gallery"
 import { ProductDetail } from "@components/organisms/product-detail"
 import type { HttpTypes } from "@medusajs/types"
 import { ProductPurchaseContainer } from "@modules/products/containers/product-purchase-container"
-import { toDetailRows, toGalleryImages } from "@modules/products/lib/product-view"
+import {
+  toDetailRows,
+  toGalleryImages,
+} from "@modules/products/lib/product-view"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 

@@ -80,7 +80,7 @@ export function ProductPurchase({
           <ColorSwatchGroup key={group.id} {...group} />
         ) : (
           <ChipRadioGroup key={group.id} {...group} />
-        )
+        ),
       )}
       <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
         <div className="flex flex-col gap-2 md:gap-2.5">

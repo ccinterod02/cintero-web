@@ -17,10 +17,12 @@ describe("ColorSwatchGroup", () => {
         options={colors}
         value="black"
         onChange={vi.fn()}
-      />
+      />,
     )
 
-    expect(screen.getByRole("group", { name: "Color: Negro" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("group", { name: "Color: Negro" }),
+    ).toBeInTheDocument()
   })
 
   it("offers one radio per color with the chosen one checked", () => {
@@ -30,7 +32,7 @@ describe("ColorSwatchGroup", () => {
         options={colors}
         value="black"
         onChange={vi.fn()}
-      />
+      />,
     )
 
     expect(screen.getAllByRole("radio")).toHaveLength(3)
@@ -46,7 +48,7 @@ describe("ColorSwatchGroup", () => {
         options={colors}
         value="black"
         onChange={onChange}
-      />
+      />,
     )
 
     await userEvent.click(screen.getByRole("radio", { name: "Azul" }))
@@ -61,12 +63,14 @@ describe("ColorSwatchGroup", () => {
         options={colors}
         value="green"
         onChange={vi.fn()}
-      />
+      />,
     )
 
     expect(screen.getByRole("group", { name: "Color:" })).toBeInTheDocument()
     expect(
-      screen.getAllByRole("radio").filter((radio) => (radio as HTMLInputElement).checked)
+      screen
+        .getAllByRole("radio")
+        .filter((radio) => (radio as HTMLInputElement).checked),
     ).toHaveLength(0)
   })
 
@@ -77,7 +81,7 @@ describe("ColorSwatchGroup", () => {
         options={colors}
         value="black"
         onChange={vi.fn()}
-      />
+      />,
     )
 
     const swatches = container.querySelectorAll("[data-swatch]")

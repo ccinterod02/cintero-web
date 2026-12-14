@@ -33,7 +33,9 @@ export function Hero({
         </h1>
         <p className="max-w-[500px] text-body-l">{description}</p>
         <div className="flex flex-wrap items-center gap-6">
-          <ButtonLink href={primaryAction.href}>{primaryAction.label}</ButtonLink>
+          <ButtonLink href={primaryAction.href}>
+            {primaryAction.label}
+          </ButtonLink>
           <Link
             href={secondaryAction.href}
             className="inline-flex min-h-[52px] items-center text-[17px] font-semibold underline"

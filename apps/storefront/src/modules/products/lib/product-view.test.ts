@@ -19,7 +19,7 @@ const price = (amount: number) => ({
 const variant = (
   id: string,
   options: Record<string, string>,
-  overrides: Record<string, unknown> = {}
+  overrides: Record<string, unknown> = {},
 ) => ({
   id,
   manage_inventory: false,
@@ -54,8 +54,16 @@ const product = {
     },
   ],
   variants: [
-    variant("var_1", { color: "Negro", size: "S" }, { manage_inventory: true, inventory_quantity: 0 }),
-    variant("var_2", { color: "Negro", size: "M" }, { calculated_price: price(30) }),
+    variant(
+      "var_1",
+      { color: "Negro", size: "S" },
+      { manage_inventory: true, inventory_quantity: 0 },
+    ),
+    variant(
+      "var_2",
+      { color: "Negro", size: "M" },
+      { calculated_price: price(30) },
+    ),
     variant("var_3", { color: "Azul", size: "S" }),
   ],
   images: [
@@ -73,7 +81,11 @@ describe("defaultSelection", () => {
     const soldOut = {
       ...(product as object),
       variants: [
-        variant("var_1", { color: "Negro", size: "S" }, { manage_inventory: true, inventory_quantity: 0 }),
+        variant(
+          "var_1",
+          { color: "Negro", size: "S" },
+          { manage_inventory: true, inventory_quantity: 0 },
+        ),
       ],
     } as never
 
@@ -151,7 +163,13 @@ describe("toOptionGroups", () => {
   it("skips options that have a single value", () => {
     const single = {
       ...(product as object),
-      options: [{ id: "default", title: "Default option", values: [{ id: "v", value: "Default" }] }],
+      options: [
+        {
+          id: "default",
+          title: "Default option",
+          values: [{ id: "v", value: "Default" }],
+        },
+      ],
     } as never
 
     expect(toOptionGroups(single, { default: "Default" })).toEqual([])
@@ -173,35 +191,53 @@ describe("toOptionGroups", () => {
       ],
     } as never
 
-    expect(toOptionGroups(repeated, {})[0].options.map((o) => o.id)).toEqual(["S", "M"])
+    expect(toOptionGroups(repeated, {})[0].options.map((o) => o.id)).toEqual([
+      "S",
+      "M",
+    ])
   })
 })
 
 describe("selectPrice", () => {
   it("uses the selected variant price", () => {
-    expect(selectPrice(product, "var_2")).toEqual({ amount: 30, currencyCode: "eur" })
+    expect(selectPrice(product, "var_2")).toEqual({
+      amount: 30,
+      currencyCode: "eur",
+    })
   })
 
   it("falls back to the cheapest variant without a selected variant", () => {
-    expect(selectPrice(product, undefined)).toEqual({ amount: 24, currencyCode: "eur" })
+    expect(selectPrice(product, undefined)).toEqual({
+      amount: 24,
+      currencyCode: "eur",
+    })
   })
 
   it("is undefined when no variant has a price", () => {
-    expect(selectPrice({ id: "p", variants: [] } as never, undefined)).toBeUndefined()
+    expect(
+      selectPrice({ id: "p", variants: [] } as never, undefined),
+    ).toBeUndefined()
   })
 })
 
 describe("getPurchaseState", () => {
   it("allows buying a variant in stock", () => {
-    expect(getPurchaseState(findVariant(product, { color: "Negro", size: "M" }))).toEqual({ canBuy: true })
+    expect(
+      getPurchaseState(findVariant(product, { color: "Negro", size: "M" })),
+    ).toEqual({ canBuy: true })
   })
 
   it("reports a missing variant as unavailable", () => {
-    expect(getPurchaseState(undefined)).toEqual({ canBuy: false, reason: "unavailable" })
+    expect(getPurchaseState(undefined)).toEqual({
+      canBuy: false,
+      reason: "unavailable",
+    })
   })
 
   it("reports a variant out of stock", () => {
-    expect(getPurchaseState(findVariant(product, { color: "Negro", size: "S" }))).toEqual({
+    expect(
+      getPurchaseState(findVariant(product, { color: "Negro", size: "S" })),
+    ).toEqual({
       canBuy: false,
       reason: "outOfStock",
     })
@@ -214,10 +250,20 @@ describe("toGalleryImages", () => {
       toGalleryImages(product, {
         title: "Dragón",
         thumbnailLabel: (number) => `Ver foto ${number}`,
-      })
+      }),
     ).toEqual([
-      { id: "i1", src: "http://localhost:9000/a.png", alt: "Dragón", thumbnailLabel: "Ver foto 1" },
-      { id: "i2", src: "http://localhost:9000/b.png", alt: "Dragón", thumbnailLabel: "Ver foto 2" },
+      {
+        id: "i1",
+        src: "http://localhost:9000/a.png",
+        alt: "Dragón",
+        thumbnailLabel: "Ver foto 1",
+      },
+      {
+        id: "i2",
+        src: "http://localhost:9000/b.png",
+        alt: "Dragón",
+        thumbnailLabel: "Ver foto 2",
+      },
     ])
   })
 
@@ -226,7 +272,7 @@ describe("toGalleryImages", () => {
       toGalleryImages({ id: "p", images: null } as never, {
         title: "Dragón",
         thumbnailLabel: String,
-      })
+      }),
     ).toEqual([])
   })
 })
@@ -236,13 +282,22 @@ describe("toDetailRows", () => {
     material: "Material",
     dimensions: "Dimensiones",
     weight: "Peso",
-    dimensionsValue: ({ length, width, height }: { length: number; width: number; height: number }) =>
-      `${length} × ${width} × ${height} cm`,
+    dimensionsValue: ({
+      length,
+      width,
+      height,
+    }: {
+      length: number
+      width: number
+      height: number
+    }) => `${length} × ${width} × ${height} cm`,
     weightValue: (value: number) => `${value} g`,
   }
 
   it("lists only the data the product has", () => {
-    expect(toDetailRows({ material: "PLA", weight: 120 } as never, labels)).toEqual([
+    expect(
+      toDetailRows({ material: "PLA", weight: 120 } as never, labels),
+    ).toEqual([
       { label: "Material", value: "PLA" },
       { label: "Peso", value: "120 g" },
     ])
@@ -250,9 +305,9 @@ describe("toDetailRows", () => {
 
   it("lists dimensions only when length, width and height exist", () => {
     expect(toDetailRows({ length: 10, width: 5 } as never, labels)).toEqual([])
-    expect(toDetailRows({ length: 10, width: 5, height: 20 } as never, labels)).toEqual([
-      { label: "Dimensiones", value: "10 × 5 × 20 cm" },
-    ])
+    expect(
+      toDetailRows({ length: 10, width: 5, height: 20 } as never, labels),
+    ).toEqual([{ label: "Dimensiones", value: "10 × 5 × 20 cm" }])
   })
 
   it("is empty when the product has no details", () => {

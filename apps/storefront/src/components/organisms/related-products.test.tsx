@@ -9,18 +9,34 @@ const products = [
 
 describe("RelatedProducts", () => {
   it("shows the heading and one card per product", () => {
-    render(<RelatedProducts titleStart="También te puede " titleAccent="gustar" products={products} />)
+    render(
+      <RelatedProducts
+        titleStart="También te puede "
+        titleAccent="gustar"
+        products={products}
+      />,
+    )
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "También te puede gustar" })
+      screen.getByRole("heading", {
+        level: 2,
+        name: "También te puede gustar",
+      }),
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Búho" })).toHaveAttribute("href", "/es/products/buho")
+    expect(screen.getByRole("link", { name: "Búho" })).toHaveAttribute(
+      "href",
+      "/es/products/buho",
+    )
     expect(screen.getAllByRole("listitem")).toHaveLength(2)
   })
 
   it("renders nothing without products", () => {
     const { container } = render(
-      <RelatedProducts titleStart="También te puede " titleAccent="gustar" products={[]} />
+      <RelatedProducts
+        titleStart="También te puede "
+        titleAccent="gustar"
+        products={[]}
+      />,
     )
 
     expect(container).toBeEmptyDOMElement()
