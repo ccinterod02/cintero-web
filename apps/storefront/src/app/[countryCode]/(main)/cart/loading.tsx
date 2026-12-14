@@ -1,5 +1,5 @@
-import SkeletonCartPage from "@modules/skeletons/templates/skeleton-cart-page"
+import { CartSkeleton } from "@components/organisms/skeletons"
 
 export default function Loading() {
-  return <SkeletonCartPage />
+  return <CartSkeleton />
 }
