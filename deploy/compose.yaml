@@ -104,6 +104,8 @@ services:
       NODE_ENV: production
     extra_hosts:
       - "api-3d.${HOSTNAME_SERVER:?}:host-gateway"
+    volumes:
+      - cintero3d-storefront-images:/app/apps/storefront/.next/cache/images
     depends_on:
       cintero3d-medusa:
         condition: service_healthy
@@ -134,6 +136,7 @@ services:
 volumes:
   cintero3d-db-data:
   cintero3d-medusa-static:
+  cintero3d-storefront-images:
 
 networks:
   cintero3d:
