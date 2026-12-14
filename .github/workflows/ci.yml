@@ -41,6 +41,8 @@ jobs:
         run: pnpm exec prettier --check .
       - name: lint
         run: pnpm lint
+      - name: backend types
+        run: pnpm --filter @dtc/backend build
       - name: typecheck
         run: pnpm typecheck
 
@@ -196,11 +198,10 @@ jobs:
             echo "COOKIE_SECRET=$(openssl rand -hex 32)"
             echo "E2E_ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } >> "$GITHUB_ENV"
-      - name: migrate and seed
+      - name: migrate
         working-directory: apps/backend
         run: |
           pnpm exec medusa db:migrate
-          pnpm exec medusa exec ./src/scripts/seed-demo-products.ts
           pnpm exec medusa user -e "$E2E_ADMIN_EMAIL" -p "$E2E_ADMIN_PASSWORD"
       - name: publishable key
         run: |
