@@ -22,6 +22,10 @@ describe("next.config", () => {
     )
   })
 
+  it("emits a standalone server for the container image", () => {
+    expect(config.output).toBe("standalone")
+  })
+
   it("keeps the starter options", async () => {
     expect(config.reactStrictMode).toBe(true)
     expect(config.images?.unoptimized).toBe(true)

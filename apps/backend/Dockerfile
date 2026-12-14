@@ -1,0 +1,21 @@
+FROM node:22-bookworm-slim AS builder
+ARG PNPM_VERSION=12.28.0
+ENV CI=true
+RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/backend/package.json apps/backend/package.json
+COPY apps/storefront/package.json apps/storefront/package.json
+RUN pnpm install --frozen-lockfile --filter @dtc/backend...
+COPY apps/backend apps/backend
+RUN pnpm --filter @dtc/backend build
+RUN pnpm --filter @dtc/backend deploy --prod --legacy /prod
+
+FROM node:22-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=builder --chown=node:node /prod/node_modules ./node_modules
+COPY --from=builder --chown=node:node /repo/apps/backend/.medusa/server ./
+USER node
+EXPOSE 9000
+CMD ["node_modules/.bin/medusa", "start"]
