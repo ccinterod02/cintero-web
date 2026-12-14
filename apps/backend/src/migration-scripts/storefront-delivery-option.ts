@@ -43,7 +43,7 @@ export default async function arrangedDeliveryOption({
     fields: ["id", "countries.iso_2"],
   })
   const region = regions.find((candidate) =>
-    candidate.countries.some((country) => country.iso_2 === COUNTRY_CODE),
+    candidate.countries.some((country) => country?.iso_2 === COUNTRY_CODE),
   )
 
   if (!zone || !shippingProfileId || !region) {
