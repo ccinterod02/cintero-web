@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS builder
 ARG PNPM_VERSION=12.28.0
 ENV CI=true
 RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
@@ -11,7 +11,7 @@ COPY apps/backend apps/backend
 RUN pnpm --filter @dtc/backend build
 RUN pnpm --filter @dtc/backend deploy --prod --legacy /prod
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=builder --chown=node:node /prod/node_modules ./node_modules
