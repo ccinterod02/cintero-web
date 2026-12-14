@@ -63,6 +63,7 @@ services:
       STORE_CORS: ${STORE_CORS:?}
       ADMIN_CORS: ${ADMIN_CORS:?}
       AUTH_CORS: ${AUTH_CORS:?}
+      FILE_BACKEND_URL: ${FILE_BACKEND_URL:?}
     volumes:
       - cintero3d-medusa-static:/app/static
     depends_on:
