@@ -1,23 +1,32 @@
 import { retrieveOrder } from "@lib/data/orders"
-import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
+import { OrderConfirmationContainer } from "@modules/order/containers/order-confirmation-container"
+import { toOrderConfirmation } from "@modules/order/lib/order-confirmation"
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 type Props = {
-  params: Promise<{ id: string }>
+  params: Promise<{ countryCode: string; id: string }>
 }
-export const metadata: Metadata = {
-  title: "Order Confirmed",
-  description: "You purchase was successful",
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Order")
+
+  return { title: t("metaTitle") }
 }
 
 export default async function OrderConfirmedPage(props: Props) {
-  const params = await props.params
-  const order = await retrieveOrder(params.id).catch(() => null)
+  const { countryCode, id } = await props.params
+  const order = await retrieveOrder(id).catch(() => null)
 
   if (!order) {
     return notFound()
   }
 
-  return <OrderCompletedTemplate order={order} />
+  return (
+    <OrderConfirmationContainer
+      data={toOrderConfirmation(order, countryCode)}
+      countryCode={countryCode}
+    />
+  )
 }

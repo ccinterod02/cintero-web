@@ -17,7 +17,7 @@ export type CartSummaryData = {
   currencyCode: string
 }
 
-type CartLike = HttpTypes.StoreCart | null | undefined
+type CartLike = HttpTypes.StoreCart | HttpTypes.StoreOrder | null | undefined
 
 const toOptionsLabel = (variantTitle: string | null | undefined) =>
   variantTitle && !/^default/i.test(variantTitle) ? variantTitle : undefined

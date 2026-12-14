@@ -137,5 +137,31 @@
         "required": "Debes aceptar la política de privacidad."
       }
     }
+  },
+  "Order": {
+    "metaTitle": "Pedido recibido · cintero3d",
+    "titleStart": "Pedido ",
+    "titleAccent": "recibido",
+    "orderNumber": "Número de pedido:",
+    "message": "Te contactaremos pronto por teléfono o email para concretar el pago y la entrega.",
+    "stepsLabel": "Estado del pedido",
+    "steps": {
+      "received": {
+        "title": "Recibido",
+        "description": "Hemos recibido tu pedido."
+      },
+      "contact": {
+        "title": "Te contactamos",
+        "description": "Concretamos el pago y la entrega."
+      },
+      "print": {
+        "title": "Lo imprimimos",
+        "description": "Capa a capa, solo para ti."
+      }
+    },
+    "summaryTitle": "Tu pedido",
+    "quantityUnits": "{count} ud.",
+    "total": "Total",
+    "action": "Seguir explorando"
   }
 }
