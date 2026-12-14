@@ -1,0 +1,141 @@
+name: cintero3d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  cintero3d-db:
+    image: postgres:17-alpine
+    container_name: cintero3d-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - cintero3d-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-migrate:
+    image: cintero3d-medusa:beta
+    pull_policy: never
+    container_name: cintero3d-migrate
+    restart: "no"
+    command: ["node_modules/.bin/medusa", "db:migrate"]
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      COOKIE_SECRET: ${COOKIE_SECRET:?}
+      STORE_CORS: ${STORE_CORS:?}
+      ADMIN_CORS: ${ADMIN_CORS:?}
+      AUTH_CORS: ${AUTH_CORS:?}
+    depends_on:
+      cintero3d-db:
+        condition: service_healthy
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-medusa:
+    image: cintero3d-medusa:beta
+    pull_policy: never
+    container_name: cintero3d-medusa
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      COOKIE_SECRET: ${COOKIE_SECRET:?}
+      STORE_CORS: ${STORE_CORS:?}
+      ADMIN_CORS: ${ADMIN_CORS:?}
+      AUTH_CORS: ${AUTH_CORS:?}
+    volumes:
+      - cintero3d-medusa-static:/app/static
+    depends_on:
+      cintero3d-db:
+        condition: service_healthy
+      cintero3d-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:9000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+    networks:
+      - cintero3d
+      - ingress-net
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-medusa.loadbalancer.server.port=9000
+      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa.tls=true
+      - traefik.http.routers.cintero3d-medusa.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa.middlewares=crowdsec@file
+
+  cintero3d-storefront:
+    image: cintero3d-storefront:beta
+    pull_policy: never
+    container_name: cintero3d-storefront
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    extra_hosts:
+      - "api-3d.${HOSTNAME_SERVER:?}:host-gateway"
+    depends_on:
+      cintero3d-medusa:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging: *logging
+    networks:
+      - cintero3d
+      - ingress-net
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-storefront.loadbalancer.server.port=8000
+      - traefik.http.routers.cintero3d-storefront.rule=Host(`3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-storefront.entrypoints=websecure
+      - traefik.http.routers.cintero3d-storefront.tls=true
+      - traefik.http.routers.cintero3d-storefront.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-storefront.middlewares=crowdsec@file
+
+volumes:
+  cintero3d-db-data:
+  cintero3d-medusa-static:
+
+networks:
+  cintero3d:
+    name: cintero3d
+  ingress-net:
+    external: true
