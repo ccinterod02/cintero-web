@@ -70,7 +70,7 @@ describe("next.config", () => {
       ).toBe(true)
     })
 
-    it("refuses other hosts, paths and protocols", () => {
+    it("refuses other hosts, paths, protocols and ports", () => {
       expect(optimizes("https://evil.example.com/static/photo.jpg")).toBe(false)
       expect(optimizes("https://api-3d.example.com/admin/photo.jpg")).toBe(
         false,
@@ -78,6 +78,20 @@ describe("next.config", () => {
       expect(optimizes("http://api-3d.example.com/static/photo.jpg")).toBe(
         false,
       )
+      expect(
+        optimizes("https://api-3d.example.com:8443/static/photo.jpg"),
+      ).toBe(false)
+    })
+
+    it("refuses buckets other than the Medusa demo one", () => {
+      expect(
+        optimizes("https://evil.s3.eu-west-1.amazonaws.com/photo.png"),
+      ).toBe(false)
+      expect(optimizes("https://evil.s3.amazonaws.com/photo.png")).toBe(false)
+    })
+
+    it("does not follow redirects away from the allowed sources", () => {
+      expect(config.images?.maximumRedirects).toBe(0)
     })
 
     it("falls back to the local backend when no backend url is set", () => {

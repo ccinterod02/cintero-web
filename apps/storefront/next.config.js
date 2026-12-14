@@ -56,6 +56,7 @@ const nextConfig = {
   },
   images: {
     dangerouslyAllowLocalIP: true,
+    maximumRedirects: 0,
     maximumDiskCacheSize: 500_000_000,
     remotePatterns: [
       {
@@ -66,11 +67,7 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.s3.*.amazonaws.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.s3.amazonaws.com",
+        hostname: "medusa-public-images.s3.eu-west-1.amazonaws.com",
       },
       ...(S3_HOSTNAME && S3_PATHNAME
         ? [
