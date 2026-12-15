@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { getCategoryByHandle } from "@lib/data/categories"
 import { CatalogContainer } from "@modules/store/containers/catalog-container"
 import { parsePage, parseSortBy } from "@modules/store/lib/catalog"
+import { getSiteOrigin } from "@lib/util/site"
 import { getTranslations } from "next-intl/server"
 
 type Props = {
@@ -15,7 +16,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
   const t = await getTranslations("Catalog")
   try {
-    const productCategory = await getCategoryByHandle(params.category)
+    const [productCategory, origin] = await Promise.all([
+      getCategoryByHandle(params.category),
+      getSiteOrigin(),
+    ])
 
     const title = t("categoryMetaTitle", { name: productCategory.name })
 
@@ -23,7 +27,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title,
       description: productCategory.description || title,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: `${origin}/${params.countryCode}/categories/${params.category.join("/")}`,
       },
     }
   } catch {
