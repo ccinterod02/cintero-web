@@ -104,7 +104,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .status)
+          test "$status" = ahead -o "$status" = identical
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          fi
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/production" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/production" -f sha="$sha" -F force=true > /dev/null
           else
