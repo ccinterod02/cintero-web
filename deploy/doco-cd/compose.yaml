@@ -19,7 +19,12 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - doco-cd-data:/data
-      - ../cintero3d/.env:/secrets/cintero3d.env:ro
+      - type: bind
+        source: ../cintero3d/.env
+        target: /secrets/cintero3d.env
+        read_only: true
+        bind:
+          create_host_path: false
     cap_drop:
       - ALL
     logging: *logging
