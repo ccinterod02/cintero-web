@@ -8,6 +8,8 @@ import { SortOptions } from "@modules/store/components/refinement-list/sort-prod
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 import { getRegion, retrieveRegion } from "./regions"
 
+const PRODUCT_BATCH_SIZE = 100
+
 type ProductListQueryParams = (HttpTypes.FindParams &
   HttpTypes.StoreProductListParams) & {
   options?: string[]
@@ -93,7 +95,7 @@ export const listProducts = async ({
 }
 
 /**
- * This will fetch 100 products to the Next.js cache and sort them based on the sortBy parameter.
+ * This will fetch every product in batches to the Next.js cache and sort them based on the sortBy parameter.
  * It will then return the paginated products based on the page and limit parameters.
  */
 export const listProductsWithSort = async ({
@@ -118,23 +120,37 @@ export const listProductsWithSort = async ({
     new Set((optionValueIds || []).filter(Boolean))
   )
 
-  const {
-    response: { products },
-  } = await listProducts({
-    pageParam: 0,
-    queryParams: {
-      ...queryParams,
-      ...(optionFilters.length ? { option_value_id: optionFilters } : {}),
-      limit: 100,
-    },
-    countryCode,
-  })
+  const products: HttpTypes.StoreProduct[] = []
+  let totalCount = 0
+  let batchPage = 1
+
+  do {
+    const {
+      response: { products: batch, count },
+    } = await listProducts({
+      pageParam: batchPage,
+      queryParams: {
+        ...queryParams,
+        ...(optionFilters.length ? { option_value_id: optionFilters } : {}),
+        limit: PRODUCT_BATCH_SIZE,
+      },
+      countryCode,
+    })
+
+    products.push(...batch)
+    totalCount = count
+    batchPage += 1
+
+    if (batch.length === 0) {
+      break
+    }
+  } while (products.length < totalCount)
 
   const sortedProducts = sortProducts(products, sortBy)
 
   const pageParam = (page - 1) * limit
 
-  const filteredCount = products.length
+  const filteredCount = totalCount
 
   const nextPage = filteredCount > pageParam + limit ? pageParam + limit : null
 
