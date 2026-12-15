@@ -53,18 +53,21 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: version is new
+      - id: version
+        name: version is new
         run: |
           if docker buildx imagetools inspect "$IMAGE:${TAG#v}" > /dev/null 2>&1; then
-            echo "::error::$IMAGE:${TAG#v} already exists"
-            exit 1
+            echo "::notice::$IMAGE:${TAG#v} was already built and scanned; skipping"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           fi
       - id: meta
+        if: steps.version.outputs.exists != 'true'
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
           tags: type=semver,pattern={{version}}
       - id: build
+        if: steps.version.outputs.exists != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -81,6 +84,7 @@ jobs:
             NEXT_PUBLIC_BASE_URL=https://3d.cintero.dev
             NEXT_PUBLIC_DEFAULT_REGION=es
       - name: scan the pushed image
+        if: steps.version.outputs.exists != 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.77.0
@@ -90,6 +94,7 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
       - name: tag the scanned image
+        if: steps.version.outputs.exists != 'true'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: docker buildx imagetools create --tag "$IMAGE:${TAG#v}" "$IMAGE@$DIGEST"
