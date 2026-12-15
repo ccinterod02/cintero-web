@@ -26,6 +26,7 @@ coverage
 
 # Misc
 *.pem
+*.key
 
 # Debug
 npm-debug.log*
@@ -38,6 +39,7 @@ yarn-error.log*
 **/.env.development.local
 **/.env.test.local
 **/.env.production.local
+**/*.env
 
 # Turbo
 .turbo
@@ -64,3 +66,10 @@ docs/
 
 playwright-report/
 test-results/
+
+*.stl
+*.step
+*.stp
+*.3mf
+*.glb
+*.gltf
