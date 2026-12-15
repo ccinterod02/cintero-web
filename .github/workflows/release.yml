@@ -172,6 +172,7 @@ jobs:
           mkdir -p out/deploy
           cp .doco-cd.yaml out/.doco-cd.yaml
           cp deploy/compose.yaml out/deploy/compose.yaml
+          pinned=0
           while IFS= read -r ref; do
             if [[ $ref != *:"${TAG#v}" ]]; then
               echo "::error::$ref does not use version ${TAG#v}"
@@ -184,7 +185,12 @@ jobs:
             fi
             pattern=$(printf '%s' "$ref" | sed 's/[.]/\\./g')
             sed -i "s#image: $pattern\$#image: $ref@$digest#" out/deploy/compose.yaml
+            pinned=$((pinned + 1))
           done < <(awk -v owner="ghcr.io/$GITHUB_REPOSITORY_OWNER/" '$1 == "image:" && index($2, owner) == 1 { print $2 }' deploy/compose.yaml | sort -u)
+          if [ "$pinned" -eq 0 ]; then
+            echo "::error::no application image found in deploy/compose.yaml"
+            exit 1
+          fi
           if grep -E 'image: ghcr\.io/' out/deploy/compose.yaml | grep -v '@sha256:'; then
             echo "::error::an application image is not pinned by digest"
             exit 1
