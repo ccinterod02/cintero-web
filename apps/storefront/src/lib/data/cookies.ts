@@ -33,9 +33,11 @@ export const getCacheTag = async (tag: string): Promise<string> => {
   }
 }
 
+const CACHE_REVALIDATE_SECONDS = 60
+
 export const getCacheOptions = async (
   tag: string
-): Promise<{ tags: string[] } | Record<string, never>> => {
+): Promise<{ tags?: string[]; revalidate?: number }> => {
   if (typeof window !== "undefined") {
     return {}
   }
@@ -43,10 +45,10 @@ export const getCacheOptions = async (
   const cacheTag = await getCacheTag(tag)
 
   if (!cacheTag) {
-    return {}
+    return { revalidate: CACHE_REVALIDATE_SECONDS }
   }
 
-  return { tags: [`${cacheTag}`] }
+  return { tags: [`${cacheTag}`], revalidate: CACHE_REVALIDATE_SECONDS }
 }
 
 // `sameSite: "lax"` rather than `"strict"`: the customer returns from a
