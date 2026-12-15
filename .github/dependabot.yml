@@ -6,6 +6,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       medusa:
         patterns: ["@medusajs/*"]
@@ -13,6 +16,8 @@ updates:
         patterns: ["next", "react", "react-dom", "@types/react*"]
       dev-dependencies:
         dependency-type: development
+      production-dependencies:
+        dependency-type: production
     commit-message:
       prefix: build
       include: scope
@@ -34,6 +39,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: build
   - package-ecosystem: docker-compose
@@ -42,5 +50,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "ghcr.io/ccinterod02/*"
     commit-message:
       prefix: build
