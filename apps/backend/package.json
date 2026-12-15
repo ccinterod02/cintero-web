@@ -31,10 +31,10 @@
     "@medusajs/draft-order": "2.23.2",
     "@medusajs/framework": "2.23.2",
     "@medusajs/medusa": "2.23.2",
-    "@medusajs/ui": "4.3.0",
-    "@tanstack/react-query": "5.107.1",
-    "react-i18next": "18.0.1",
-    "react-router-dom": "7.18.5",
+    "@medusajs/ui": "4.3.2",
+    "@tanstack/react-query": "5.108.6",
+    "react-i18next": "18.0.3",
+    "react-router-dom": "7.18.7",
     "zod": "4.6.7"
   },
   "devDependencies": {
