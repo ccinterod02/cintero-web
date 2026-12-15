@@ -1,4 +1,4 @@
-FROM node:22-trixie-slim@sha256:8aab0e10f343ab58893adc2250a47ec2bd1d3bf0d255e2d971a3045abbaea4e1 AS builder
+FROM node:25-trixie-slim@sha256:aabbe39553d15ede8a97cc60c9e1a97034ff772afcf696ea42b94e7f5f2ec71b AS builder
 ARG PNPM_VERSION=12.28.0
 ENV CI=true
 RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
@@ -11,7 +11,7 @@ COPY apps/backend apps/backend
 RUN pnpm --filter @dtc/backend build
 RUN pnpm --filter @dtc/backend deploy --prod --legacy /prod
 
-FROM node:22-trixie-slim@sha256:8aab0e10f343ab58893adc2250a47ec2bd1d3bf0d255e2d971a3045abbaea4e1 AS runtime
+FROM node:25-trixie-slim@sha256:aabbe39553d15ede8a97cc60c9e1a97034ff772afcf696ea42b94e7f5f2ec71b AS runtime
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
