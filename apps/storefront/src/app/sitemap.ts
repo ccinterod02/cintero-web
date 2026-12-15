@@ -8,9 +8,6 @@ export const dynamic = "force-dynamic"
 const STATIC_PATHS = [
   "",
   "/store",
-  "/shipping",
-  "/returns",
-  "/terms",
   "/privacy",
   "/contact",
 ]
@@ -34,7 +31,7 @@ type Entry = { handle?: string | null; updated_at?: string | Date | null }
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const query = { fields: "handle,updated_at", limit: PAGE_SIZE }
 
-  const [origin, regions, products, categories, collections] = await Promise.all([
+  const [origin, regions, products, categories] = await Promise.all([
     getSiteOrigin(),
     listRegions(),
     listAll<Entry>((offset) =>
@@ -46,11 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       sdk.store.category
         .list({ ...query, offset })
         .then((res) => ({ items: res.product_categories, count: res.count }))
-    ),
-    listAll<Entry>((offset) =>
-      sdk.store.collection
-        .list({ ...query, offset })
-        .then((res) => ({ items: res.collections, count: res.count }))
     ),
   ])
 
@@ -68,7 +60,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...STATIC_PATHS.map((path) => ({ url: `${base}${path}` })),
       ...toEntries(base, "products", products),
       ...toEntries(base, "categories", categories),
-      ...toEntries(base, "collections", collections),
     ]
   })
 }

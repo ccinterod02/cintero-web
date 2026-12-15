@@ -2,7 +2,6 @@ import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { convertToLocale } from "./money"
 import { getPricedVariants } from "./product-structured-data"
-import { formatDayRange, getRegionPolicies } from "./store-policies"
 
 export const renderProductMarkdown = ({
   product,
@@ -18,22 +17,9 @@ export const renderProductMarkdown = ({
   const base = `${origin}/${countryCode}`
   const productUrl = `${base}/products/${product.handle}`
   const currency = region.currency_code
-  const policies = getRegionPolicies(region)
   const optionTitles = new Map(
     (product.options ?? []).map((option) => [option.id, option.title])
   )
-
-  const policyLines = policies
-    ? `
-- Shipping: ${
-        policies.shippingRate === 0
-          ? "free"
-          : convertToLocale({ amount: policies.shippingRate, currency_code: currency })
-      }, ships in ${formatDayRange(policies.handlingDays)} business days, delivery ${formatDayRange(policies.transitDays)} business days
-- Returns: within ${policies.returnWindowDays} days of delivery, ${
-        policies.freeReturns ? "free return shipping" : "return shipping paid by the customer"
-      }`
-    : ""
 
   const variants = getPricedVariants(product)
   const variantRows = variants.map((variant) => {
@@ -53,7 +39,7 @@ export const renderProductMarkdown = ({
 ${product.description ?? ""}
 
 - URL: ${productUrl}
-- Availability: ${variants.some(isVariantInStock) ? "In stock" : "Out of stock"}${policyLines}
+- Availability: ${variants.some(isVariantInStock) ? "In stock" : "Out of stock"}
 
 ## Variants
 
@@ -68,9 +54,6 @@ ${variantRows.join("\n")}
 
 ## Policies
 
-- [Shipping information](${base}/shipping)
-- [Return policy](${base}/returns)
-- [Terms of service](${base}/terms)
 - [Privacy policy](${base}/privacy)
 - [Contact](${base}/contact)
 `
