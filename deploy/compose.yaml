@@ -10,7 +10,10 @@ services:
   cintero3d-db:
     image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     container_name: cintero3d-db
+    hostname: cintero3d-db.docker
     restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -30,7 +33,10 @@ services:
   cintero3d-backup:
     image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     container_name: cintero3d-backup
+    hostname: cintero3d-backup.docker
     restart: "no"
+    mem_limit: 256m
+    memswap_limit: 256m
     entrypoint: ["sh", "-ec"]
     command:
       - umask 077 && dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && pg_dump --format=custom --file="$$dump.partial" && mv "$$dump.partial" "$$dump" && find /backups -name '*.dump' -mtime +30 -delete && find /backups -name '*.partial' -mtime +1 -delete
@@ -55,7 +61,10 @@ services:
   cintero3d-migrate:
     image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0
     container_name: cintero3d-migrate
+    hostname: cintero3d-migrate.docker
     restart: "no"
+    mem_limit: 1g
+    memswap_limit: 1g
     command: ["node_modules/.bin/medusa", "db:migrate"]
     environment:
       NODE_ENV: production
@@ -78,7 +87,10 @@ services:
   cintero3d-medusa:
     image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0
     container_name: cintero3d-medusa
+    hostname: cintero3d-medusa.docker
     restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
     environment:
       NODE_ENV: production
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -108,8 +120,9 @@ services:
       start_period: 60s
     logging: *logging
     networks:
-      - cintero3d
-      - ingress-net
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
     labels:
       - traefik.enable=true
       - traefik.docker.network=ingress-net
@@ -123,7 +136,10 @@ services:
   cintero3d-storefront:
     image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.0
     container_name: cintero3d-storefront
+    hostname: cintero3d-storefront.docker
     restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 768m
     environment:
       NODE_ENV: production
     extra_hosts:
@@ -145,8 +161,9 @@ services:
       start_period: 30s
     logging: *logging
     networks:
-      - cintero3d
-      - ingress-net
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
     labels:
       - traefik.enable=true
       - traefik.docker.network=ingress-net
