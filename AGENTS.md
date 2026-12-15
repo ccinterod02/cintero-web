@@ -7,7 +7,8 @@
 
 ## Code
 
-- No comments. Names and structure document the code. Only mandatory ones: license headers, tool directives.
+- No comments in code we write. Names and structure document it. Only mandatory ones: license headers, tool directives.
+- Template and third-party code is not reformatted or stripped.
 - pnpm only.
 
 ## Tests

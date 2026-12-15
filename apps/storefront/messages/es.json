@@ -1,0 +1,195 @@
+{
+  "Product": {
+    "color": "Color",
+    "quantity": "Cantidad",
+    "decreaseQuantity": "Quitar una",
+    "increaseQuantity": "Añadir una",
+    "addToCart": "Añadir al carrito",
+    "adding": "Añadiendo…",
+    "addError": "No se ha podido añadir al carrito. Inténtalo de nuevo.",
+    "selectionUnavailable": "Esta combinación no está disponible.",
+    "outOfStock": "Agotado.",
+    "breadcrumb": "Ruta",
+    "galleryThumbnail": "Ver foto {number}",
+    "details": "Detalles",
+    "detailMaterial": "Material",
+    "detailDimensions": "Tamaño",
+    "detailWeight": "Peso",
+    "dimensionsValue": "{length} × {width} × {height} cm",
+    "weightValue": "{value} g",
+    "relatedTitleStart": "También te puede ",
+    "relatedTitleAccent": "gustar"
+  },
+  "Layout": {
+    "navigation": "Principal",
+    "menu": "Menú",
+    "cart": "Carrito ({count})",
+    "news": "Novedades",
+    "footerNavigation": "Pie",
+    "howItWorks": "Cómo funciona",
+    "contact": "Contacto",
+    "privacy": "Privacidad"
+  },
+  "Home": {
+    "metaTitle": "cintero3d · Objetos impresos en 3D",
+    "metaDescription": "Figuras y decoración impresas en 3D bajo pedido.",
+    "heroHeadlineStart": "Objetos impresos en 3D para casas con ",
+    "heroHeadlineAccent": "carácter",
+    "heroHeadlineEnd": ".",
+    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos solo cuando las pides.",
+    "heroPrimaryAction": "Ver el catálogo",
+    "heroSecondaryAction": "Cómo funciona",
+    "exploreTitle": "Explora",
+    "exploreAction": "Ver piezas →",
+    "newsTitle": "Novedades",
+    "newsAction": "Ver todo",
+    "stepsTitleStart": "Así ",
+    "stepsTitleAccent": "funciona",
+    "steps": {
+      "choose": {
+        "title": "Eliges tu pieza",
+        "description": "La que más te guste del catálogo."
+      },
+      "order": {
+        "title": "Nos haces el pedido",
+        "description": "Sin pagar nada en la web."
+      },
+      "contact": {
+        "title": "Te contactamos",
+        "description": "Concretamos contigo el pago y la entrega, y la imprimimos."
+      }
+    }
+  },
+  "Catalog": {
+    "metaTitle": "Catálogo · cintero3d",
+    "metaDescription": "Figuras y decoración impresas en 3D.",
+    "categoryMetaTitle": "{name} · cintero3d",
+    "titleStart": "Figuras y ",
+    "titleAccent": "decoración",
+    "pieceCount": "{count, plural, one {# pieza} other {# piezas}}",
+    "categoriesLabel": "Categorías",
+    "all": "Todo",
+    "sortNavigation": "Ordenar",
+    "sortLabel": "Ordenar: {option}",
+    "sort": {
+      "created_at": "Novedades",
+      "price_asc": "Precio: de menor a mayor",
+      "price_desc": "Precio: de mayor a menor"
+    },
+    "loadMore": "Ver más piezas",
+    "empty": "Todavía no hay piezas en esta categoría."
+  },
+  "Cart": {
+    "metaTitle": "Carrito · cintero3d",
+    "titleStart": "Tu ",
+    "titleAccent": "carrito",
+    "pieceCount": "{count, plural, one {# pieza} other {# piezas}}",
+    "quantity": "Cantidad",
+    "decreaseQuantity": "Quitar una",
+    "increaseQuantity": "Añadir una",
+    "remove": "Quitar",
+    "updateError": "No se ha podido actualizar la cantidad. Inténtalo de nuevo.",
+    "removeError": "No se ha podido quitar la pieza. Inténtalo de nuevo.",
+    "summary": "Resumen",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "note": "No pagas nada ahora. Te contactamos para concretar el pago y la entrega.",
+    "checkout": "Continuar",
+    "continueShopping": "Seguir comprando",
+    "empty": "Tu carrito está vacío.",
+    "emptyAction": "Ver el catálogo"
+  },
+  "Checkout": {
+    "metaTitle": "Finalizar pedido · cintero3d",
+    "backToCart": "Volver al carrito",
+    "home": "cintero3d",
+    "titleStart": "Finalizar ",
+    "titleAccent": "pedido",
+    "summaryTitle": "Tu pedido",
+    "detailsLabel": "Ver resumen ({count, plural, one {# pieza} other {# piezas}})",
+    "quantityUnits": "{count} ud.",
+    "total": "Total",
+    "legend": "Tus datos",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "name": "Nombre y apellidos",
+    "phone": "Teléfono",
+    "phoneHint": "Te llamamos o escribimos aquí para concretar el pedido.",
+    "note": "No pagas nada ahora. Cuando recibamos tu pedido te contactamos para concretar el pago y la entrega.",
+    "privacyStart": "He leído y acepto la ",
+    "privacyLink": "política de privacidad",
+    "privacyEnd": ".",
+    "submit": "Enviar pedido",
+    "submitError": "No se ha podido enviar el pedido. Inténtalo de nuevo.",
+    "errors": {
+      "email": {
+        "required": "Escribe tu email.",
+        "invalid": "Escribe un email válido."
+      },
+      "name": {
+        "required": "Escribe tu nombre y apellidos."
+      },
+      "phone": {
+        "required": "Escribe tu teléfono.",
+        "invalid": "Escribe un teléfono con al menos 9 dígitos."
+      },
+      "privacy": {
+        "required": "Debes aceptar la política de privacidad."
+      }
+    }
+  },
+  "Order": {
+    "metaTitle": "Pedido recibido · cintero3d",
+    "titleStart": "Pedido ",
+    "titleAccent": "recibido",
+    "orderNumber": "Número de pedido:",
+    "message": "Te contactaremos pronto por teléfono o email para concretar el pago y la entrega.",
+    "stepsLabel": "Estado del pedido",
+    "steps": {
+      "received": {
+        "title": "Recibido",
+        "description": "Hemos recibido tu pedido."
+      },
+      "contact": {
+        "title": "Te contactamos",
+        "description": "Concretamos el pago y la entrega."
+      },
+      "print": {
+        "title": "Lo imprimimos",
+        "description": "Capa a capa, solo para ti."
+      }
+    },
+    "summaryTitle": "Tu pedido",
+    "quantityUnits": "{count} ud.",
+    "total": "Total",
+    "action": "Seguir explorando"
+  },
+  "Privacy": {
+    "metaTitle": "Política de privacidad",
+    "metaDescription": "Cómo trata cintero3d los datos personales de los pedidos.",
+    "title": "Política de privacidad",
+    "controllerTitle": "Responsable del tratamiento",
+    "controllerText": "El responsable del tratamiento de tus datos es cintero3d. Puedes escribirnos a",
+    "dataTitle": "Datos que recogemos",
+    "dataText": "Cuando haces un pedido recogemos tu nombre, tu correo electrónico, tu teléfono y el contenido del pedido.",
+    "purposeTitle": "Finalidad",
+    "purposeText": "Gestionar tu solicitud de pedido y contactar contigo para concretar el pago y la entrega.",
+    "basisTitle": "Base jurídica",
+    "basisText": "La aplicación de medidas precontractuales a petición tuya y la ejecución del propio pedido (artículo 6.1.b del Reglamento general de protección de datos).",
+    "retentionTitle": "Conservación",
+    "retentionText": "Conservamos los datos el tiempo necesario para gestionar tu solicitud y, después, solo durante el plazo que exijan las obligaciones legales.",
+    "recipientsTitle": "Destinatarios",
+    "recipientsText": "No cedemos tus datos a terceros. Los datos se almacenan en el servidor propio de la tienda.",
+    "rightsTitle": "Tus derechos",
+    "rightsText": "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a",
+    "complaintText": "También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (",
+    "cookiesTitle": "Cookies",
+    "cookiesText": "Este sitio solo utiliza cookies técnicas, necesarias para el funcionamiento del carrito y de la sesión. No requieren consentimiento y no se usan para analítica ni publicidad."
+  },
+  "Contact": {
+    "metaTitle": "Contacto",
+    "metaDescription": "Cómo contactar con cintero3d.",
+    "title": "Contacto",
+    "text": "Para cualquier duda sobre tu pedido o sobre una pieza, escríbenos a"
+  }
+}

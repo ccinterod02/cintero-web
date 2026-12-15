@@ -1,0 +1,95 @@
+"use client"
+
+import { ProductPurchase } from "@components/organisms/product-purchase"
+import { addToCart } from "@lib/data/cart"
+import { notifyCartUpdated } from "@lib/util/cart-events"
+import type { HttpTypes } from "@medusajs/types"
+import {
+  defaultSelection,
+  findVariant,
+  getPurchaseState,
+  selectPrice,
+  toOptionGroups,
+  type Selection,
+} from "@modules/products/lib/product-view"
+import { useLocale, useTranslations } from "next-intl"
+import { useRouter } from "next/navigation"
+import { useState, type ReactNode } from "react"
+
+type ProductPurchaseContainerProps = {
+  product: HttpTypes.StoreProduct
+  countryCode: string
+  children?: ReactNode
+}
+
+export function ProductPurchaseContainer({
+  product,
+  countryCode,
+  children,
+}: ProductPurchaseContainerProps) {
+  const t = useTranslations("Product")
+  const locale = useLocale()
+  const router = useRouter()
+  const [selection, setSelection] = useState<Selection>(() =>
+    defaultSelection(product),
+  )
+  const [quantity, setQuantity] = useState(1)
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const variant = findVariant(product, selection)
+  const purchase = getPurchaseState(variant)
+  const price = selectPrice(product, variant?.id)
+
+  const handleAdd = async () => {
+    if (!variant) {
+      return
+    }
+
+    setPending(true)
+    setFailed(false)
+
+    try {
+      await addToCart({ variantId: variant.id, quantity, countryCode })
+      notifyCartUpdated()
+      router.push(`/${countryCode}/cart`)
+    } catch {
+      setFailed(true)
+      setPending(false)
+    }
+  }
+
+  return (
+    <ProductPurchase
+      title={product.title}
+      price={price && { ...price, locale }}
+      description={product.description ?? undefined}
+      optionGroups={toOptionGroups(product, selection).map((group) => ({
+        ...group,
+        onChange: (value: string) =>
+          setSelection((current) => ({ ...current, [group.id]: value })),
+      }))}
+      quantity={{
+        label: t("quantity"),
+        decreaseLabel: t("decreaseQuantity"),
+        increaseLabel: t("increaseQuantity"),
+        value: quantity,
+        onChange: setQuantity,
+      }}
+      action={{
+        label: t("addToCart"),
+        pendingLabel: t("adding"),
+        pending,
+        onClick: handleAdd,
+        disabledReason: purchase.canBuy
+          ? undefined
+          : purchase.reason === "unavailable"
+            ? t("selectionUnavailable")
+            : t("outOfStock"),
+        errorMessage: failed ? t("addError") : undefined,
+      }}
+    >
+      {children}
+    </ProductPurchase>
+  )
+}

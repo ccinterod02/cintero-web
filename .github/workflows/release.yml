@@ -1,0 +1,226 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy again; restore its database dump first if a later release migrated the schema
+        required: true
+
+permissions: {}
+
+jobs:
+  images:
+    name: images (${{ matrix.app }})
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - app: backend
+            image: cintero3d-medusa
+          - app: storefront
+            image: cintero3d-storefront
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: tag is a release on main
+        run: |
+          if ! echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::$TAG is not a vX.Y.Z release tag"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG is not on main"
+            exit 1
+          fi
+      - name: tag matches the deploy manifest
+        run: |
+          if ! awk -v want="$IMAGE:${TAG#v}" '$1 == "image:" && $2 == want { found = 1 } END { exit !found }' deploy/compose.yaml; then
+            echo "::error::deploy/compose.yaml does not reference $IMAGE:${TAG#v}"
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        name: version is new
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:${TAG#v}" > /dev/null 2>&1; then
+            echo "::notice::$IMAGE:${TAG#v} was already built and scanned; skipping"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - id: meta
+        if: steps.version.outputs.exists != 'true'
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: type=semver,pattern={{version}}
+      - id: build
+        if: steps.version.outputs.exists != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          no-cache: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          build-args: |
+            NEXT_PUBLIC_MEDUSA_BACKEND_URL=https://api-3d.cintero.dev
+            NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_BASE_URL=https://3d.cintero.dev
+            NEXT_PUBLIC_DEFAULT_REGION=es
+      - name: scan the pushed image
+        if: steps.version.outputs.exists != 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: tag the scanned image
+        if: steps.version.outputs.exists != 'true'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: docker buildx imagetools create --tag "$IMAGE:${TAG#v}" "$IMAGE@$DIGEST"
+
+  notes:
+    name: notes
+    needs: images
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: github release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          fi
+
+  promote:
+    name: promote
+    needs: [images, notes]
+    if: always() && ((needs.images.result == 'success' && needs.notes.result == 'success') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: read
+    environment:
+      name: production
+      url: https://3d.cintero.dev
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: release tag
+        run: |
+          if ! echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::$TAG is not a vX.Y.Z release tag"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: tag is on main and released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main"
+            exit 1
+          fi
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null; then
+            echo "::error::$TAG has no published release"
+            exit 1
+          fi
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: render the deploy manifests
+        run: |
+          mkdir -p out/deploy
+          cp .doco-cd.yaml out/.doco-cd.yaml
+          cp deploy/compose.yaml out/deploy/compose.yaml
+          pinned=0
+          while IFS= read -r ref; do
+            if [[ $ref != *:"${TAG#v}" ]]; then
+              echo "::error::$ref does not use version ${TAG#v}"
+              exit 1
+            fi
+            digest=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r .digest)
+            if [[ $digest != sha256:* ]]; then
+              echo "::error::$ref has no digest"
+              exit 1
+            fi
+            pattern=$(printf '%s' "$ref" | sed 's/[.]/\\./g')
+            sed -i "s#image: $pattern\$#image: $ref@$digest#" out/deploy/compose.yaml
+            pinned=$((pinned + 1))
+          done < <(awk -v owner="ghcr.io/$GITHUB_REPOSITORY_OWNER/" '$1 == "image:" && index($2, owner) == 1 { print $2 }' deploy/compose.yaml | sort -u)
+          if [ "$pinned" -eq 0 ]; then
+            echo "::error::no application image found in deploy/compose.yaml"
+            exit 1
+          fi
+          if grep -E 'image: ghcr\.io/' out/deploy/compose.yaml | grep -v '@sha256:'; then
+            echo "::error::an application image is not pinned by digest"
+            exit 1
+          fi
+      - name: commit the manifests to production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          blob() {
+            gh api "repos/$GITHUB_REPOSITORY/git/blobs" -f encoding=base64 -f content="$(base64 -w0 "$1")" --jq .sha
+          }
+          doco=$(blob out/.doco-cd.yaml)
+          compose=$(blob out/deploy/compose.yaml)
+          tree=$(jq -n --arg doco "$doco" --arg compose "$compose" \
+            '{tree: [{path: ".doco-cd.yaml", mode: "100644", type: "blob", sha: $doco}, {path: "deploy/compose.yaml", mode: "100644", type: "blob", sha: $compose}]}' \
+            | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - --jq .sha)
+          parent=""
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/production" > production.json 2> /dev/null; then
+            parent=$(jq -r .object.sha production.json)
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$parent" --jq .tree.sha)" = "$tree" ]; then
+              echo "production already runs $TAG"
+              exit 0
+            fi
+          fi
+          commit=$(jq -n --arg message "chore: deploy $TAG" --arg tree "$tree" --arg parent "$parent" \
+            '{message: $message, tree: $tree, parents: (if $parent == "" then [] else [$parent] end)}' \
+            | gh api "repos/$GITHUB_REPOSITORY/git/commits" --input - --jq .sha)
+          if [ -n "$parent" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/production" -f sha="$commit" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/production -f sha="$commit" > /dev/null
+          fi
+          echo "production -> $TAG ($commit)"

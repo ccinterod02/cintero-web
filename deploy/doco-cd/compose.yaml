@@ -1,0 +1,76 @@
+name: doco-cd
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  doco-cd-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    container_name: doco-cd-socket-proxy
+    hostname: doco-cd-socket-proxy.docker
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    environment:
+      LOG_LEVEL: warning
+      PING: 1
+      VERSION: 1
+      INFO: 1
+      EVENTS: 1
+      CONTAINERS: 1
+      IMAGES: 1
+      NETWORKS: 1
+      VOLUMES: 1
+      DISTRIBUTION: 1
+      POST: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    logging: *logging
+    networks:
+      - doco-cd-socket-proxy
+
+  doco-cd:
+    image: ghcr.io/kimdre/doco-cd:0.141.0@sha256:db69b8fcae9a1d01d78204d558e3ae7b3c8675a7ee8f1f18a5322a4add9db76b
+    container_name: doco-cd
+    hostname: doco-cd.docker
+    restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      TZ: Europe/Madrid
+      LOG_LEVEL: info
+      DOCKER_HOST: tcp://doco-cd-socket-proxy:2375
+      POLL_CONFIG: |
+        - url: https://github.com/ccinterod02/cintero-web.git
+          reference: refs/heads/production
+          interval: 1m
+    volumes:
+      - doco-cd-data:/data
+      - type: bind
+        source: ../cintero3d/.env
+        target: /secrets/cintero3d.env
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      - doco-cd-socket-proxy
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_READ_SEARCH
+    logging: *logging
+    networks:
+      doco-cd:
+        gw_priority: 1
+      doco-cd-socket-proxy: {}
+
+volumes:
+  doco-cd-data:
+
+networks:
+  doco-cd:
+  doco-cd-socket-proxy:
+    internal: true

@@ -1,0 +1,32 @@
+packages:
+  - "apps/**"
+  - "!apps/backend/.medusa/**"
+
+minimumReleaseAge: 1440
+
+# pnpm 11+
+allowBuilds:
+  "@parcel/watcher": false
+  "@medusajs/telemetry": true
+  "@swc/core": true
+  "esbuild": true
+  "msgpackr-extract": true
+  "protobufjs": false
+  "unrs-resolver": true
+
+overrides:
+  "@types/react": "^19.3.3"
+  "tar@<8.0.2": "^8.0.2"
+  "dompurify@<3.5.0": "^3.5.0"
+  "follow-redirects@<1.16.2": "^1.16.2"
+  "minimatch@>=11 <11.0.7": "^11.0.7"
+  "glob@>=14 <14.0.6": "^14.0.6"
+  "brace-expansion@<1.1.20": "^1.1.20"
+  "js-yaml@>=3 <3.15.2": "^3.15.2"
+  "js-yaml@>=4 <4.3.2": "^4.3.2"
+  "@types/react-dom": "^19.3.0"
+  "tsconfig-paths": "^4.2.0"
+
+# pnpm 10.x
+onlyBuiltDependencies:
+  - "@medusajs/telemetry"
