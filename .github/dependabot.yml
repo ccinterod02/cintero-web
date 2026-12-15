@@ -9,6 +9,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: react-router-dom
+      - dependency-name: "@tanstack/react-query"
+      - dependency-name: react-i18next
     groups:
       medusa:
         patterns: ["@medusajs/*"]
