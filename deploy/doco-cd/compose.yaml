@@ -27,6 +27,8 @@ services:
           create_host_path: false
     cap_drop:
       - ALL
+    cap_add:
+      - DAC_READ_SEARCH
     logging: *logging
 
 volumes:
