@@ -193,11 +193,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: secrets for this run
         run: |
-          {
-            echo "JWT_SECRET=$(openssl rand -hex 32)"
-            echo "COOKIE_SECRET=$(openssl rand -hex 32)"
-            echo "E2E_ADMIN_PASSWORD=$(openssl rand -hex 16)"
-          } >> "$GITHUB_ENV"
+          for name in JWT_SECRET COOKIE_SECRET E2E_ADMIN_PASSWORD; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
       - name: migrate
         working-directory: apps/backend
         run: |
