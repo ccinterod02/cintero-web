@@ -28,8 +28,7 @@ services:
       - cintero3d
 
   cintero3d-migrate:
-    image: cintero3d-medusa:beta
-    pull_policy: never
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0
     container_name: cintero3d-migrate
     restart: "no"
     command: ["node_modules/.bin/medusa", "db:migrate"]
@@ -50,8 +49,7 @@ services:
       - cintero3d
 
   cintero3d-medusa:
-    image: cintero3d-medusa:beta
-    pull_policy: never
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0
     container_name: cintero3d-medusa
     restart: unless-stopped
     environment:
@@ -96,8 +94,7 @@ services:
       - traefik.http.routers.cintero3d-medusa.middlewares=crowdsec@file
 
   cintero3d-storefront:
-    image: cintero3d-storefront:beta
-    pull_policy: never
+    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.0
     container_name: cintero3d-storefront
     restart: unless-stopped
     environment:
