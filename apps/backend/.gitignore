@@ -25,3 +25,14 @@ build
 
 .medusa
 /static
+
+src/**/.env*
+src/**/*.env
+src/**/*.pem
+src/**/*.key
+src/**/*.stl
+src/**/*.step
+src/**/*.stp
+src/**/*.3mf
+src/**/*.glb
+src/**/*.gltf
