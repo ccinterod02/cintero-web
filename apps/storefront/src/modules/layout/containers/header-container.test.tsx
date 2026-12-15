@@ -7,6 +7,11 @@ vi.mock("next-intl/server", () => ({
     values ? `${key}:${values.count}` : key,
 }))
 
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string, values?: { count: number }) =>
+    values ? `${key}:${values.count}` : key,
+}))
+
 vi.mock("@lib/data/categories", () => ({
   listCategories: async () => [{ name: "Figuras", handle: "figuras" }],
 }))
