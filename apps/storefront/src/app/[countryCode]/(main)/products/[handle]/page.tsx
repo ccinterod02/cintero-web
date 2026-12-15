@@ -129,7 +129,6 @@ export default async function ProductPage(props: Props) {
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
     region,
-    countryCode: params.countryCode,
     productUrl: `${origin}/${params.countryCode}/products/${pricedProduct.handle}`,
   })
 

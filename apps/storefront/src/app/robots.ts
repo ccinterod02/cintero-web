@@ -11,7 +11,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       disallow: [
         "/*/cart",
         "/*/checkout",
-        "/*/account",
         "/*/order/",
         "/buy/",
       ],
