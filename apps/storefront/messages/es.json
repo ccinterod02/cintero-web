@@ -163,5 +163,33 @@
     "quantityUnits": "{count} ud.",
     "total": "Total",
     "action": "Seguir explorando"
+  },
+  "Privacy": {
+    "metaTitle": "Política de privacidad",
+    "metaDescription": "Cómo trata cintero3d los datos personales de los pedidos.",
+    "title": "Política de privacidad",
+    "controllerTitle": "Responsable del tratamiento",
+    "controllerText": "El responsable del tratamiento de tus datos es cintero3d. Puedes escribirnos a",
+    "dataTitle": "Datos que recogemos",
+    "dataText": "Cuando haces un pedido recogemos tu nombre, tu correo electrónico, tu teléfono y el contenido del pedido.",
+    "purposeTitle": "Finalidad",
+    "purposeText": "Gestionar tu solicitud de pedido y contactar contigo para concretar el pago y la entrega.",
+    "basisTitle": "Base jurídica",
+    "basisText": "La aplicación de medidas precontractuales a petición tuya y la ejecución del propio pedido (artículo 6.1.b del Reglamento general de protección de datos).",
+    "retentionTitle": "Conservación",
+    "retentionText": "Conservamos los datos el tiempo necesario para gestionar tu solicitud y, después, solo durante el plazo que exijan las obligaciones legales.",
+    "recipientsTitle": "Destinatarios",
+    "recipientsText": "No cedemos tus datos a terceros. Los datos se almacenan en el servidor propio de la tienda.",
+    "rightsTitle": "Tus derechos",
+    "rightsText": "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a",
+    "complaintText": "También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (",
+    "cookiesTitle": "Cookies",
+    "cookiesText": "Este sitio solo utiliza cookies técnicas, necesarias para el funcionamiento del carrito y de la sesión. No requieren consentimiento y no se usan para analítica ni publicidad."
+  },
+  "Contact": {
+    "metaTitle": "Contacto",
+    "metaDescription": "Cómo contactar con cintero3d.",
+    "title": "Contacto",
+    "text": "Para cualquier duda sobre tu pedido o sobre una pieza, escríbenos a"
   }
 }

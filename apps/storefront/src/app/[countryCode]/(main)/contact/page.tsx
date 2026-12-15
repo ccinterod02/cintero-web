@@ -1,23 +1,30 @@
 import { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 
-import { STORE_NAME } from "@lib/util/site"
-import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
+import { PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+const CONTACT_EMAIL = "cintero3d@gmail.com"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Contact")
+
+  return { title: t("metaTitle"), description: t("metaDescription") }
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getTranslations("Contact")
+
   return (
-    <PolicyPage title="Contact">
-      <PlaceholderNotice />
+    <PolicyPage title={t("title")}>
       <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
+        {t("text")}{" "}
+        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
+        .
       </p>
     </PolicyPage>
   )
