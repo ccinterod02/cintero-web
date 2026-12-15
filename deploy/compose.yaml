@@ -33,7 +33,7 @@ services:
     restart: "no"
     entrypoint: ["sh", "-ec"]
     command:
-      - umask 077 && pg_dump --format=custom --file="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && find /backups -name '*.dump' -mtime +30 -delete
+      - umask 077 && dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && pg_dump --format=custom --file="$$dump.partial" && mv "$$dump.partial" "$$dump" && find /backups -name '*.dump' -mtime +30 -delete && find /backups -name '*.partial' -mtime +1 -delete
     environment:
       PGHOST: cintero3d-db
       PGUSER: ${POSTGRES_USER:?}
