@@ -101,6 +101,9 @@ services:
       ADMIN_CORS: ${ADMIN_CORS:?}
       AUTH_CORS: ${AUTH_CORS:?}
       FILE_BACKEND_URL: ${FILE_BACKEND_URL:?}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
     volumes:
       - cintero3d-medusa-static:/app/static
     depends_on:
@@ -138,6 +141,16 @@ services:
       - traefik.http.routers.cintero3d-medusa-admin.tls=true
       - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.average=30
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.period=1m
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.burst=20
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
+      - traefik.http.routers.cintero3d-medusa-store-write.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && PathPrefix(`/store`) && Method(`POST`) && HeaderRegexp(`Cf-Connecting-Ip`, `.+`)
+      - traefik.http.routers.cintero3d-medusa-store-write.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-store-write.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-store-write.tls=true
+      - traefik.http.routers.cintero3d-medusa-store-write.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-store-write.middlewares=crowdsec@file,cintero3d-medusa-ratelimit
 
   cintero3d-storefront:
     image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.0
@@ -178,7 +191,22 @@ services:
       - traefik.http.routers.cintero3d-storefront.entrypoints=websecure
       - traefik.http.routers.cintero3d-storefront.tls=true
       - traefik.http.routers.cintero3d-storefront.tls.certresolver=resolver
-      - traefik.http.routers.cintero3d-storefront.middlewares=crowdsec@file
+      - traefik.http.routers.cintero3d-storefront.middlewares=crowdsec@file,cintero3d-storefront-headers
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.stsseconds=31536000
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.framedeny=true
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.contenttypenosniff=true
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.referrerpolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.permissionspolicy=camera=(), microphone=(), geolocation=(), payment=()
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.average=60
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.period=1m
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.burst=30
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
+      - traefik.http.routers.cintero3d-storefront-write.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`)
+      - traefik.http.routers.cintero3d-storefront-write.service=cintero3d-storefront
+      - traefik.http.routers.cintero3d-storefront-write.entrypoints=websecure
+      - traefik.http.routers.cintero3d-storefront-write.tls=true
+      - traefik.http.routers.cintero3d-storefront-write.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-storefront-write.middlewares=crowdsec@file,cintero3d-storefront-ratelimit,cintero3d-storefront-headers
 
 volumes:
   cintero3d-db-data:
