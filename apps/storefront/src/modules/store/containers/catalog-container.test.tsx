@@ -78,4 +78,19 @@ describe("CatalogContainer", () => {
 
     expect(html).toContain('href="/es/store?sortBy=created_at&amp;page=2"')
   })
+
+  it("asks for the newest products first on the news sort", async () => {
+    respondWith(1)
+    await CatalogContainer({
+      countryCode: "es",
+      sortBy: "created_at",
+      page: 1,
+    })
+
+    expect(listProductsWithSort).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ order: "-created_at" }),
+      }),
+    )
+  })
 })

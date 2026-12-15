@@ -37,7 +37,7 @@ export async function CatalogContainer({
         limit: PAGE_SIZE,
         fields: "*variants.calculated_price,*categories",
         ...(category ? { category_id: [category.id] } : {}),
-        ...(sortBy === "created_at" ? { order: "created_at" } : {}),
+        ...(sortBy === "created_at" ? { order: "-created_at" } : {}),
       },
     }),
   ])
