@@ -1,0 +1,220 @@
+name: cintero3d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  cintero3d-db:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    container_name: cintero3d-db
+    hostname: cintero3d-db.docker
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - cintero3d-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-backup:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    container_name: cintero3d-backup
+    hostname: cintero3d-backup.docker
+    restart: "no"
+    mem_limit: 256m
+    memswap_limit: 256m
+    entrypoint: ["sh", "-ec"]
+    command:
+      - umask 077 && dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && pg_dump --format=custom --file="$$dump.partial" && mv "$$dump.partial" "$$dump" && find /backups -name '*.dump' -mtime +30 -delete && find /backups -name '*.partial' -mtime +1 -delete
+    environment:
+      PGHOST: cintero3d-db
+      PGUSER: ${POSTGRES_USER:?}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: ${POSTGRES_DB:?}
+    volumes:
+      - type: bind
+        source: ${CINTERO3D_BACKUP_DIR:?}
+        target: /backups
+        bind:
+          create_host_path: false
+    depends_on:
+      cintero3d-db:
+        condition: service_healthy
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-migrate:
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0@sha256:98e7c8458642f6c75e27b28000282ab52b00bca04aa160a09c7107f335a01a25
+    container_name: cintero3d-migrate
+    hostname: cintero3d-migrate.docker
+    restart: "no"
+    mem_limit: 1g
+    memswap_limit: 1g
+    command: ["node_modules/.bin/medusa", "db:migrate"]
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      COOKIE_SECRET: ${COOKIE_SECRET:?}
+      STORE_CORS: ${STORE_CORS:?}
+      ADMIN_CORS: ${ADMIN_CORS:?}
+      AUTH_CORS: ${AUTH_CORS:?}
+    depends_on:
+      cintero3d-db:
+        condition: service_healthy
+      cintero3d-backup:
+        condition: service_completed_successfully
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-medusa:
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.0@sha256:98e7c8458642f6c75e27b28000282ab52b00bca04aa160a09c7107f335a01a25
+    container_name: cintero3d-medusa
+    hostname: cintero3d-medusa.docker
+    restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      COOKIE_SECRET: ${COOKIE_SECRET:?}
+      STORE_CORS: ${STORE_CORS:?}
+      ADMIN_CORS: ${ADMIN_CORS:?}
+      AUTH_CORS: ${AUTH_CORS:?}
+      FILE_BACKEND_URL: ${FILE_BACKEND_URL:?}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
+    volumes:
+      - cintero3d-medusa-static:/app/static
+    depends_on:
+      cintero3d-db:
+        condition: service_healthy
+      cintero3d-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:9000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+    networks:
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-medusa.loadbalancer.server.port=9000
+      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa.tls=true
+      - traefik.http.routers.cintero3d-medusa.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa.middlewares=crowdsec@file
+      - traefik.http.routers.cintero3d-medusa-admin.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/auth/user`))
+      - traefik.http.routers.cintero3d-medusa-admin.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-admin.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-admin.tls=true
+      - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.average=30
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.period=1m
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.burst=20
+      - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
+      - traefik.http.routers.cintero3d-medusa-store-write.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && PathPrefix(`/store`) && Method(`POST`) && HeaderRegexp(`Cf-Connecting-Ip`, `.+`)
+      - traefik.http.routers.cintero3d-medusa-store-write.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-store-write.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-store-write.tls=true
+      - traefik.http.routers.cintero3d-medusa-store-write.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-store-write.middlewares=crowdsec@file,cintero3d-medusa-ratelimit
+
+  cintero3d-storefront:
+    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.0@sha256:6ef1d73bb88fa64f86183475261e5d7a1963d40ce8861e8a612eb9d28c203ad7
+    container_name: cintero3d-storefront
+    hostname: cintero3d-storefront.docker
+    restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 768m
+    environment:
+      NODE_ENV: production
+    extra_hosts:
+      - "api-3d.${HOSTNAME_SERVER:?}:host-gateway"
+    volumes:
+      - cintero3d-storefront-images:/app/apps/storefront/.next/cache/images
+    depends_on:
+      cintero3d-medusa:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging: *logging
+    networks:
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-storefront.loadbalancer.server.port=8000
+      - traefik.http.routers.cintero3d-storefront.rule=Host(`3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-storefront.entrypoints=websecure
+      - traefik.http.routers.cintero3d-storefront.tls=true
+      - traefik.http.routers.cintero3d-storefront.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-storefront.middlewares=crowdsec@file,cintero3d-storefront-headers
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.stsseconds=31536000
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.framedeny=true
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.contenttypenosniff=true
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.referrerpolicy=strict-origin-when-cross-origin
+      - traefik.http.middlewares.cintero3d-storefront-headers.headers.permissionspolicy=camera=(), microphone=(), geolocation=(), payment=()
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.average=60
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.period=1m
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.burst=30
+      - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
+      - traefik.http.routers.cintero3d-storefront-write.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`)
+      - traefik.http.routers.cintero3d-storefront-write.service=cintero3d-storefront
+      - traefik.http.routers.cintero3d-storefront-write.entrypoints=websecure
+      - traefik.http.routers.cintero3d-storefront-write.tls=true
+      - traefik.http.routers.cintero3d-storefront-write.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-storefront-write.middlewares=crowdsec@file,cintero3d-storefront-ratelimit,cintero3d-storefront-headers
+
+volumes:
+  cintero3d-db-data:
+  cintero3d-medusa-static:
+  cintero3d-storefront-images:
+
+networks:
+  cintero3d:
+    name: cintero3d
+  ingress-net:
+    external: true

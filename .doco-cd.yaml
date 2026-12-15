@@ -1,0 +1,4 @@
+name: cintero3d
+working_dir: deploy
+compose_files: [compose.yaml]
+env_files: [/secrets/cintero3d.env]
