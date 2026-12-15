@@ -132,6 +132,12 @@ services:
       - traefik.http.routers.cintero3d-medusa.tls=true
       - traefik.http.routers.cintero3d-medusa.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa.middlewares=crowdsec@file
+      - traefik.http.routers.cintero3d-medusa-admin.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && (PathPrefix(`/app`) || PathPrefix(`/admin`) || PathPrefix(`/auth/user`))
+      - traefik.http.routers.cintero3d-medusa-admin.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-admin.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-admin.tls=true
+      - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
 
   cintero3d-storefront:
     image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.0
