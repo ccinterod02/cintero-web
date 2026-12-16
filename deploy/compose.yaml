@@ -146,6 +146,14 @@ services:
       - traefik.http.routers.cintero3d-medusa-admin.tls=true
       - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
+      - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.regex=^https://([^/]+)/$$
+      - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.replacement=https://$${1}/app
+      - traefik.http.routers.cintero3d-medusa-root.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && Path(`/`)
+      - traefik.http.routers.cintero3d-medusa-root.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-root.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-root.tls=true
+      - traefik.http.routers.cintero3d-medusa-root.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-root.middlewares=crowdsec@file,cintero3d-medusa-root-redirect
       - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`)
       - traefik.http.routers.cintero3d-medusa-admin-lan.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-admin-lan.entrypoints=websecure
