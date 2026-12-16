@@ -50,8 +50,17 @@ export async function OrderConfirmationContainer({
           title: line.title,
           optionsLabel: line.optionsLabel,
           quantityLabel: t("quantityUnits", { count: line.quantity }),
-          price: price(line.total),
+          price: {
+            ...price(line.total),
+            original:
+              line.originalTotal === undefined
+                ? undefined
+                : { amount: line.originalTotal, label: t("before") },
+          },
         })),
+        discount: data.discountTotal
+          ? { label: t("discount"), amount: price(-data.discountTotal) }
+          : undefined,
         totalLabel: t("total"),
         total: price(data.total),
       }}

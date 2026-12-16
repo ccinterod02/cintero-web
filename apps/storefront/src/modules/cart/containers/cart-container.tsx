@@ -64,7 +64,14 @@ export function CartContainer({
         title: line.title,
         image: line.image,
         optionsLabel: line.optionsLabel,
-        price: { ...price(line.total), currencyCode: line.currencyCode },
+        price: {
+          ...price(line.total),
+          currencyCode: line.currencyCode,
+          original:
+            line.originalTotal === undefined
+              ? undefined
+              : { amount: line.originalTotal, label: t("before") },
+        },
         quantity: {
           label: t("quantity"),
           decreaseLabel: t("decreaseQuantity"),
@@ -89,6 +96,9 @@ export function CartContainer({
         title: t("summary"),
         subtotalLabel: t("subtotal"),
         subtotal: price(summary.subtotal),
+        discount: summary.discountTotal
+          ? { label: t("discount"), amount: price(-summary.discountTotal) }
+          : undefined,
         totalLabel: t("total"),
         total: price(summary.total),
         note: t("note"),

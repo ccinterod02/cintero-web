@@ -94,6 +94,30 @@ describe("OrderConfirmation", () => {
     expect(screen.getByText(/58,00/)).toBeInTheDocument()
   })
 
+  it("shows a discount row before the total when there is a discount", () => {
+    const base = props()
+    render(
+      <OrderConfirmation
+        {...props({
+          summary: {
+            ...base.summary,
+            discount: { label: "Descuento", amount: price(-12) },
+          },
+        })}
+      />,
+    )
+
+    expect(screen.getByText("Descuento").parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows no discount row without a discount", () => {
+    render(<OrderConfirmation {...props()} />)
+
+    expect(screen.queryByText("Descuento")).toBeNull()
+  })
+
   it("links to the store", () => {
     render(<OrderConfirmation {...props()} />)
 

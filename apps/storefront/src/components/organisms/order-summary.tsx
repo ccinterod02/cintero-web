@@ -17,6 +17,7 @@ export type OrderSummaryProps = {
   title: string
   detailsLabel: string
   lines: OrderSummaryLine[]
+  discount?: { label: string; amount: PriceProps }
   totalLabel: string
   total: PriceProps
 }
@@ -24,6 +25,7 @@ export type OrderSummaryProps = {
 export function OrderSummaryAside({
   title,
   lines,
+  discount,
   totalLabel,
   total,
 }: OrderSummaryProps) {
@@ -62,6 +64,15 @@ export function OrderSummaryAside({
           </li>
         ))}
       </ul>
+      {discount && (
+        <div className="flex justify-between gap-3 border-t border-ink pt-4 text-[15px]">
+          <span>{discount.label}</span>
+          <Price
+            {...discount.amount}
+            className="!font-sans !text-[15px] !font-semibold"
+          />
+        </div>
+      )}
       <div className="flex items-baseline justify-between gap-3 border-t border-ink pt-4">
         <span className="font-semibold">{totalLabel}</span>
         <Price {...total} className="!text-[28px]" />
@@ -73,6 +84,7 @@ export function OrderSummaryAside({
 export function OrderSummaryDetails({
   detailsLabel,
   lines,
+  discount,
   total,
 }: OrderSummaryProps) {
   return (
@@ -93,6 +105,15 @@ export function OrderSummaryDetails({
             />
           </li>
         ))}
+        {discount && (
+          <li className="flex justify-between gap-3 border-t border-ink pt-2">
+            <span>{discount.label}</span>
+            <Price
+              {...discount.amount}
+              className="!font-sans !text-sm !font-normal"
+            />
+          </li>
+        )}
       </ul>
     </details>
   )

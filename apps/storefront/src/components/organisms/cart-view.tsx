@@ -15,6 +15,7 @@ export type CartViewProps = {
     title: string
     subtotalLabel: string
     subtotal: PriceProps
+    discount?: { label: string; amount: PriceProps }
     totalLabel: string
     total: PriceProps
     note: string
@@ -76,6 +77,15 @@ export function CartView({
                 className="!text-base !font-normal"
               />
             </div>
+            {summary.discount && (
+              <div className="flex justify-between gap-3">
+                <span>{summary.discount.label}</span>
+                <Price
+                  {...summary.discount.amount}
+                  className="!text-base !font-normal"
+                />
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-3 border-t border-ink pt-4">
               <span className="font-semibold">{summary.totalLabel}</span>
               <Price {...summary.total} className="!text-[28px]" />

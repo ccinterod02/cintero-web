@@ -64,6 +64,31 @@ beforeEach(() => {
   placeOrder.mockResolvedValue(undefined)
 })
 
+describe("CheckoutContainer discount", () => {
+  it("shows the discount row and the struck original price", () => {
+    const { container } = render(
+      <CheckoutContainer
+        lines={[{ ...lines[0], originalTotal: 60 }, lines[1]]}
+        summary={{ ...summary, discountTotal: 12 }}
+        countryCode="es"
+      />,
+    )
+
+    expect(container.querySelector("s")).toHaveTextContent(/60,00/)
+    expect(screen.getAllByText("discount")[0].parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows no discount row without a discount", () => {
+    render(
+      <CheckoutContainer lines={lines} summary={summary} countryCode="es" />,
+    )
+
+    expect(screen.queryByText("discount")).toBeNull()
+  })
+})
+
 describe("CheckoutContainer", () => {
   it("shows the piece count, the lines and the total", () => {
     render(

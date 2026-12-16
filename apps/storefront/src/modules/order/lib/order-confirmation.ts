@@ -5,17 +5,20 @@ export type OrderConfirmationData = {
   displayId: number | string
   currencyCode: string
   total: number
+  discountTotal?: number
   lines: CartLineData[]
 }
 
 export function toOrderConfirmation(
   order: HttpTypes.StoreOrder,
   countryCode: string,
+  variantCounts: Record<string, number> = {},
 ): OrderConfirmationData {
   return {
     displayId: order.display_id ?? order.id,
     currencyCode: order.currency_code,
     total: order.total,
-    lines: toCartLines(order, countryCode),
+    discountTotal: order.discount_total ?? 0,
+    lines: toCartLines(order, countryCode, variantCounts),
   }
 }

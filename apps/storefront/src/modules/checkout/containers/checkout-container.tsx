@@ -91,8 +91,17 @@ export function CheckoutContainer({
           image: line.image,
           optionsLabel: line.optionsLabel,
           quantityLabel: t("quantityUnits", { count: line.quantity }),
-          price: price(line.total, line.currencyCode),
+          price: {
+            ...price(line.total, line.currencyCode),
+            original:
+              line.originalTotal === undefined
+                ? undefined
+                : { amount: line.originalTotal, label: t("before") },
+          },
         })),
+        discount: summary.discountTotal
+          ? { label: t("discount"), amount: price(-summary.discountTotal) }
+          : undefined,
         totalLabel: t("total"),
         total: price(summary.total),
       }}

@@ -22,6 +22,7 @@ export type OrderConfirmationProps = {
   summary: {
     title: string
     lines: SummaryLine[]
+    discount?: { label: string; amount: ComponentProps<typeof Price> }
     totalLabel: string
     total: ComponentProps<typeof Price>
   }
@@ -144,6 +145,15 @@ export function OrderConfirmation({
             </li>
           ))}
         </ul>
+        {summary.discount && (
+          <div className="flex justify-between gap-3">
+            <span>{summary.discount.label}</span>
+            <Price
+              {...summary.discount.amount}
+              className="whitespace-nowrap !text-base !font-normal"
+            />
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-3 border-t border-ink pt-3 md:pt-3.5">
           <span className="font-semibold">{summary.totalLabel}</span>
           <Price {...summary.total} className="!text-2xl md:!text-[28px]" />
