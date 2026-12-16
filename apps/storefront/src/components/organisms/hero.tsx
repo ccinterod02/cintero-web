@@ -38,7 +38,7 @@ export function Hero({
           </ButtonLink>
           <Link
             href={secondaryAction.href}
-            className="inline-flex min-h-[52px] items-center text-[17px] font-semibold underline"
+            className="ui-transition inline-flex min-h-[52px] items-center text-[17px] font-semibold underline hover:text-cobalt"
           >
             {secondaryAction.label}
           </Link>
