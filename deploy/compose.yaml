@@ -146,6 +146,12 @@ services:
       - traefik.http.routers.cintero3d-medusa-admin.tls=true
       - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
+      - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa-admin-lan.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-admin-lan.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-admin-lan.tls=true
+      - traefik.http.routers.cintero3d-medusa-admin-lan.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-admin-lan.middlewares=crowdsec@file,lan-only@file
       - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.average=30
       - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.period=1m
       - traefik.http.middlewares.cintero3d-medusa-ratelimit.ratelimit.burst=20
