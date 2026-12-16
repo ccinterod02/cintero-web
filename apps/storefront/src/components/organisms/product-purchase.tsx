@@ -1,4 +1,4 @@
-import { Button } from "@components/atoms/button"
+import { Button, ButtonLink } from "@components/atoms/button"
 import { Price } from "@components/atoms/price"
 import {
   ColorSwatchGroup,
@@ -45,6 +45,11 @@ export type ProductPurchaseProps = {
     disabledReason?: string
     errorMessage?: string
   }
+  added?: {
+    message: string
+    viewCart: { label: string; href: string }
+    dismiss: { label: string; onClick: () => void }
+  }
   children?: ReactNode
 }
 
@@ -55,6 +60,7 @@ export function ProductPurchase({
   optionGroups,
   quantity,
   action,
+  added,
   children,
 }: ProductPurchaseProps) {
   const reasonId = "purchase-disabled-reason"
@@ -108,6 +114,21 @@ export function ProductPurchase({
             </p>
           )}
         </div>
+      </div>
+      <div role="status" aria-live="polite" className="empty:hidden">
+        {added && (
+          <div className="flex flex-col gap-3 rounded-lg border border-ink bg-surface-raised p-4">
+            <p className="text-base font-semibold">{added.message}</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href={added.viewCart.href}>
+                {added.viewCart.label}
+              </ButtonLink>
+              <Button variant="secondary" onClick={added.dismiss.onClick}>
+                {added.dismiss.label}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
       {children}
     </div>

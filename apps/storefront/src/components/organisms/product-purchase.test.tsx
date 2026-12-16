@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ProductPurchase, type ProductPurchaseProps } from "./product-purchase"
@@ -178,5 +178,44 @@ describe("ProductPurchase", () => {
     )
 
     expect(screen.queryByText(/€/)).not.toBeInTheDocument()
+  })
+})
+
+describe("ProductPurchase confirmation", () => {
+  const added = (onDismiss = vi.fn()) => ({
+    message: "Dragón articulado se ha añadido al carrito.",
+    viewCart: { label: "Ver carrito", href: "/es/cart" },
+    dismiss: { label: "Seguir comprando", onClick: onDismiss },
+  })
+
+  it("announces the confirmation politely with a cart link", () => {
+    render(<ProductPurchase {...build({ added: added() })} />)
+
+    const status = screen.getByRole("status")
+    expect(status).toHaveAttribute("aria-live", "polite")
+    expect(status).toHaveTextContent(
+      "Dragón articulado se ha añadido al carrito.",
+    )
+    expect(
+      within(status).getByRole("link", { name: "Ver carrito" }),
+    ).toHaveAttribute("href", "/es/cart")
+  })
+
+  it("dismisses the confirmation from the continue shopping button", async () => {
+    const onDismiss = vi.fn()
+    render(<ProductPurchase {...build({ added: added(onDismiss) })} />)
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Seguir comprando" }),
+    )
+
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it("shows no confirmation content before adding", () => {
+    render(<ProductPurchase {...build()} />)
+
+    expect(screen.queryByRole("link", { name: "Ver carrito" })).toBeNull()
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
   })
 })

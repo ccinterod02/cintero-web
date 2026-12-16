@@ -13,7 +13,6 @@ import {
   type Selection,
 } from "@modules/products/lib/product-view"
 import { useLocale, useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
 
 type ProductPurchaseContainerProps = {
@@ -29,13 +28,13 @@ export function ProductPurchaseContainer({
 }: ProductPurchaseContainerProps) {
   const t = useTranslations("Product")
   const locale = useLocale()
-  const router = useRouter()
   const [selection, setSelection] = useState<Selection>(() =>
     defaultSelection(product),
   )
   const [quantity, setQuantity] = useState(1)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [added, setAdded] = useState(false)
 
   const variant = findVariant(product, selection)
   const purchase = getPurchaseState(variant)
@@ -48,13 +47,15 @@ export function ProductPurchaseContainer({
 
     setPending(true)
     setFailed(false)
+    setAdded(false)
 
     try {
       await addToCart({ variantId: variant.id, quantity, countryCode })
       notifyCartUpdated()
-      router.push(`/${countryCode}/cart`)
+      setAdded(true)
     } catch {
       setFailed(true)
+    } finally {
       setPending(false)
     }
   }
@@ -88,6 +89,18 @@ export function ProductPurchaseContainer({
             : t("outOfStock"),
         errorMessage: failed ? t("addError") : undefined,
       }}
+      added={
+        added
+          ? {
+              message: t("added", { title: product.title }),
+              viewCart: { label: t("viewCart"), href: `/${countryCode}/cart` },
+              dismiss: {
+                label: t("keepShopping"),
+                onClick: () => setAdded(false),
+              },
+            }
+          : undefined
+      }
     >
       {children}
     </ProductPurchase>
