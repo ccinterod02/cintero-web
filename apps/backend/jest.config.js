@@ -9,6 +9,7 @@ module.exports = {
         jsc: {
           parser: { syntax: "typescript", decorators: true },
         },
+        module: { type: "commonjs", ignoreDynamic: true },
       },
     ],
   },
