@@ -19,7 +19,7 @@ export function ProductCard({
   price,
 }: ProductCardProps) {
   return (
-    <article className="flex flex-col gap-2.5">
+    <article className="group flex flex-col gap-2.5">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-sand">
           {image && (
@@ -28,7 +28,7 @@ export function ProductCard({
               alt={image.alt}
               fill
               sizes="(min-width: 768px) 25vw, 50vw"
-              className="object-cover"
+              className="ui-image-zoom object-cover"
             />
           )}
         </div>
@@ -39,7 +39,10 @@ export function ProductCard({
         </span>
       )}
       <h3 className="text-[17px] font-semibold leading-snug">
-        <Link href={href} className="no-underline hover:text-cobalt">
+        <Link
+          href={href}
+          className="ui-transition no-underline hover:text-cobalt"
+        >
           {title}
         </Link>
       </h3>

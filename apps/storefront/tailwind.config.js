@@ -11,6 +11,12 @@ module.exports = {
   ],
   theme: {
     extend: {
+      transitionDuration: {
+        ui: "180ms",
+      },
+      transitionTimingFunction: {
+        ui: "cubic-bezier(0.2, 0, 0, 1)",
+      },
       transitionProperty: {
         width: "width margin",
         height: "height",

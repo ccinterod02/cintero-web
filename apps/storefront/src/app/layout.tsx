@@ -33,6 +33,7 @@ export default async function RootLayout(props: {
     <html
       lang={locale}
       data-mode="light"
+      data-scroll-behavior="smooth"
       className={`${displayFont.variable} ${sansFont.variable}`}
     >
       <head>

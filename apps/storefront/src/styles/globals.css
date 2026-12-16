@@ -110,3 +110,62 @@
     @apply text-[32px] leading-[44px] font-semibold;
   }
 }
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #2a44d4;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .ui-transition {
+    @apply transition-[color,background-color,border-color,opacity,transform,box-shadow] duration-ui ease-ui;
+  }
+
+  .ui-press {
+    @apply active:scale-[0.98];
+  }
+
+  .ui-image-zoom {
+    @apply transition-transform duration-500 ease-ui group-hover:scale-[1.04];
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

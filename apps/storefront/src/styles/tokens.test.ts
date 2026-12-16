@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const require = createRequire(import.meta.url)
@@ -45,5 +47,43 @@ describe("design tokens", () => {
       md: "6px",
       lg: "8px",
     })
+  })
+})
+
+describe("motion", () => {
+  const css = readFileSync(
+    join(process.cwd(), "src/styles/globals.css"),
+    "utf8",
+  )
+
+  it("defines one duration and one easing token", () => {
+    expect(config.theme.extend.transitionDuration).toMatchObject({
+      ui: "180ms",
+    })
+    expect(config.theme.extend.transitionTimingFunction).toHaveProperty("ui")
+  })
+
+  it("scrolls smoothly to in-page anchors and keeps the target clear of the top edge", () => {
+    expect(css).toMatch(/html\s*{[^}]*scroll-behavior:\s*smooth/)
+    expect(css).toMatch(/\[id\]\s*{[^}]*scroll-margin-top/)
+  })
+
+  it("turns every transition, animation and smooth scroll off for reduced motion", () => {
+    const block = css.slice(css.indexOf("prefers-reduced-motion"))
+
+    expect(block).toMatch(/transition-duration:\s*0\.01ms\s*!important/)
+    expect(block).toMatch(/animation-duration:\s*0\.01ms\s*!important/)
+    expect(block).toMatch(/scroll-behavior:\s*auto\s*!important/)
+    expect(block).toMatch(/::view-transition-group\(\*\)/)
+  })
+
+  it("lets clicks pass through the view transition overlay", () => {
+    expect(css).toMatch(/::view-transition\s*{[^}]*pointer-events:\s*none/)
+  })
+
+  it("defines the shared interaction classes once", () => {
+    for (const name of ["ui-transition", "ui-press", "ui-image-zoom"]) {
+      expect(css).toContain(`.${name}`)
+    }
   })
 })
