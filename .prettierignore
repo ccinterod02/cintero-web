@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 apps/backend/.medusa
+apps/backend/src/modules/*/migrations
 odd
 .atl
 
