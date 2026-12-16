@@ -89,6 +89,13 @@ describe("product social subscriber", () => {
     expect(mocked).not.toHaveBeenCalled()
   })
 
+  it("warns once and does nothing for a published product without images", async () => {
+    const { container, logger } = buildContainer({ ...published, images: [] })
+    await run(container)
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(mocked).not.toHaveBeenCalled()
+  })
+
   it("warns once and does nothing without a baseline", async () => {
     const { container, logger } = buildContainer(published, false)
     await run(container)
