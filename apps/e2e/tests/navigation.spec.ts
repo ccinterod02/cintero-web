@@ -5,8 +5,17 @@ test("switching category keeps the page chrome mounted and shows no full-page sk
 }) => {
   await page.goto("/es/store")
   const sidebar = page.getByRole("navigation", { name: "Categorías" })
-  const header = page.getByRole("banner")
+  const header = page.getByRole("navigation", { name: "Principal" })
   await expect(sidebar).toBeVisible()
+  await expect(header).toBeVisible()
+
+  const category = sidebar
+    .getByRole("link")
+    .filter({ hasNotText: "Todo" })
+    .first()
+  const categoryName = (await category.textContent())!.trim()
+  const categoryHref = (await category.getAttribute("href"))!
+  expect(categoryName).not.toBe("")
 
   const sidebarHandle = await sidebar.elementHandle()
   const headerHandle = await header.elementHandle()
@@ -31,14 +40,13 @@ test("switching category keeps the page chrome mounted and shows no full-page sk
     }).observe(document.body, { childList: true, subtree: true })
   })
 
-  await sidebar.getByRole("link", { name: "Navidad" }).click()
-  await expect(sidebar.getByRole("link", { name: "Navidad" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  )
-  await page.waitForURL(/\/es\/categories\/navidad/)
+  await category.click()
   await expect(
-    page.getByRole("heading", { level: 1, name: "Navidad" }),
+    sidebar.getByRole("link", { name: categoryName, exact: true }),
+  ).toHaveAttribute("aria-current", "page")
+  await page.waitForURL((url) => url.pathname === categoryHref)
+  await expect(
+    page.getByRole("heading", { level: 1, name: categoryName, exact: true }),
   ).toBeVisible()
 
   expect(await sidebarHandle!.evaluate((element) => element.isConnected)).toBe(
@@ -65,9 +73,10 @@ test("switching category keeps the page chrome mounted and shows no full-page sk
 
 test("the header no longer lists Novedades", async ({ page }) => {
   await page.goto("/es")
-  await expect(
-    page.getByRole("banner").getByRole("link", { name: "Novedades" }),
-  ).toHaveCount(0)
+  const header = page.getByRole("navigation", { name: "Principal" })
+  await expect(header).toBeVisible()
+  await expect(header.getByRole("link")).not.toHaveCount(0)
+  await expect(header.getByRole("link", { name: "Novedades" })).toHaveCount(0)
 })
 
 test("the how it works link scrolls smoothly to its section", async ({
