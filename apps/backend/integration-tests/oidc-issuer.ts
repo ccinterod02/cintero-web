@@ -89,7 +89,15 @@ function userInfoClaims(account: Account) {
   )
 }
 
-export async function startOidcIssuer(port = 0): Promise<OidcIssuer> {
+export type IssuerOptions = {
+  port?: number
+  clientSecret?: string
+}
+
+export async function startOidcIssuer({
+  port = 0,
+  clientSecret = randomToken(),
+}: IssuerOptions = {}): Promise<OidcIssuer> {
   const { exportJWK, generateKeyPair, SignJWT } = await import("jose")
   const signing = await generateKeyPair("RS256", { extractable: true })
   const foreign = await generateKeyPair("RS256")
@@ -103,7 +111,6 @@ export async function startOidcIssuer(port = 0): Promise<OidcIssuer> {
   const accessTokens = new Map<string, Account>()
   const tampering: Tampering = {}
   const clientId = "medusa-admin"
-  const clientSecret = randomToken()
   const endpoints = {
     discovery: `/application/o/${clientId}/.well-known/openid-configuration`,
     jwks: `/application/o/${clientId}/jwks/`,

@@ -73,7 +73,13 @@ class AuthentikAuthProvider extends AbstractAuthModuleProvider {
         )
       }
     }
-    const issuer = new URL(options.issuer as string)
+    const issuer = URL.parse(options.issuer as string)
+    if (!issuer) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Authentik provider requires a valid issuer URL",
+      )
+    }
     if (issuer.protocol !== "https:" && !isLocalHttp(issuer)) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
@@ -269,8 +275,12 @@ class AuthentikAuthProvider extends AbstractAuthModuleProvider {
   }
 
   private reject(reason: string, error?: unknown): AuthenticationResponse {
-    const detail = error instanceof Error ? `: ${error.message}` : ""
-    this.logger_.warn(`Authentik sign-in rejected, ${reason}${detail}`)
+    if (error === undefined) {
+      this.logger_.warn(`Authentik sign-in rejected, ${reason}`)
+    } else {
+      const detail = error instanceof Error ? error.message : String(error)
+      this.logger_.error(`Authentik sign-in failed, ${reason}: ${detail}`)
+    }
     return { success: false, error: REJECTED }
   }
 }
