@@ -1,14 +1,13 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ProductPurchaseContainer } from "./product-purchase-container"
 
 const addToCart = vi.hoisted(() => vi.fn())
-const push = vi.hoisted(() => vi.fn())
+const notifyCartUpdated = vi.hoisted(() => vi.fn())
 
 vi.mock("@lib/data/cart", () => ({ addToCart }))
-
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
+vi.mock("@lib/util/cart-events", () => ({ notifyCartUpdated }))
 
 vi.mock("next-intl", () => ({
   useLocale: () => "es",
@@ -86,7 +85,7 @@ function renderContainer() {
 describe("ProductPurchaseContainer", () => {
   beforeEach(() => {
     addToCart.mockReset()
-    push.mockReset()
+    notifyCartUpdated.mockReset()
   })
 
   it("preselects the first variant in stock and shows its price", () => {
@@ -106,7 +105,7 @@ describe("ProductPurchaseContainer", () => {
     expect(screen.getByText(/^24,00\s€$/)).toBeInTheDocument()
   })
 
-  it("adds the selected variant and quantity, then goes to the cart", async () => {
+  it("adds the selected variant and quantity and confirms in place", async () => {
     addToCart.mockResolvedValue(undefined)
     renderContainer()
 
@@ -115,7 +114,13 @@ describe("ProductPurchaseContainer", () => {
     )
     await userEvent.click(screen.getByRole("button", { name: "addToCart" }))
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/es/cart"))
+    const status = await screen.findByRole("status")
+    expect(status).toHaveTextContent("added")
+    expect(
+      within(status).getByRole("link", { name: "viewCart" }),
+    ).toHaveAttribute("href", "/es/cart")
+    expect(notifyCartUpdated).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "addToCart" })).toBeEnabled()
     expect(addToCart).toHaveBeenCalledWith({
       variantId: "var_2",
       quantity: 2,
@@ -133,10 +138,26 @@ describe("ProductPurchaseContainer", () => {
     await userEvent.click(screen.getByRole("button", { name: "addToCart" }))
 
     expect(screen.getByRole("button", { name: "adding" })).toBeDisabled()
-    expect(push).not.toHaveBeenCalled()
+    expect(screen.queryByRole("link", { name: "viewCart" })).toBeNull()
 
     finish()
-    await waitFor(() => expect(push).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "viewCart" }),
+      ).toBeInTheDocument(),
+    )
+  })
+
+  it("dismisses the confirmation with the keep shopping button", async () => {
+    addToCart.mockResolvedValue(undefined)
+    renderContainer()
+
+    await userEvent.click(screen.getByRole("button", { name: "addToCart" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "keepShopping" }),
+    )
+
+    expect(screen.queryByRole("link", { name: "viewCart" })).toBeNull()
   })
 
   it("shows an error and stays on the page when adding fails", async () => {
@@ -147,7 +168,8 @@ describe("ProductPurchaseContainer", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("addError")
     expect(screen.getByRole("button", { name: "addToCart" })).toBeEnabled()
-    expect(push).not.toHaveBeenCalled()
+    expect(screen.queryByRole("link", { name: "viewCart" })).toBeNull()
+    expect(notifyCartUpdated).not.toHaveBeenCalled()
   })
 
   it("disables the button when no variant matches the selection", async () => {
