@@ -109,6 +109,7 @@ jobs:
           load: true
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+          no-cache-filters: runtime
       - name: storefront image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -123,6 +124,7 @@ jobs:
             NEXT_PUBLIC_DEFAULT_REGION=es
           cache-from: type=gha,scope=storefront
           cache-to: type=gha,mode=max,scope=storefront
+          no-cache-filters: runtime
       - name: scan backend image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
