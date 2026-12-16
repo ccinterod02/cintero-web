@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
 import { CategoryNav, type CategoryNavProps } from "./category-nav"
 
 const props: CategoryNavProps = {
@@ -43,5 +43,14 @@ describe("CategoryNav", () => {
     expect(screen.getByRole("link", { name: "Figuras" })).not.toHaveAttribute(
       "aria-current",
     )
+  })
+
+  it("reports the href of the clicked item", () => {
+    const onSelect = vi.fn()
+    render(<CategoryNav {...props} onSelect={onSelect} />)
+
+    fireEvent.click(screen.getByRole("link", { name: "Macetas" }))
+
+    expect(onSelect).toHaveBeenCalledWith("/es/categories/macetas")
   })
 })

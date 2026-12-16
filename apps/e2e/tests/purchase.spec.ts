@@ -32,6 +32,14 @@ test("a customer buys a product from the catalog and the order reaches the backe
   await expect(addToCart).toBeEnabled()
   await addToCart.click()
 
+  const confirmation = page.getByRole("status")
+  await expect(confirmation).toContainText(productTitle)
+  await expect(page).toHaveURL(/\/es\/products\//)
+  await expect(
+    confirmation.getByRole("button", { name: "Seguir comprando" }),
+  ).toBeVisible()
+  await confirmation.getByRole("link", { name: "Ver carrito" }).click()
+
   await expect(page).toHaveURL(/\/es\/cart/)
   await expect(page.getByText(productTitle).first()).toBeVisible()
   await page.getByRole("link", { name: "Continuar" }).click()

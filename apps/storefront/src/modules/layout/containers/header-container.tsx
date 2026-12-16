@@ -26,7 +26,6 @@ export async function HeaderContainer({
       links={buildNavigationLinks({
         countryCode,
         categories,
-        newsLabel: t("news"),
       })}
       cart={{
         href: `/${countryCode}/cart`,

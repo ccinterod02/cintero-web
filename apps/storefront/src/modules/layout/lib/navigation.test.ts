@@ -7,31 +7,25 @@ import {
 } from "./navigation"
 
 describe("buildNavigationLinks", () => {
-  it("lists the categories followed by the news link, all under the country code", () => {
+  it("lists only the categories, all under the country code", () => {
     const links = buildNavigationLinks({
       countryCode: "es",
       categories: [
         { name: "Figuras", handle: "figuras" },
         { name: "Decoración", handle: "decoracion" },
       ],
-      newsLabel: "Novedades",
     })
 
     expect(links).toEqual([
       { label: "Figuras", href: "/es/categories/figuras" },
       { label: "Decoración", href: "/es/categories/decoracion" },
-      { label: "Novedades", href: "/es/store" },
     ])
   })
 
-  it("keeps only the news link when there are no categories", () => {
-    expect(
-      buildNavigationLinks({
-        countryCode: "es",
-        categories: [],
-        newsLabel: "Novedades",
-      }),
-    ).toEqual([{ label: "Novedades", href: "/es/store" }])
+  it("is empty when there are no categories", () => {
+    expect(buildNavigationLinks({ countryCode: "es", categories: [] })).toEqual(
+      [],
+    )
   })
 })
 

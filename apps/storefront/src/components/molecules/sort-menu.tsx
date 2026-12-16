@@ -38,7 +38,7 @@ export function SortMenu({ label, navigationLabel, options }: SortMenuProps) {
               <Link
                 href={option.href}
                 aria-current={option.current ? "true" : undefined}
-                className="flex min-h-11 items-center px-3.5 text-[15px] font-medium no-underline hover:text-cobalt aria-[current=true]:font-semibold aria-[current=true]:underline"
+                className="ui-transition flex min-h-11 items-center px-3.5 text-[15px] font-medium no-underline hover:text-cobalt aria-[current=true]:font-semibold aria-[current=true]:underline"
               >
                 {option.label}
               </Link>

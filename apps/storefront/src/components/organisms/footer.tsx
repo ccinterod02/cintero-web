@@ -18,7 +18,7 @@ export function Footer({ navigationLabel, links }: FooterProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="inline-flex min-h-11 items-center text-[15px] font-medium underline"
+                  className="ui-transition inline-flex min-h-11 items-center text-[15px] font-medium underline hover:text-cobalt"
                 >
                   {link.label}
                 </Link>

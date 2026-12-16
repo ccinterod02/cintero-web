@@ -12,7 +12,10 @@ export function Breadcrumb({ label, items, current }: BreadcrumbProps) {
       <ol className="flex flex-wrap items-center gap-x-2">
         {items.map((item) => (
           <li key={item.href} className="flex items-center gap-x-2">
-            <Link href={item.href} className="text-ink-muted hover:text-cobalt">
+            <Link
+              href={item.href}
+              className="ui-transition text-ink-muted hover:text-cobalt"
+            >
               {item.label}
             </Link>
             <span aria-hidden="true">/</span>

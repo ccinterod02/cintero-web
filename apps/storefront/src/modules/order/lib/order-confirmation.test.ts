@@ -53,6 +53,36 @@ describe("toOrderConfirmation", () => {
     })
   })
 
+  it("exposes the discount total", () => {
+    expect(
+      toOrderConfirmation(order({ discount_total: 12 }), "es").discountTotal,
+    ).toBe(12)
+    expect(toOrderConfirmation(order(), "es").discountTotal).toBe(0)
+  })
+
+  it("hides the label of a single-variant product using the counts map", () => {
+    const withIds = order({
+      items: [
+        {
+          id: "i",
+          title: "Único",
+          product_title: "Colgante",
+          variant_title: "Único",
+          product_id: "prod_1",
+          quantity: 1,
+          total: 5,
+        },
+      ],
+    })
+
+    expect(
+      toOrderConfirmation(withIds, "es", { prod_1: 1 }).lines[0].optionsLabel,
+    ).toBeUndefined()
+    expect(toOrderConfirmation(withIds, "es").lines[0].optionsLabel).toBe(
+      "Único",
+    )
+  })
+
   it("hides the variant label of a default variant", () => {
     const { lines } = toOrderConfirmation(order(), "es")
 

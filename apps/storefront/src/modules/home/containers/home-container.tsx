@@ -29,9 +29,27 @@ export async function HomeContainer({ countryCode }: { countryCode: string }) {
     }).then(({ response }) => response.products),
   ])
 
+  const categoryImages = await Promise.all(
+    categories.map((category) =>
+      listProducts({
+        countryCode,
+        queryParams: {
+          category_id: [category.id],
+          limit: 5,
+          order: "-created_at",
+          fields: "thumbnail,title",
+        },
+      }).then(({ response }) => toHeroImage(response.products)),
+    ),
+  )
+
   const tiles = toCategoryTiles({
     countryCode,
-    categories,
+    categories: categories.map((category, index) => ({
+      name: category.name,
+      handle: category.handle,
+      image: categoryImages[index],
+    })),
     actionLabel: t("exploreAction"),
   })
   const cards = toProductCards({ countryCode, locale, products })

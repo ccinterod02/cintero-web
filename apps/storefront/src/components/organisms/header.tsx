@@ -42,7 +42,7 @@ export function Header({
           aria-expanded={open}
           aria-controls={navigationId}
           onClick={() => setOpen((value) => !value)}
-          className="flex h-11 w-11 items-center justify-center text-ink md:hidden"
+          className="ui-transition ui-press flex h-11 w-11 items-center justify-center text-ink hover:text-cobalt md:hidden"
         >
           <svg
             viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export function Header({
                 <Link
                   href={link.href}
                   aria-current={link.current ? "page" : undefined}
-                  className="flex min-h-11 items-center px-2 font-medium no-underline aria-[current=page]:underline aria-[current=page]:underline-offset-[6px] md:px-0"
+                  className="ui-transition flex min-h-11 items-center px-2 font-medium no-underline hover:text-cobalt aria-[current=page]:underline aria-[current=page]:underline-offset-[6px] md:px-0"
                 >
                   {link.label}
                 </Link>
@@ -91,7 +91,7 @@ export function Header({
         <Link
           href={cart.href}
           aria-label={cart.label}
-          className="relative flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold no-underline"
+          className="ui-transition ui-press relative flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold no-underline hover:text-cobalt"
         >
           <svg
             viewBox="0 0 24 24"

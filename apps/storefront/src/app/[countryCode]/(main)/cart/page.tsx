@@ -1,5 +1,6 @@
 import { retrieveCart } from "@lib/data/cart"
 import { CartContainer } from "@modules/cart/containers/cart-container"
+import { loadVariantCounts } from "@modules/cart/lib/variant-counts"
 import { toCartLines, toCartSummary } from "@modules/cart/lib/cart-view"
 import { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
@@ -22,9 +23,11 @@ export default async function Cart(props: Props) {
     return notFound()
   })
 
+  const variantCounts = cart ? await loadVariantCounts(cart) : {}
+
   return (
     <CartContainer
-      lines={toCartLines(cart, countryCode)}
+      lines={toCartLines(cart, countryCode, variantCounts)}
       summary={
         cart
           ? toCartSummary(cart)

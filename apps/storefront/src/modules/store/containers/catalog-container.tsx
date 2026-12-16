@@ -1,9 +1,7 @@
 import { Catalog } from "@components/organisms/catalog"
-import { listCategories } from "@lib/data/categories"
 import { listProductsWithSort } from "@lib/data/products"
 import { toProductCards } from "@modules/home/lib/home-content"
 import {
-  buildCategoryNavItems,
   buildNextPage,
   buildSortOptions,
   type CatalogSort,
@@ -25,10 +23,9 @@ export async function CatalogContainer({
   page,
   category,
 }: CatalogContainerProps) {
-  const [t, locale, categories, { response }] = await Promise.all([
+  const [t, locale, { response }] = await Promise.all([
     getTranslations("Catalog"),
     getLocale(),
-    listCategories({ parent_category_id: "null" }),
     listProductsWithSort({
       page,
       sortBy,
@@ -53,18 +50,7 @@ export async function CatalogContainer({
 
   return (
     <Catalog
-      titleStart={category ? category.name : t("titleStart")}
-      titleAccent={category ? undefined : t("titleAccent")}
       countLabel={t("pieceCount", { count: response.count })}
-      categoryNav={{
-        label: t("categoriesLabel"),
-        items: buildCategoryNavItems({
-          countryCode,
-          categories,
-          allLabel: t("all"),
-          currentHandle: category?.handle,
-        }),
-      }}
       sort={{
         label: t("sortLabel", { option: sortLabels[sortBy] }),
         navigationLabel: t("sortNavigation"),

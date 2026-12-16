@@ -10,13 +10,18 @@ export function toCategoryTiles({
   actionLabel,
 }: {
   countryCode: string
-  categories: { name: string; handle: string }[]
+  categories: {
+    name: string
+    handle: string
+    image?: { src: string; alt: string }
+  }[]
   actionLabel: string
 }) {
   return categories.map((category, index) => ({
     title: category.name,
     href: `/${countryCode}/categories/${category.handle}`,
     actionLabel,
+    image: category.image,
     tone: tones[index % tones.length],
   }))
 }

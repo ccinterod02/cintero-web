@@ -10,7 +10,7 @@ type Appearance = {
 }
 
 const baseClasses =
-  "inline-flex min-h-[52px] items-center justify-center rounded-md px-7 font-sans text-[17px] font-semibold no-underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:opacity-50"
+  "inline-flex min-h-[52px] items-center justify-center rounded-md px-7 font-sans text-[17px] font-semibold no-underline ui-transition ui-press focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:opacity-50"
 
 const variantClasses: Record<Variant, string> = {
   primary: "bg-cobalt text-on-cobalt hover:bg-ink",

@@ -73,6 +73,33 @@ describe("CartView", () => {
     ).toHaveAttribute("href", "/es/store")
   })
 
+  it("shows a discount row with the negative amount when there is a discount", () => {
+    const base = props()
+    render(
+      <CartView
+        {...props({
+          summary: {
+            ...base.summary,
+            discount: {
+              label: "Descuento",
+              amount: { amount: -12, currencyCode: "eur", locale: "es" },
+            },
+          },
+        })}
+      />,
+    )
+
+    const summary = screen.getByRole("complementary", { name: "Resumen" })
+    const row = within(summary).getByText("Descuento").parentElement!
+    expect(row).toHaveTextContent(/-12,00/)
+  })
+
+  it("shows no discount row without a discount", () => {
+    render(<CartView {...props()} />)
+
+    expect(screen.queryByText("Descuento")).toBeNull()
+  })
+
   it("shows the empty state without lines or summary", () => {
     render(<CartView {...props({ lines: [] })} />)
 
