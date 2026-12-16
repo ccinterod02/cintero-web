@@ -104,6 +104,11 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
+      AUTHENTIK_ISSUER: ${AUTHENTIK_ISSUER:-}
+      AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
+      AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET:-}
+      AUTHENTIK_CALLBACK_URL: https://api-3d.${HOSTNAME_SERVER:?}/app/login?auth_provider=authentik
+      AUTHENTIK_ALLOWED_GROUP: ${AUTHENTIK_ALLOWED_GROUP:-cintero3d-admins}
     volumes:
       - cintero3d-medusa-static:/app/static
     depends_on:
