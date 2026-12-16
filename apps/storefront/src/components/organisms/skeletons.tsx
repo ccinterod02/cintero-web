@@ -36,31 +36,29 @@ export function PageSkeleton() {
   )
 }
 
-export function CatalogSkeleton({ products = 8 }: { products?: number }) {
+export function CatalogResultsSkeleton({
+  products = 8,
+}: {
+  products?: number
+}) {
   return (
-    <Loading className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 md:px-6 md:pb-20 md:pt-14">
-      <div className="flex flex-col gap-2 pb-4 md:pb-8">
-        <Skeleton className="h-10 w-2/3 md:h-[60px] md:w-1/2" />
+    <div
+      aria-busy="true"
+      data-skeleton="catalog-results"
+      className="flex min-w-0 flex-1 flex-col gap-4 md:gap-6"
+    >
+      <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-8 w-40" />
       </div>
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-12">
-        <div className="flex gap-2 md:w-48 md:flex-col md:gap-3">
-          <Skeleton className="h-8 w-20 md:w-full" />
-          <Skeleton className="h-8 w-24 md:w-3/4" />
-          <Skeleton className="h-8 w-20 md:w-2/3" />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-4 md:gap-6">
-          <Skeleton className="h-8 w-40 self-end" />
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 md:gap-x-6 md:gap-y-10 large:grid-cols-4">
-            {Array.from({ length: products }, (_, index) => (
-              <li key={index}>
-                <ProductCardSkeleton />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </Loading>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 md:gap-x-6 md:gap-y-10 large:grid-cols-4">
+        {Array.from({ length: products }, (_, index) => (
+          <li key={index}>
+            <ProductCardSkeleton />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

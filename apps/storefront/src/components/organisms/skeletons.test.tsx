@@ -2,14 +2,14 @@ import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import {
   CartSkeleton,
-  CatalogSkeleton,
+  CatalogResultsSkeleton,
   PageSkeleton,
   ProductSkeleton,
 } from "./skeletons"
 
 describe.each([
   ["PageSkeleton", PageSkeleton],
-  ["CatalogSkeleton", CatalogSkeleton],
+  ["CatalogResultsSkeleton", CatalogResultsSkeleton],
   ["ProductSkeleton", ProductSkeleton],
   ["CartSkeleton", CartSkeleton],
 ])("%s", (_, Component) => {
@@ -20,9 +20,9 @@ describe.each([
   })
 })
 
-describe("CatalogSkeleton", () => {
+describe("CatalogResultsSkeleton", () => {
   it("shows eight product cards by default", () => {
-    const { container } = render(<CatalogSkeleton />)
+    const { container } = render(<CatalogResultsSkeleton />)
 
     expect(
       container.querySelectorAll("[data-skeleton='product-card']"),

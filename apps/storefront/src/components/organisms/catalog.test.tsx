@@ -3,13 +3,7 @@ import { describe, expect, it } from "vitest"
 import { Catalog, type CatalogProps } from "./catalog"
 
 const props: CatalogProps = {
-  titleStart: "Figuras y ",
-  titleAccent: "decoración",
   countLabel: "12 piezas",
-  categoryNav: {
-    label: "Categorías",
-    items: [{ label: "Todo", href: "/es/store", current: true }],
-  },
   sort: {
     label: "Ordenar: Novedades",
     navigationLabel: "Ordenar",
@@ -28,22 +22,6 @@ const props: CatalogProps = {
 }
 
 describe("Catalog", () => {
-  it("renders the title with the accent word", () => {
-    render(<Catalog {...props} />)
-
-    const heading = screen.getByRole("heading", { level: 1 })
-    expect(heading).toHaveTextContent("Figuras y decoración")
-    expect(heading.querySelector("em")).toHaveTextContent("decoración")
-  })
-
-  it("renders a plain title when there is no accent", () => {
-    render(<Catalog {...props} titleStart="Figuras" titleAccent={undefined} />)
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /^Figuras$/,
-    )
-  })
-
   it("shows the piece count and nothing about orders", () => {
     render(<Catalog {...props} />)
 
@@ -85,12 +63,13 @@ describe("Catalog", () => {
     expect(screen.queryByRole("article")).not.toBeInTheDocument()
   })
 
-  it("includes the category navigation and the sort menu", () => {
+  it("includes the sort menu next to the count", () => {
     render(<Catalog {...props} />)
 
-    expect(
-      screen.getByRole("navigation", { name: "Categorías" }),
-    ).toBeInTheDocument()
     expect(screen.getByText("Ordenar: Novedades")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("navigation", { name: "Categorías" }),
+    ).not.toBeInTheDocument()
   })
 })

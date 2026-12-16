@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { ViewTransition } from "react"
 
 import { listCartOptions, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
@@ -42,7 +43,7 @@ export default async function PageLayout(props: {
           shippingOptions={shippingOptions}
         />
       )}
-      {props.children}
+      <ViewTransition>{props.children}</ViewTransition>
       <FooterContainer countryCode={countryCode} />
     </>
   )
