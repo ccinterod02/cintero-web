@@ -34,4 +34,31 @@ describe("CategoryTile", () => {
     expect(screen.getByRole("link", { name: /A/ })).toHaveClass("bg-rose")
     expect(screen.getByRole("link", { name: /B/ })).toHaveClass("bg-ink")
   })
+
+  it("shows the photo with its alt text and keeps the name and action", () => {
+    render(
+      <CategoryTile
+        href="/es/categories/navidad"
+        title="Navidad"
+        actionLabel="Ver piezas"
+        image={{ src: "https://api.test/estrella.jpg", alt: "Estrella" }}
+      />,
+    )
+
+    const link = screen.getByRole("link", { name: /Navidad/ })
+    const photo = screen.getByAltText("Estrella")
+    expect(photo.getAttribute("src")).toContain("estrella.jpg")
+    expect(link).toHaveAttribute("href", "/es/categories/navidad")
+    expect(link).toHaveTextContent("Navidad")
+    expect(link).toHaveTextContent("Ver piezas")
+  })
+
+  it("falls back to the tone color when there is no photo", () => {
+    render(
+      <CategoryTile href="/x" title="Hogar" actionLabel="Ver" tone="rose" />,
+    )
+
+    expect(screen.queryByRole("img")).toBeNull()
+    expect(screen.getByRole("link")).toHaveClass("bg-rose")
+  })
 })
