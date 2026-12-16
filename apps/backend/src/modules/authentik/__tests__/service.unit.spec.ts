@@ -83,7 +83,7 @@ const logger = {
   error: jest.fn(),
   info: jest.fn(),
   debug: jest.fn(),
-} as unknown as Logger
+}
 
 describe("AuthentikAuthProvider", () => {
   let issuer: OidcIssuer
@@ -98,21 +98,26 @@ describe("AuthentikAuthProvider", () => {
     await issuer.close()
   })
 
-  beforeEach(() => {
-    Object.keys(issuer.tampering).forEach(
-      (key) => delete issuer.tampering[key as keyof typeof issuer.tampering],
-    )
-    store = createIdentityStore()
-    provider = new AuthentikAuthProvider(
-      { logger },
+  function createProvider(issuerUrl: string, clientSecret: string) {
+    return new AuthentikAuthProvider(
+      { logger: logger as unknown as Logger },
       {
-        issuer: issuer.url,
+        issuer: issuerUrl,
         clientId: issuer.clientId,
-        clientSecret: issuer.clientSecret,
+        clientSecret,
         callbackUrl,
         allowedGroup,
       },
     )
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    Object.keys(issuer.tampering).forEach(
+      (key) => delete issuer.tampering[key as keyof typeof issuer.tampering],
+    )
+    store = createIdentityStore()
+    provider = createProvider(issuer.url, issuer.clientSecret)
   })
 
   async function startLogin() {
@@ -199,6 +204,8 @@ describe("AuthentikAuthProvider", () => {
 
     expect(result).toEqual({ success: false, error: expect.any(String) })
     expect(store.identities.size).toBe(0)
+    expect(logger.warn).toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it("rejects a member without an email", async () => {
@@ -270,6 +277,31 @@ describe("AuthentikAuthProvider", () => {
     expect(store.identities.size).toBe(0)
   })
 
+  it("fails to start the login while the issuer is unreachable and recovers once it is back", async () => {
+    const standIn = await startOidcIssuer()
+    const port = new URL(standIn.url).port
+    await standIn.close()
+    const unreachable = createProvider(standIn.url, "secret")
+
+    const down = await unreachable.authenticate({}, store.service)
+
+    expect(down).toEqual({ success: false, error: expect.any(String) })
+    expect(logger.error).toHaveBeenCalled()
+
+    const restored = await startOidcIssuer({
+      port: Number(port),
+      clientSecret: "secret",
+    })
+    try {
+      const up = await unreachable.authenticate({}, store.service)
+
+      expect(up.success).toBe(true)
+      expect(up.location?.startsWith(restored.authorizationEndpoint)).toBe(true)
+    } finally {
+      await restored.close()
+    }
+  })
+
   describe("validateOptions", () => {
     const options = {
       issuer: "https://auth.example.test/application/o/medusa/",
@@ -293,6 +325,24 @@ describe("AuthentikAuthProvider", () => {
       expect(() =>
         AuthentikAuthProvider.validateOptions({ ...options, [key]: "" }),
       ).toThrow(key)
+    })
+
+    it("accepts a plain http issuer on the local machine", () => {
+      expect(() =>
+        AuthentikAuthProvider.validateOptions({
+          ...options,
+          issuer: "http://127.0.0.1:9000/application/o/medusa/",
+        }),
+      ).not.toThrow()
+    })
+
+    it("names the issuer option when the issuer is not a URL", () => {
+      expect(() =>
+        AuthentikAuthProvider.validateOptions({
+          ...options,
+          issuer: "auth.example.test/application/o/medusa/",
+        }),
+      ).toThrow("issuer")
     })
 
     it("refuses a plain http issuer outside the local machine", () => {
