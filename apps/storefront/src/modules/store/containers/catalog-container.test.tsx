@@ -11,13 +11,6 @@ vi.mock("next-intl/server", () => ({
       values ? `${key}:${Object.values(values).join(",")}` : key,
 }))
 
-vi.mock("@lib/data/categories", () => ({
-  listCategories: async () => [
-    { name: "Figuras", handle: "figuras" },
-    { name: "Macetas", handle: "macetas" },
-  ],
-}))
-
 vi.mock("@lib/data/products", () => ({ listProductsWithSort }))
 
 function respondWith(count: number) {
@@ -30,7 +23,7 @@ function respondWith(count: number) {
 }
 
 describe("CatalogContainer", () => {
-  it("renders the store page with every category link and the total count", async () => {
+  it("renders the store page with the total count and the product links", async () => {
     respondWith(1)
     const html = renderToStaticMarkup(
       await CatalogContainer({
@@ -41,12 +34,13 @@ describe("CatalogContainer", () => {
     )
 
     expect(html).toContain("pieceCount:1")
-    expect(html).toContain('href="/es/categories/macetas"')
     expect(html).toContain('href="/es/products/dragon"')
     expect(html).not.toContain("loadMore")
+    expect(html).not.toContain("<h1")
+    expect(html).not.toContain("categoriesLabel")
   })
 
-  it("titles a category page with its name and filters products by it", async () => {
+  it("filters a category page by the category and keeps its sort links under its path", async () => {
     respondWith(1)
     const html = renderToStaticMarkup(
       await CatalogContainer({
@@ -57,7 +51,7 @@ describe("CatalogContainer", () => {
       }),
     )
 
-    expect(html).toContain(">Macetas</h1>")
+    expect(html).toContain('href="/es/categories/macetas?sortBy=price_desc"')
     expect(listProductsWithSort).toHaveBeenLastCalledWith(
       expect.objectContaining({
         sortBy: "price_asc",
