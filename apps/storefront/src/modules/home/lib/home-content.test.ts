@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { toCategoryTiles, toProductCards } from "./home-content"
+import type { HttpTypes } from "@medusajs/types"
+import { toCategoryTiles, toHeroImage, toProductCards } from "./home-content"
 
 describe("toCategoryTiles", () => {
   it("builds localized tiles and cycles the tones", () => {
@@ -88,5 +89,24 @@ describe("toProductCards", () => {
       image: undefined,
       price: undefined,
     })
+  })
+})
+
+describe("toHeroImage", () => {
+  const product = (title: string, thumbnail: string | null) =>
+    ({ title, thumbnail }) as HttpTypes.StoreProduct
+
+  it("features the newest product that has a photo", () => {
+    expect(
+      toHeroImage([
+        product("Sin foto", null),
+        product("Estrella", "https://api.test/static/estrella.jpg"),
+        product("Belén", "https://api.test/static/belen.jpg"),
+      ]),
+    ).toEqual({ src: "https://api.test/static/estrella.jpg", alt: "Estrella" })
+  })
+
+  it("leaves the hero without a photo when no product has one", () => {
+    expect(toHeroImage([product("Sin foto", null)])).toBeUndefined()
   })
 })
