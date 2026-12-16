@@ -5,7 +5,11 @@ import { CategoryBand, HomeSection } from "@components/organisms/home-section"
 import { HowItWorks } from "@components/organisms/how-it-works"
 import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
-import { toCategoryTiles, toProductCards } from "@modules/home/lib/home-content"
+import {
+  toCategoryTiles,
+  toHeroImage,
+  toProductCards,
+} from "@modules/home/lib/home-content"
 import { getLocale, getTranslations } from "next-intl/server"
 
 const NEWS_LIMIT = 4
@@ -44,6 +48,7 @@ export async function HomeContainer({ countryCode }: { countryCode: string }) {
           href: `/${countryCode}/store`,
         }}
         secondaryAction={{ label: t("heroSecondaryAction"), href: "#como" }}
+        image={toHeroImage(products)}
       />
       <CategoryBand names={categories.map((category) => category.name)} />
       {tiles.length > 0 && (

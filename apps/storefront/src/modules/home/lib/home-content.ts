@@ -52,3 +52,11 @@ export function toProductCards({
     }
   })
 }
+
+export function toHeroImage(products: HttpTypes.StoreProduct[]) {
+  const featured = products.find((product) => product.thumbnail)
+
+  return featured?.thumbnail
+    ? { src: featured.thumbnail, alt: featured.title }
+    : undefined
+}
