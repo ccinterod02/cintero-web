@@ -3,6 +3,28 @@ import type { HttpTypes } from "@medusajs/types"
 import { toCategoryTiles, toHeroImage, toProductCards } from "./home-content"
 
 describe("toCategoryTiles", () => {
+  it("gives each tile the photo of its category when it has one", () => {
+    const tiles = toCategoryTiles({
+      countryCode: "es",
+      actionLabel: "Ver piezas",
+      categories: [
+        {
+          name: "Navidad",
+          handle: "navidad",
+          image: { src: "https://api.test/estrella.jpg", alt: "Estrella" },
+        },
+        { name: "Hogar", handle: "hogar" },
+      ],
+    })
+
+    expect(tiles[0].image).toEqual({
+      src: "https://api.test/estrella.jpg",
+      alt: "Estrella",
+    })
+    expect(tiles[1].image).toBeUndefined()
+    expect(tiles[1].tone).toBe("rose")
+  })
+
   it("builds localized tiles and cycles the tones", () => {
     const tiles = toCategoryTiles({
       countryCode: "es",
