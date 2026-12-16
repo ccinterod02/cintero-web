@@ -27,7 +27,7 @@ describe("HeaderContainer", () => {
     )
 
     expect(html).toContain('href="/es/categories/figuras"')
-    expect(html).toContain('href="/es/store"')
+    expect(html).not.toContain('href="/es/store"')
     expect(html).toContain('href="/es/cart"')
     expect(html).toContain('aria-label="cart:3"')
   })

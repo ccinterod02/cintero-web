@@ -5,19 +5,14 @@ type CategoryLink = { name: string; handle: string }
 export function buildNavigationLinks({
   countryCode,
   categories,
-  newsLabel,
 }: {
   countryCode: string
   categories: CategoryLink[]
-  newsLabel: string
 }): NavigationLink[] {
-  return [
-    ...categories.map((category) => ({
-      label: category.name,
-      href: `/${countryCode}/categories/${category.handle}`,
-    })),
-    { label: newsLabel, href: `/${countryCode}/store` },
-  ]
+  return categories.map((category) => ({
+    label: category.name,
+    href: `/${countryCode}/categories/${category.handle}`,
+  }))
 }
 
 export function buildFooterLinks({
