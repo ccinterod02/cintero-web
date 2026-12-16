@@ -147,3 +147,27 @@ describe("CartContainer", () => {
     )
   })
 })
+
+describe("CartContainer discount", () => {
+  it("strikes the original line price and shows the discount row", () => {
+    const { container } = render(
+      <CartContainer
+        lines={[{ ...lines[0], originalTotal: 60 }, lines[1]]}
+        summary={{ ...summary, discountTotal: 12 }}
+        countryCode="es"
+      />,
+    )
+
+    expect(container.querySelectorAll("s")).toHaveLength(1)
+    expect(container.querySelector("s")).toHaveTextContent(/60,00/)
+    expect(screen.getByText("discount").parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows no discount row without a discount", () => {
+    renderContainer()
+
+    expect(screen.queryByText("discount")).toBeNull()
+  })
+})

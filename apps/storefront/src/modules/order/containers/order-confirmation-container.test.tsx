@@ -39,6 +39,30 @@ describe("OrderConfirmationContainer", () => {
     )
   })
 
+  it("shows the discount row and the struck original price", async () => {
+    const { container } = render(
+      await OrderConfirmationContainer({
+        data: {
+          ...data,
+          discountTotal: 12,
+          lines: [{ ...data.lines[0], originalTotal: 60 }],
+        },
+        countryCode: "es",
+      }),
+    )
+
+    expect(container.querySelector("s")).toHaveTextContent(/60,00/)
+    expect(screen.getByText("discount").parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows no discount row without a discount", async () => {
+    render(await OrderConfirmationContainer({ data, countryCode: "es" }))
+
+    expect(screen.queryByText("discount")).toBeNull()
+  })
+
   it("never renders payment or shipping details", async () => {
     render(await OrderConfirmationContainer({ data, countryCode: "es" }))
 

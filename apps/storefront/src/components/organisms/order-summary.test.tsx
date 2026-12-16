@@ -76,3 +76,35 @@ describe("OrderSummaryDetails", () => {
     expect(screen.getByText(/48,00/)).toBeInTheDocument()
   })
 })
+
+describe("OrderSummary discount", () => {
+  const discounted: OrderSummaryProps = {
+    ...props,
+    discount: {
+      label: "Descuento",
+      amount: { amount: -12, currencyCode: "eur", locale: "es" },
+    },
+  }
+
+  it("shows the discount row in the aside", () => {
+    render(<OrderSummaryAside {...discounted} />)
+
+    expect(screen.getByText("Descuento").parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows the discount row in the details", () => {
+    render(<OrderSummaryDetails {...discounted} />)
+
+    expect(screen.getByText("Descuento").parentElement).toHaveTextContent(
+      /-12,00/,
+    )
+  })
+
+  it("shows no discount row without a discount", () => {
+    render(<OrderSummaryAside {...props} />)
+
+    expect(screen.queryByText("Descuento")).toBeNull()
+  })
+})

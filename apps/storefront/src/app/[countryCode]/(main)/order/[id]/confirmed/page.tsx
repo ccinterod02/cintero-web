@@ -1,5 +1,6 @@
 import { retrieveOrder } from "@lib/data/orders"
 import { OrderConfirmationContainer } from "@modules/order/containers/order-confirmation-container"
+import { loadVariantCounts } from "@modules/cart/lib/variant-counts"
 import { toOrderConfirmation } from "@modules/order/lib/order-confirmation"
 import { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
@@ -23,9 +24,11 @@ export default async function OrderConfirmedPage(props: Props) {
     return notFound()
   }
 
+  const variantCounts = await loadVariantCounts(order)
+
   return (
     <OrderConfirmationContainer
-      data={toOrderConfirmation(order, countryCode)}
+      data={toOrderConfirmation(order, countryCode, variantCounts)}
       countryCode={countryCode}
     />
   )

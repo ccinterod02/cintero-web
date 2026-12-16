@@ -38,6 +38,25 @@ describe("CartLine", () => {
     expect(screen.getByText(/48/)).toBeInTheDocument()
   })
 
+  it("shows the original price struck through next to the discounted one", () => {
+    const { container } = render(
+      <CartLine
+        {...props({
+          price: {
+            amount: 48,
+            currencyCode: "eur",
+            locale: "es",
+            original: { amount: 60, label: "Antes" },
+          },
+        })}
+      />,
+    )
+
+    expect(container.querySelector("s")).toHaveTextContent(/60,00/)
+    expect(screen.getByText("Antes")).toHaveClass("sr-only")
+    expect(screen.getByText(/^48,00\s€$/)).toBeInTheDocument()
+  })
+
   it("renders a sand placeholder without an image", () => {
     const { container } = render(<CartLine {...props({ image: undefined })} />)
 
