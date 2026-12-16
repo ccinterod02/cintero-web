@@ -221,5 +221,78 @@ medusaIntegrationTestRunner({
         expect(signedIn.data.token).toEqual(expect.any(String))
       })
     })
+
+    describe("Authentik sign-in hardening", () => {
+      async function startLogin() {
+        const started = await http.post("/auth/user/authentik", {})
+        return started.data.location as string
+      }
+
+      async function callback(
+        actor: string,
+        location: string,
+        account: Account,
+      ) {
+        const redirect = issuer.approve(location, account)
+        redirect.searchParams.delete("auth_provider")
+        return http
+          .get(`/auth/${actor}/authentik/callback?${redirect.searchParams}`)
+          .catch(responseOf)
+      }
+
+      it("refuses a customer callback", async () => {
+        const response = await callback("customer", await startLogin(), member)
+
+        expect(response.status).toBe(400)
+        expect(response.data.token).toBeUndefined()
+      })
+
+      it("refuses a state that was already used", async () => {
+        const location = await startLogin()
+        const first = await callback("user", location, member)
+
+        const replay = await callback("user", location, member)
+
+        expect(first.status).toBe(200)
+        expect(replay.status).toBe(401)
+        expect(replay.data.token).toBeUndefined()
+      })
+
+      it.each(["shop-admins-2", "Shop-Admins", " shop-admins"])(
+        "refuses the look-alike group %p",
+        async (group) => {
+          const response = await callback("user", await startLogin(), {
+            ...member,
+            sub: `look-alike-${group}`,
+            groups: [group],
+          })
+
+          expect(response.status).toBe(401)
+          expect(response.data.token).toBeUndefined()
+        },
+      )
+
+      it("refuses groups sent as a single string", async () => {
+        const response = await callback("user", await startLogin(), {
+          ...member,
+          sub: "groups-as-string",
+          groups: ALLOWED_GROUP as unknown as string[],
+        })
+
+        expect(response.status).toBe(401)
+        expect(response.data.token).toBeUndefined()
+      })
+
+      it("refuses an empty email", async () => {
+        const response = await callback("user", await startLogin(), {
+          ...member,
+          sub: "empty-email",
+          email: "",
+        })
+
+        expect(response.status).toBe(401)
+        expect(response.data.token).toBeUndefined()
+      })
+    })
   },
 })
