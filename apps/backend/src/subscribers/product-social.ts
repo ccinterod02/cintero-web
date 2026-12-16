@@ -65,6 +65,13 @@ export default async function productSocialHandler({
       .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
       .map((image) => image.url)
 
+    if (imageUrls.length === 0) {
+      logger.warn(
+        `Social publishing skipped: product ${record.id} has no images yet`,
+      )
+      return
+    }
+
     await publishProductToSocial({
       product: {
         id: record.id,

@@ -102,13 +102,13 @@ const instagramPost: Publication = {
     if (feed.length >= 2) {
       const childIds: string[] = []
       for (const url of feed) {
-        childIds.push(
-          await instagramCreateCarouselItem(
-            context.graph,
-            context.instagramUserId,
-            url,
-          ),
+        const childId = await instagramCreateCarouselItem(
+          context.graph,
+          context.instagramUserId,
+          url,
         )
+        await instagramWaitForContainer(context.graph, childId)
+        childIds.push(childId)
       }
       containerId = await instagramCreateCarouselContainer(
         context.graph,

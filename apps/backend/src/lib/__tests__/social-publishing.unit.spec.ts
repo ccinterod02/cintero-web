@@ -188,6 +188,17 @@ describe("publishProductToSocial", () => {
     )
   })
 
+  it("waits for every carousel item before creating the carousel", async () => {
+    const h = await makeHarness({ imageCount: 2, claimed: ["instagram/post"] })
+    await h.run()
+    const creations = h.events.flatMap((event, position) =>
+      event === "graph POST /ig1/media" ? [position] : [],
+    )
+    expect(creations).toHaveLength(3)
+    expect(h.events[creations[0] + 1]).toMatch(/^graph GET \//)
+    expect(h.events[creations[1] + 1]).toMatch(/^graph GET \//)
+  })
+
   it("records the container before waiting and publishing on Instagram", async () => {
     const h = await makeHarness({ claimed: ["instagram/post"] })
     await h.run()
