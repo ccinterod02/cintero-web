@@ -28,3 +28,35 @@ test("the store links its favicon, touch icon and manifest", async ({
     expect((await request.get(src)).ok(), src).toBe(true)
   }
 })
+
+test("links shared from the store preview the cintero3d brand image", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/es")
+  const alt = "cintero3d · Objetos impresos en 3D para casas con carácter"
+
+  for (const [image, imageAlt, width, height] of [
+    [
+      'meta[property="og:image"]',
+      'meta[property="og:image:alt"]',
+      'meta[property="og:image:width"]',
+      'meta[property="og:image:height"]',
+    ],
+    [
+      'meta[name="twitter:image"]',
+      'meta[name="twitter:image:alt"]',
+      'meta[name="twitter:image:width"]',
+      'meta[name="twitter:image:height"]',
+    ],
+  ]) {
+    await expect(page.locator(imageAlt)).toHaveAttribute("content", alt)
+    await expect(page.locator(width)).toHaveAttribute("content", "1200")
+    await expect(page.locator(height)).toHaveAttribute("content", "630")
+
+    const src = await page.locator(image).getAttribute("content")
+    const response = await request.get(src!)
+    expect(response.ok(), src!).toBe(true)
+    expect(response.headers()["content-type"]).toBe("image/jpeg")
+  }
+})
