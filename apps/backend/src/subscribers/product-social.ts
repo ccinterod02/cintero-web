@@ -2,6 +2,7 @@ import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { SOCIAL_MODULE } from "../modules/social"
 import { publishProductToSocial } from "../lib/social-publishing"
+import { resolveInstagramToken } from "../lib/instagram-token"
 
 type ProductRecord = {
   id: string
@@ -27,14 +28,17 @@ export default async function productSocialHandler({
   container,
 }: SubscriberArgs<{ id: string }>): Promise<void> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const instagramUserId = process.env.INSTAGRAM_USER_ID
+  const instagramToken = process.env.INSTAGRAM_ACCESS_TOKEN
   const pageId = process.env.META_PAGE_ID
-  const accessToken = process.env.META_PAGE_ACCESS_TOKEN
-  const instagramUserId = process.env.META_INSTAGRAM_USER_ID
+  const pageToken = process.env.META_PAGE_ACCESS_TOKEN
   const storefrontUrl = process.env.STOREFRONT_URL
+  const instagramEnabled = Boolean(instagramUserId && instagramToken)
+  const facebookEnabled = Boolean(pageId && pageToken)
 
-  if (!pageId || !accessToken || !instagramUserId || !storefrontUrl) {
+  if (!storefrontUrl || (!instagramEnabled && !facebookEnabled)) {
     logger.warn(
-      "Social publishing skipped: META_PAGE_ID, META_PAGE_ACCESS_TOKEN, META_INSTAGRAM_USER_ID or STOREFRONT_URL is not set",
+      "Social publishing skipped: STOREFRONT_URL is not set, or neither Instagram (INSTAGRAM_USER_ID, INSTAGRAM_ACCESS_TOKEN) nor Facebook (META_PAGE_ID, META_PAGE_ACCESS_TOKEN) is configured",
     )
     return
   }
@@ -84,9 +88,15 @@ export default async function productSocialHandler({
       fileService: container.resolve(Modules.FILE) as any,
       fetchImpl: fetch as any,
       logger,
-      pageId,
-      instagramUserId,
-      accessToken,
+      instagram: instagramEnabled
+        ? {
+            userId: instagramUserId!,
+            accessToken: await resolveInstagramToken(social, instagramToken!),
+          }
+        : undefined,
+      facebook: facebookEnabled
+        ? { pageId: pageId!, accessToken: pageToken! }
+        : undefined,
       storefrontUrl,
       telegram: token && chatId ? { token, chatId } : undefined,
     })

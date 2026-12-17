@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import productSocial, { config } from "../product-social"
 import { publishProductToSocial } from "../../lib/social-publishing"
 
@@ -17,12 +18,19 @@ const published = {
   ],
 }
 
-const buildContainer = (product: any, hasBaseline = true) => {
+const buildContainer = (
+  product: any,
+  hasBaseline = true,
+  storedToken: Record<string, unknown> | null = null,
+) => {
   const logger = { warn: jest.fn(), error: jest.fn() }
   const query = {
     graph: jest.fn().mockResolvedValue({ data: product ? [product] : [] }),
   }
-  const social = { hasBaseline: jest.fn().mockResolvedValue(hasBaseline) }
+  const social = {
+    hasBaseline: jest.fn().mockResolvedValue(hasBaseline),
+    getAccessToken: jest.fn().mockResolvedValue(storedToken),
+  }
   const fileService = {}
   const container = {
     resolve: (key: string) =>
@@ -48,9 +56,10 @@ describe("product social subscriber", () => {
     mocked.mockReset()
     process.env = {
       ...env,
+      INSTAGRAM_USER_ID: "ig1",
+      INSTAGRAM_ACCESS_TOKEN: "IGAA-seed",
       META_PAGE_ID: "page1",
-      META_PAGE_ACCESS_TOKEN: "token",
-      META_INSTAGRAM_USER_ID: "ig1",
+      META_PAGE_ACCESS_TOKEN: "EAAB-page",
       STOREFRONT_URL: "https://3d.cintero.dev",
     }
     delete process.env.TELEGRAM_BOT_TOKEN
@@ -66,17 +75,64 @@ describe("product social subscriber", () => {
   })
 
   it.each([
-    "META_PAGE_ID",
-    "META_PAGE_ACCESS_TOKEN",
-    "META_INSTAGRAM_USER_ID",
-    "STOREFRONT_URL",
-  ])("warns once and does nothing without %s", async (name) => {
-    delete process.env[name]
+    [["STOREFRONT_URL"]],
+    [["INSTAGRAM_USER_ID", "META_PAGE_ID"]],
+    [["INSTAGRAM_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN"]],
+  ])("warns once and does nothing without %j", async (names) => {
+    for (const name of names) delete process.env[name]
     const { container, logger, query } = buildContainer(published)
     await run(container)
     expect(logger.warn).toHaveBeenCalledTimes(1)
     expect(query.graph).not.toHaveBeenCalled()
     expect(mocked).not.toHaveBeenCalled()
+  })
+
+  it.each(["INSTAGRAM_USER_ID", "INSTAGRAM_ACCESS_TOKEN"])(
+    "publishes to Facebook only without %s",
+    async (name) => {
+      delete process.env[name]
+      const { container, logger, social } = buildContainer(published)
+      await run(container)
+      expect(logger.warn).not.toHaveBeenCalled()
+      expect(social.getAccessToken).not.toHaveBeenCalled()
+      const input = mocked.mock.calls[0][0]
+      expect(input.instagram).toBeUndefined()
+      expect(input.facebook).toEqual({
+        pageId: "page1",
+        accessToken: "EAAB-page",
+      })
+    },
+  )
+
+  it.each(["META_PAGE_ID", "META_PAGE_ACCESS_TOKEN"])(
+    "publishes to Instagram only without %s",
+    async (name) => {
+      delete process.env[name]
+      const { container, logger } = buildContainer(published)
+      await run(container)
+      expect(logger.warn).not.toHaveBeenCalled()
+      const input = mocked.mock.calls[0][0]
+      expect(input.facebook).toBeUndefined()
+      expect(input.instagram).toEqual({
+        userId: "ig1",
+        accessToken: "IGAA-seed",
+      })
+    },
+  )
+
+  it("uses the stored Instagram token refreshed from the same env token", async () => {
+    const { container } = buildContainer(published, true, {
+      channel: "instagram",
+      access_token: "IGAA-refreshed",
+      seed_digest: createHash("sha256").update("IGAA-seed").digest("hex"),
+      obtained_at: new Date(),
+      expires_at: null,
+    })
+    await run(container)
+    expect(mocked.mock.calls[0][0].instagram).toEqual({
+      userId: "ig1",
+      accessToken: "IGAA-refreshed",
+    })
   })
 
   it("ignores products that are not published", async () => {

@@ -8,9 +8,10 @@ import sharp from "sharp"
 
 jest.setTimeout(120 * 1000)
 
+process.env.INSTAGRAM_USER_ID = "ig1"
+process.env.INSTAGRAM_ACCESS_TOKEN = "test-instagram-token"
 process.env.META_PAGE_ID = "page1"
-process.env.META_PAGE_ACCESS_TOKEN = "test-token"
-process.env.META_INSTAGRAM_USER_ID = "ig1"
+process.env.META_PAGE_ACCESS_TOKEN = "test-page-token"
 process.env.STOREFRONT_URL = "https://3d.cintero.dev"
 delete process.env.TELEGRAM_BOT_TOKEN
 delete process.env.TELEGRAM_CHAT_ID
