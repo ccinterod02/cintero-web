@@ -8,7 +8,7 @@ import {
   instagramCreateCarouselItem,
   instagramCreateImageContainer,
   instagramCreateStoryContainer,
-  instagramGetUserId,
+  instagramGetAccountId,
   instagramPublishContainer,
   instagramWaitForContainer,
   type GraphFetchImpl,
@@ -268,7 +268,7 @@ const channelAccess = (
   if (input.instagram) {
     const instagramGraph = graph(input.instagram.accessToken)
     access.instagram = {
-      accountId: once(() => instagramGetUserId(instagramGraph)),
+      accountId: once(() => instagramGetAccountId(instagramGraph)),
       graph: instagramGraph,
     }
   }

@@ -2,7 +2,6 @@ import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { SOCIAL_MODULE } from "../modules/social"
 import { publishProductToSocial } from "../lib/social-publishing"
-import { resolveInstagramToken } from "../lib/instagram-token"
 
 type ProductRecord = {
   id: string
@@ -88,7 +87,7 @@ export default async function productSocialHandler({
       fetchImpl: fetch as any,
       logger,
       instagram: instagramEnabled
-        ? { accessToken: await resolveInstagramToken(social, instagramToken!) }
+        ? { accessToken: instagramToken! }
         : undefined,
       facebook: facebookEnabled
         ? { pageId: pageId!, accessToken: pageToken! }
