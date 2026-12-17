@@ -59,7 +59,7 @@ services:
       - cintero3d
 
   cintero3d-migrate:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.4@sha256:8139e68c176f069d62268687d7897be997ceeacae88873e55fc8b985c5e348f6
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.5@sha256:4773bdf6f3eda55e0483b41045291328bc599ae9c3dcc8233aaa76d19a223bea
     container_name: cintero3d-migrate
     hostname: cintero3d-migrate.docker
     restart: "no"
@@ -85,7 +85,7 @@ services:
       - cintero3d
 
   cintero3d-medusa:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.4@sha256:8139e68c176f069d62268687d7897be997ceeacae88873e55fc8b985c5e348f6
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.5@sha256:4773bdf6f3eda55e0483b41045291328bc599ae9c3dcc8233aaa76d19a223bea
     container_name: cintero3d-medusa
     hostname: cintero3d-medusa.docker
     restart: unless-stopped
@@ -104,6 +104,10 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
+      STOREFRONT_URL: https://3d.${HOSTNAME_SERVER:?}
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
+      META_PAGE_ID: ${META_PAGE_ID:-}
+      META_PAGE_ACCESS_TOKEN: ${META_PAGE_ACCESS_TOKEN:-}
       AUTHENTIK_ISSUER: ${AUTHENTIK_ISSUER:-}
       AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
       AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET:-}
@@ -146,6 +150,14 @@ services:
       - traefik.http.routers.cintero3d-medusa-admin.tls=true
       - traefik.http.routers.cintero3d-medusa-admin.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-admin.middlewares=crowdsec@file,authentik@file
+      - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.regex=^https://([^/]+)/$$
+      - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.replacement=https://$${1}/app
+      - traefik.http.routers.cintero3d-medusa-root.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && Path(`/`)
+      - traefik.http.routers.cintero3d-medusa-root.service=cintero3d-medusa
+      - traefik.http.routers.cintero3d-medusa-root.entrypoints=websecure
+      - traefik.http.routers.cintero3d-medusa-root.tls=true
+      - traefik.http.routers.cintero3d-medusa-root.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-medusa-root.middlewares=crowdsec@file,cintero3d-medusa-root-redirect
       - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`)
       - traefik.http.routers.cintero3d-medusa-admin-lan.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-admin-lan.entrypoints=websecure
@@ -164,7 +176,7 @@ services:
       - traefik.http.routers.cintero3d-medusa-store-write.middlewares=crowdsec@file,cintero3d-medusa-ratelimit
 
   cintero3d-storefront:
-    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.4@sha256:0c038c4b9dac8e1e82542428f9ca4f4043b0e35b551577e9e3ca80b67c8e6ca8
+    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.5@sha256:4c504b330e95a48aab257b25f2fd1a7a2d69df3b25d5bfc3e2becef2bac5b7bb
     container_name: cintero3d-storefront
     hostname: cintero3d-storefront.docker
     restart: unless-stopped
