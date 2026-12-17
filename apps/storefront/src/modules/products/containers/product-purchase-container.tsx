@@ -5,15 +5,14 @@ import { addToCart } from "@lib/data/cart"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import type { HttpTypes } from "@medusajs/types"
 import {
-  defaultSelection,
   findVariant,
   getPurchaseState,
   selectPrice,
   toOptionGroups,
-  type Selection,
 } from "@modules/products/lib/product-view"
 import { useLocale, useTranslations } from "next-intl"
 import { useState, type ReactNode } from "react"
+import { useProductSelection } from "./product-selection"
 
 type ProductPurchaseContainerProps = {
   product: HttpTypes.StoreProduct
@@ -28,9 +27,7 @@ export function ProductPurchaseContainer({
 }: ProductPurchaseContainerProps) {
   const t = useTranslations("Product")
   const locale = useLocale()
-  const [selection, setSelection] = useState<Selection>(() =>
-    defaultSelection(product),
-  )
+  const [selection, setSelection] = useProductSelection(product)
   const [quantity, setQuantity] = useState(1)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
