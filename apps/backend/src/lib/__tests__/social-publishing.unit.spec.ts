@@ -65,13 +65,11 @@ const makeHarness = async (
       if (override instanceof Error) throw override
       return override
     }
-    if (path === "/me") {
+    if (path === "/me/assigned_instagram_accounts") {
       return {
         ok: true,
         status: 200,
-        json: async () => ({
-          data: [{ user_id: "ig1", username: "cintero3d" }],
-        }),
+        json: async () => ({ data: [{ id: "ig1", username: "cintero3d" }] }),
       }
     }
     let body: any = { id: `id-${++counter}` }
@@ -374,7 +372,7 @@ describe("publishProductToSocial", () => {
     expect(text).not.toContain(FACEBOOK_TOKEN)
   })
 
-  it("calls Instagram on graph.instagram.com with the Instagram token and Facebook on graph.facebook.com with the Page token", async () => {
+  it("calls Instagram with the Instagram token and Facebook with the Page token, both on graph.facebook.com", async () => {
     const h = await makeHarness()
     await h.run()
     const instagramCalls = h.calls.filter((call) =>
@@ -386,7 +384,7 @@ describe("publishProductToSocial", () => {
     expect(instagramCalls.length).toBeGreaterThan(0)
     expect(facebookCalls.length).toBeGreaterThan(0)
     for (const call of instagramCalls) {
-      expect(call.host).toBe("graph.instagram.com")
+      expect(call.host).toBe("graph.facebook.com")
       expect(call.authorization).toBe(`Bearer ${INSTAGRAM_TOKEN}`)
     }
     for (const call of facebookCalls) {
@@ -440,9 +438,11 @@ describe("publishProductToSocial", () => {
   it("asks Meta for the Instagram account id once per run", async () => {
     const h = await makeHarness({ imageCount: 2 })
     await h.run()
-    const me = h.calls.filter((call) => call.url === "/me")
+    const me = h.calls.filter(
+      (call) => call.url === "/me/assigned_instagram_accounts",
+    )
     expect(me).toHaveLength(1)
-    expect(me[0].host).toBe("graph.instagram.com")
+    expect(me[0].host).toBe("graph.facebook.com")
     expect(me[0].authorization).toBe(`Bearer ${INSTAGRAM_TOKEN}`)
     expect(h.social.markPublished).toHaveBeenCalledTimes(4)
   })
@@ -452,14 +452,16 @@ describe("publishProductToSocial", () => {
       claimed: ["facebook/post", "facebook/story"],
     })
     await h.run()
-    expect(h.calls.some((call) => call.url === "/me")).toBe(false)
+    expect(
+      h.calls.some((call) => call.url === "/me/assigned_instagram_accounts"),
+    ).toBe(false)
   })
 
   it("fails the Instagram rows and still posts to Facebook when the account id cannot be read", async () => {
     const h = await makeHarness({
       telegram: true,
       respond: (call) =>
-        call.url === "/me"
+        call.url === "/me/assigned_instagram_accounts"
           ? {
               ok: false,
               status: 400,
@@ -479,7 +481,9 @@ describe("publishProductToSocial", () => {
       "facebook-post",
       "facebook-story",
     ])
-    expect(h.calls.filter((call) => call.url === "/me")).toHaveLength(1)
+    expect(
+      h.calls.filter((call) => call.url === "/me/assigned_instagram_accounts"),
+    ).toHaveLength(1)
     expect(h.alerts).toHaveLength(2)
     expect(h.alerts[0]).toContain("Invalid OAuth access token")
   })

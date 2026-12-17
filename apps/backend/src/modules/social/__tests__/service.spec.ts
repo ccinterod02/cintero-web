@@ -3,13 +3,12 @@ import { SOCIAL_MODULE } from ".."
 import SocialModuleService from "../service"
 import { SocialBaseline } from "../models/social-baseline"
 import { SocialPublication } from "../models/social-publication"
-import { SocialToken } from "../models/social-token"
 
 jest.setTimeout(60000)
 
 moduleIntegrationTestRunner<SocialModuleService>({
   moduleName: SOCIAL_MODULE,
-  moduleModels: [SocialPublication, SocialBaseline, SocialToken],
+  moduleModels: [SocialPublication, SocialBaseline],
   resolve: "./src/modules/social",
   testSuite: ({ service }) => {
     describe("social module", () => {
@@ -143,42 +142,6 @@ moduleIntegrationTestRunner<SocialModuleService>({
             }),
           )
           expect(await service.claimPublication(triple)).toBeNull()
-        })
-      })
-
-      describe("access tokens", () => {
-        const obtainedAt = new Date("2026-12-17T04:00:00.000Z")
-        const expiresAt = new Date("2027-02-15T04:00:00.000Z")
-
-        it("returns null before any token is saved", async () => {
-          expect(await service.getAccessToken("instagram")).toBeNull()
-        })
-
-        it("keeps one row per channel and updates it in place", async () => {
-          await service.saveAccessToken({
-            channel: "instagram",
-            access_token: "IGAA-seed",
-            seed_digest: "digest-1",
-            obtained_at: obtainedAt,
-            expires_at: null,
-          })
-          await service.saveAccessToken({
-            channel: "instagram",
-            access_token: "IGAA-refreshed",
-            seed_digest: "digest-1",
-            obtained_at: obtainedAt,
-            expires_at: expiresAt,
-          })
-          expect(await service.getAccessToken("instagram")).toEqual(
-            expect.objectContaining({
-              channel: "instagram",
-              access_token: "IGAA-refreshed",
-              seed_digest: "digest-1",
-              obtained_at: obtainedAt,
-              expires_at: expiresAt,
-            }),
-          )
-          expect(await service.listSocialTokens({})).toHaveLength(1)
         })
       })
     })

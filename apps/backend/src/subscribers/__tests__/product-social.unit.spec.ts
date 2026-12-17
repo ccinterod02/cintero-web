@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto"
 import productSocial, { config } from "../product-social"
 import { publishProductToSocial } from "../../lib/social-publishing"
 
@@ -18,19 +17,12 @@ const published = {
   ],
 }
 
-const buildContainer = (
-  product: any,
-  hasBaseline = true,
-  storedToken: Record<string, unknown> | null = null,
-) => {
+const buildContainer = (product: any, hasBaseline = true) => {
   const logger = { warn: jest.fn(), error: jest.fn() }
   const query = {
     graph: jest.fn().mockResolvedValue({ data: product ? [product] : [] }),
   }
-  const social = {
-    hasBaseline: jest.fn().mockResolvedValue(hasBaseline),
-    getAccessToken: jest.fn().mockResolvedValue(storedToken),
-  }
+  const social = { hasBaseline: jest.fn().mockResolvedValue(hasBaseline) }
   const fileService = {}
   const container = {
     resolve: (key: string) =>
@@ -56,7 +48,7 @@ describe("product social subscriber", () => {
     mocked.mockReset()
     process.env = {
       ...env,
-      INSTAGRAM_ACCESS_TOKEN: "IGAA-seed",
+      INSTAGRAM_ACCESS_TOKEN: "EAAG-system-user",
       META_PAGE_ID: "page1",
       META_PAGE_ACCESS_TOKEN: "EAAB-page",
       STOREFRONT_URL: "https://3d.cintero.dev",
@@ -90,10 +82,9 @@ describe("product social subscriber", () => {
     "publishes to Facebook only without %s",
     async (name) => {
       delete process.env[name]
-      const { container, logger, social } = buildContainer(published)
+      const { container, logger } = buildContainer(published)
       await run(container)
       expect(logger.warn).not.toHaveBeenCalled()
-      expect(social.getAccessToken).not.toHaveBeenCalled()
       const input = mocked.mock.calls[0][0]
       expect(input.instagram).toBeUndefined()
       expect(input.facebook).toEqual({
@@ -112,7 +103,7 @@ describe("product social subscriber", () => {
       expect(logger.warn).not.toHaveBeenCalled()
       const input = mocked.mock.calls[0][0]
       expect(input.facebook).toBeUndefined()
-      expect(input.instagram).toEqual({ accessToken: "IGAA-seed" })
+      expect(input.instagram).toEqual({ accessToken: "EAAG-system-user" })
     },
   )
 
@@ -121,21 +112,7 @@ describe("product social subscriber", () => {
     const { container } = buildContainer(published)
     await run(container)
     expect(mocked.mock.calls[0][0].instagram).toEqual({
-      accessToken: "IGAA-seed",
-    })
-  })
-
-  it("uses the stored Instagram token refreshed from the same env token", async () => {
-    const { container } = buildContainer(published, true, {
-      channel: "instagram",
-      access_token: "IGAA-refreshed",
-      seed_digest: createHash("sha256").update("IGAA-seed").digest("hex"),
-      obtained_at: new Date(),
-      expires_at: null,
-    })
-    await run(container)
-    expect(mocked.mock.calls[0][0].instagram).toEqual({
-      accessToken: "IGAA-refreshed",
+      accessToken: "EAAG-system-user",
     })
   })
 

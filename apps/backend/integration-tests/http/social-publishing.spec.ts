@@ -82,17 +82,18 @@ medusaIntegrationTestRunner({
                 headers: { "content-type": "image/jpeg" },
               })
             }
-            if (
-              url.startsWith("https://graph.facebook.com/") ||
-              url.startsWith("https://graph.instagram.com/")
-            ) {
+            if (url.startsWith("https://graph.facebook.com/")) {
               const method = init?.method ?? "GET"
               const { host, pathname } = new URL(url)
               const path = pathname.replace(/^\/v[\d.]+/, "")
               graphCalls.push({ method, path, host })
               let body: any = { id: `id-${graphCalls.length}` }
-              if (path === "/me") body = { data: [{ user_id: "ig1" }] }
-              if (method === "GET" && path !== "/me")
+              if (path === "/me/assigned_instagram_accounts")
+                body = { data: [{ id: "ig1", username: "cintero3d" }] }
+              if (
+                method === "GET" &&
+                path !== "/me/assigned_instagram_accounts"
+              )
                 body = { status_code: "FINISHED" }
               if (path.endsWith("/media_publish")) body = { id: "media-1" }
               if (path.endsWith("/photo_stories"))
@@ -149,7 +150,7 @@ medusaIntegrationTestRunner({
         expect(
           graphCalls
             .filter((call) => call.path.startsWith("/ig1/"))
-            .every((call) => call.host === "graph.instagram.com"),
+            .every((call) => call.host === "graph.facebook.com"),
         ).toBe(true)
         expect(
           graphCalls

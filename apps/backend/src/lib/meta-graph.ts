@@ -2,9 +2,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 
 export const GRAPH_API_VERSION = "v27.0"
 
-const INSTAGRAM_GRAPH_URL = `https://graph.instagram.com/${GRAPH_API_VERSION}`
-const FACEBOOK_GRAPH_URL = `https://graph.facebook.com/${GRAPH_API_VERSION}`
-const INSTAGRAM_REFRESH_URL = "https://graph.instagram.com/refresh_access_token"
+const GRAPH_BASE_URL = `https://graph.facebook.com/${GRAPH_API_VERSION}`
 const DEFAULT_TIMEOUT_MS = 30000
 const DEFAULT_MAX_POLL_ATTEMPTS = 30
 const DEFAULT_POLL_INTERVAL_MS = 10000
@@ -57,26 +55,22 @@ const describeGraphError = (body: unknown, token: string): string => {
 const defaultSleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-type GraphRequest = {
-  method: "GET" | "POST"
-  url: string
-  label: string
-  body?: Record<string, unknown>
-  publishes: boolean
-  bearer: boolean
-}
-
-const send = async (
+const request = async (
   config: MetaGraphConfig,
-  { method, url, label, body, publishes, bearer }: GraphRequest,
+  method: "GET" | "POST",
+  path: string,
+  body: Record<string, unknown> | undefined,
+  publishes: boolean,
 ): Promise<Record<string, unknown>> => {
-  const headers: Record<string, string> = {}
-  if (bearer) headers.authorization = `Bearer ${config.accessToken}`
+  const headers: Record<string, string> = {
+    authorization: `Bearer ${config.accessToken}`,
+  }
   if (body !== undefined) headers["content-type"] = "application/json"
+  const label = `${method} ${path.split("?")[0]}`
 
   let response: Awaited<ReturnType<GraphFetchImpl>>
   try {
-    response = await config.fetchImpl(url, {
+    response = await config.fetchImpl(`${GRAPH_BASE_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -105,27 +99,6 @@ const send = async (
   return (parsed ?? {}) as Record<string, unknown>
 }
 
-const graphRequest =
-  (baseUrl: string) =>
-  (
-    config: MetaGraphConfig,
-    method: "GET" | "POST",
-    path: string,
-    body: Record<string, unknown> | undefined,
-    publishes: boolean,
-  ): Promise<Record<string, unknown>> =>
-    send(config, {
-      method,
-      url: `${baseUrl}${path}`,
-      label: `${method} ${path.split("?")[0]}`,
-      body,
-      publishes,
-      bearer: true,
-    })
-
-const instagramRequest = graphRequest(INSTAGRAM_GRAPH_URL)
-const facebookRequest = graphRequest(FACEBOOK_GRAPH_URL)
-
 const requireId = (
   result: Record<string, unknown>,
   field: string,
@@ -148,7 +121,7 @@ export const instagramCreateImageContainer = async (
   { imageUrl, caption }: { imageUrl: string; caption: string },
 ): Promise<string> =>
   requireId(
-    await instagramRequest(
+    await request(
       config,
       "POST",
       `/${igUserId}/media`,
@@ -166,7 +139,7 @@ export const instagramCreateCarouselItem = async (
   imageUrl: string,
 ): Promise<string> =>
   requireId(
-    await instagramRequest(
+    await request(
       config,
       "POST",
       `/${igUserId}/media`,
@@ -184,7 +157,7 @@ export const instagramCreateCarouselContainer = async (
   { childIds, caption }: { childIds: string[]; caption: string },
 ): Promise<string> =>
   requireId(
-    await instagramRequest(
+    await request(
       config,
       "POST",
       `/${igUserId}/media`,
@@ -202,7 +175,7 @@ export const instagramCreateStoryContainer = async (
   imageUrl: string,
 ): Promise<string> =>
   requireId(
-    await instagramRequest(
+    await request(
       config,
       "POST",
       `/${igUserId}/media`,
@@ -222,7 +195,7 @@ export const instagramWaitForContainer = async (
   const interval = config.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS
   const sleep = config.sleep ?? defaultSleep
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const result = await instagramRequest(
+    const result = await request(
       config,
       "GET",
       `/${containerId}?fields=status_code`,
@@ -251,7 +224,7 @@ export const instagramPublishContainer = async (
   containerId: string,
 ): Promise<string> =>
   requireId(
-    await instagramRequest(
+    await request(
       config,
       "POST",
       `/${igUserId}/media_publish`,
@@ -263,48 +236,31 @@ export const instagramPublishContainer = async (
     true,
   )
 
-export const instagramGetUserId = async (
+export const instagramGetAccountId = async (
   config: MetaGraphConfig,
 ): Promise<string> => {
-  const result = await instagramRequest(
+  const result = await request(
     config,
     "GET",
-    "/me?fields=user_id",
+    "/me/assigned_instagram_accounts?fields=id,username",
     undefined,
     false,
   )
-  const entry = Array.isArray(result.data) ? result.data[0] : result
-  return requireId(
-    (entry ?? {}) as Record<string, unknown>,
-    "user_id",
-    "me",
-    false,
-  )
-}
-
-export const instagramRefreshAccessToken = async (
-  config: MetaGraphConfig,
-): Promise<{ accessToken: string; expiresInSeconds: number }> => {
-  const query = new URLSearchParams({
-    grant_type: "ig_refresh_token",
-    access_token: config.accessToken,
-  })
-  const result = await send(config, {
-    method: "GET",
-    url: `${INSTAGRAM_REFRESH_URL}?${query}`,
-    label: "GET /refresh_access_token",
-    publishes: false,
-    bearer: false,
-  })
-  const accessToken = requireId(result, "access_token", "token refresh", false)
-  const expiresInSeconds = result.expires_in
-  if (typeof expiresInSeconds !== "number" || expiresInSeconds <= 0) {
+  const accounts = Array.isArray(result.data) ? result.data : []
+  if (accounts.length !== 1) {
     throw new MetaGraphError(
-      "Meta Graph token refresh returned no expires_in",
+      accounts.length === 0
+        ? "Meta Graph token has no Instagram account assigned"
+        : `Meta Graph token has ${accounts.length} Instagram accounts assigned, expected one`,
       false,
     )
   }
-  return { accessToken, expiresInSeconds }
+  return requireId(
+    (accounts[0] ?? {}) as Record<string, unknown>,
+    "id",
+    "assigned Instagram account",
+    false,
+  )
 }
 
 export const facebookUploadPhoto = async (
@@ -313,7 +269,7 @@ export const facebookUploadPhoto = async (
   url: string,
 ): Promise<string> =>
   requireId(
-    await facebookRequest(
+    await request(
       config,
       "POST",
       `/${pageId}/photos`,
@@ -330,7 +286,7 @@ export const facebookPublishPhotoPost = async (
   pageId: string,
   { url, message }: { url: string; message: string },
 ): Promise<string> => {
-  const result = await facebookRequest(
+  const result = await request(
     config,
     "POST",
     `/${pageId}/photos`,
@@ -349,7 +305,7 @@ export const facebookPublishMultiPhotoPost = async (
   { photoIds, message }: { photoIds: string[]; message: string },
 ): Promise<string> =>
   requireId(
-    await facebookRequest(
+    await request(
       config,
       "POST",
       `/${pageId}/feed`,
@@ -369,7 +325,7 @@ export const facebookPublishPhotoStory = async (
   pageId: string,
   photoId: string,
 ): Promise<string> => {
-  const result = await facebookRequest(
+  const result = await request(
     config,
     "POST",
     `/${pageId}/photo_stories`,
