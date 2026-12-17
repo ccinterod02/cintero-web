@@ -21,7 +21,7 @@ medusaIntegrationTestRunner({
   testSuite: ({ getContainer }) => {
     describe("social publishing", () => {
       const realFetch = globalThis.fetch
-      let graphCalls: { method: string; path: string }[]
+      let graphCalls: { method: string; path: string; host: string }[]
       let fetchSpy: jest.SpyInstance
       let image: Buffer
 
@@ -81,10 +81,14 @@ medusaIntegrationTestRunner({
                 headers: { "content-type": "image/jpeg" },
               })
             }
-            if (url.startsWith("https://graph.facebook.com/")) {
+            if (
+              url.startsWith("https://graph.facebook.com/") ||
+              url.startsWith("https://graph.instagram.com/")
+            ) {
               const method = init?.method ?? "GET"
-              const path = new URL(url).pathname.replace(/^\/v[\d.]+/, "")
-              graphCalls.push({ method, path })
+              const { host, pathname } = new URL(url)
+              const path = pathname.replace(/^\/v[\d.]+/, "")
+              graphCalls.push({ method, path, host })
               let body: any = { id: `id-${graphCalls.length}` }
               if (method === "GET") body = { status_code: "FINISHED" }
               if (path.endsWith("/media_publish")) body = { id: "media-1" }
@@ -139,6 +143,16 @@ medusaIntegrationTestRunner({
           "instagram/post",
           "instagram/story",
         ])
+        expect(
+          graphCalls
+            .filter((call) => call.path.startsWith("/ig1/"))
+            .every((call) => call.host === "graph.instagram.com"),
+        ).toBe(true)
+        expect(
+          graphCalls
+            .filter((call) => call.path.startsWith("/page1/"))
+            .every((call) => call.host === "graph.facebook.com"),
+        ).toBe(true)
         const callsAfterPublish = graphCalls.length
 
         await updateProductsWorkflow(getContainer()).run({

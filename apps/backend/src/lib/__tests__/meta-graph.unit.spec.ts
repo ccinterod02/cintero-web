@@ -10,11 +10,13 @@ import {
   instagramCreateImageContainer,
   instagramCreateStoryContainer,
   instagramPublishContainer,
+  instagramRefreshAccessToken,
   instagramWaitForContainer,
 } from "../meta-graph"
 
 const TOKEN = "EAAB-secret-token"
-const base = `https://graph.facebook.com/${GRAPH_API_VERSION}`
+const instagramBase = `https://graph.instagram.com/${GRAPH_API_VERSION}`
+const facebookBase = `https://graph.facebook.com/${GRAPH_API_VERSION}`
 
 type Reply = { status?: number; body?: unknown } | Error
 
@@ -78,7 +80,7 @@ describe("meta graph client", () => {
       expect(id).toBe("c1")
       expect(calls).toHaveLength(1)
       expect(calls[0].method).toBe("POST")
-      expect(calls[0].url).toBe(`${base}/ig1/media`)
+      expect(calls[0].url).toBe(`${instagramBase}/ig1/media`)
       expect(calls[0].body).toEqual({
         image_url: "https://x/a.jpg",
         caption: "hi",
@@ -113,7 +115,9 @@ describe("meta graph client", () => {
         { image_url: "https://x/2.jpg", is_carousel_item: true },
         { media_type: "CAROUSEL", children: "k1,k2", caption: "cap" },
       ])
-      expect(calls.every((c) => c.url === `${base}/ig1/media`)).toBe(true)
+      expect(calls.every((c) => c.url === `${instagramBase}/ig1/media`)).toBe(
+        true,
+      )
     })
 
     it("creates a story container", async () => {
@@ -137,8 +141,8 @@ describe("meta graph client", () => {
       ])
       await instagramWaitForContainer(config, "c1")
       expect(calls.map((c) => [c.method, c.url])).toEqual([
-        ["GET", `${base}/c1?fields=status_code`],
-        ["GET", `${base}/c1?fields=status_code`],
+        ["GET", `${instagramBase}/c1?fields=status_code`],
+        ["GET", `${instagramBase}/c1?fields=status_code`],
       ])
       expect(sleep).toHaveBeenCalledTimes(1)
       expect(sleep).toHaveBeenCalledWith(10)
@@ -168,7 +172,7 @@ describe("meta graph client", () => {
       const { calls, config } = setup([{ body: { id: "m1" } }])
       const id = await instagramPublishContainer(config, "ig1", "c1")
       expect(id).toBe("m1")
-      expect(calls[0].url).toBe(`${base}/ig1/media_publish`)
+      expect(calls[0].url).toBe(`${instagramBase}/ig1/media_publish`)
       expect(calls[0].body).toEqual({ creation_id: "c1" })
     })
   })
@@ -183,7 +187,7 @@ describe("meta graph client", () => {
         message: "hello",
       })
       expect(id).toBe("pg_p1")
-      expect(calls[0].url).toBe(`${base}/pg/photos`)
+      expect(calls[0].url).toBe(`${facebookBase}/pg/photos`)
       expect(calls[0].body).toEqual({
         url: "https://x/a.jpg",
         caption: "hello",
@@ -204,10 +208,16 @@ describe("meta graph client", () => {
       })
       expect(post).toBe("post1")
       expect(calls.map((c) => [c.url, c.body])).toEqual([
-        [`${base}/pg/photos`, { url: "https://x/1.jpg", published: false }],
-        [`${base}/pg/photos`, { url: "https://x/2.jpg", published: false }],
         [
-          `${base}/pg/feed`,
+          `${facebookBase}/pg/photos`,
+          { url: "https://x/1.jpg", published: false },
+        ],
+        [
+          `${facebookBase}/pg/photos`,
+          { url: "https://x/2.jpg", published: false },
+        ],
+        [
+          `${facebookBase}/pg/feed`,
           {
             message: "hello",
             attached_media: [{ media_fbid: "u1" }, { media_fbid: "u2" }],
@@ -224,8 +234,75 @@ describe("meta graph client", () => {
       const photo = await facebookUploadPhoto(config, "pg", "https://x/s.jpg")
       const story = await facebookPublishPhotoStory(config, "pg", photo)
       expect(story).toBe("st1")
-      expect(calls[1].url).toBe(`${base}/pg/photo_stories`)
+      expect(calls[1].url).toBe(`${facebookBase}/pg/photo_stories`)
       expect(calls[1].body).toEqual({ photo_id: "u1" })
+    })
+  })
+
+  describe("instagram token refresh", () => {
+    const refreshUrl = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${TOKEN}`
+
+    it("refreshes a long-lived token through the query string only", async () => {
+      const { calls, config } = setup([
+        {
+          body: {
+            access_token: "IGAA-new-token",
+            token_type: "bearer",
+            expires_in: 5183944,
+          },
+        },
+      ])
+      const result = await instagramRefreshAccessToken(config)
+      expect(result).toEqual({
+        accessToken: "IGAA-new-token",
+        expiresInSeconds: 5183944,
+      })
+      expect(calls).toHaveLength(1)
+      expect(calls[0].method).toBe("GET")
+      expect(calls[0].url).toBe(refreshUrl)
+      expect(calls[0].headers.authorization).toBeUndefined()
+      expect(calls[0].body).toBeUndefined()
+    })
+
+    it("rejects a reply without a token or expiry", async () => {
+      for (const body of [
+        { expires_in: 5183944 },
+        { access_token: "IGAA-new-token" },
+        { access_token: "IGAA-new-token", expires_in: 0 },
+      ]) {
+        const { config } = setup([{ body }])
+        const error = await failure(instagramRefreshAccessToken(config))
+        expect(error).toBeInstanceOf(MetaGraphError)
+        expect(error.uncertain).toBe(false)
+        expect(error.message).not.toContain(TOKEN)
+      }
+    })
+
+    it("reports a refused refresh with the graph error and no token", async () => {
+      const { config } = setup([
+        {
+          status: 400,
+          body: {
+            error: {
+              message: `Session has expired ${TOKEN}`,
+              code: 190,
+              type: "OAuthException",
+            },
+          },
+        },
+      ])
+      const error = await failure(instagramRefreshAccessToken(config))
+      expect(error.message).toContain("400")
+      expect(error.message).toContain("190")
+      expect(error.message).toContain("Session has expired")
+      expect(error.message).not.toContain(TOKEN)
+    })
+
+    it("reports a network error without the token", async () => {
+      const { config } = setup([new Error(`boom ${TOKEN}`)])
+      const error = await failure(instagramRefreshAccessToken(config))
+      expect(error.message).toContain("network error or timeout")
+      expect(error.message).not.toContain(TOKEN)
     })
   })
 
