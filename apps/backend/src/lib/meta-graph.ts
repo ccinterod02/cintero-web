@@ -263,6 +263,25 @@ export const instagramPublishContainer = async (
     true,
   )
 
+export const instagramGetUserId = async (
+  config: MetaGraphConfig,
+): Promise<string> => {
+  const result = await instagramRequest(
+    config,
+    "GET",
+    "/me?fields=user_id",
+    undefined,
+    false,
+  )
+  const entry = Array.isArray(result.data) ? result.data[0] : result
+  return requireId(
+    (entry ?? {}) as Record<string, unknown>,
+    "user_id",
+    "me",
+    false,
+  )
+}
+
 export const instagramRefreshAccessToken = async (
   config: MetaGraphConfig,
 ): Promise<{ accessToken: string; expiresInSeconds: number }> => {

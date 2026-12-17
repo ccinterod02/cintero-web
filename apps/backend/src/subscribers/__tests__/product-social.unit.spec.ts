@@ -56,7 +56,6 @@ describe("product social subscriber", () => {
     mocked.mockReset()
     process.env = {
       ...env,
-      INSTAGRAM_USER_ID: "ig1",
       INSTAGRAM_ACCESS_TOKEN: "IGAA-seed",
       META_PAGE_ID: "page1",
       META_PAGE_ACCESS_TOKEN: "EAAB-page",
@@ -76,7 +75,7 @@ describe("product social subscriber", () => {
 
   it.each([
     [["STOREFRONT_URL"]],
-    [["INSTAGRAM_USER_ID", "META_PAGE_ID"]],
+    [["INSTAGRAM_ACCESS_TOKEN", "META_PAGE_ID"]],
     [["INSTAGRAM_ACCESS_TOKEN", "META_PAGE_ACCESS_TOKEN"]],
   ])("warns once and does nothing without %j", async (names) => {
     for (const name of names) delete process.env[name]
@@ -87,7 +86,7 @@ describe("product social subscriber", () => {
     expect(mocked).not.toHaveBeenCalled()
   })
 
-  it.each(["INSTAGRAM_USER_ID", "INSTAGRAM_ACCESS_TOKEN"])(
+  it.each(["INSTAGRAM_ACCESS_TOKEN"])(
     "publishes to Facebook only without %s",
     async (name) => {
       delete process.env[name]
@@ -113,12 +112,18 @@ describe("product social subscriber", () => {
       expect(logger.warn).not.toHaveBeenCalled()
       const input = mocked.mock.calls[0][0]
       expect(input.facebook).toBeUndefined()
-      expect(input.instagram).toEqual({
-        userId: "ig1",
-        accessToken: "IGAA-seed",
-      })
+      expect(input.instagram).toEqual({ accessToken: "IGAA-seed" })
     },
   )
+
+  it("ignores a leftover INSTAGRAM_USER_ID", async () => {
+    process.env.INSTAGRAM_USER_ID = "stale"
+    const { container } = buildContainer(published)
+    await run(container)
+    expect(mocked.mock.calls[0][0].instagram).toEqual({
+      accessToken: "IGAA-seed",
+    })
+  })
 
   it("uses the stored Instagram token refreshed from the same env token", async () => {
     const { container } = buildContainer(published, true, {
@@ -130,7 +135,6 @@ describe("product social subscriber", () => {
     })
     await run(container)
     expect(mocked.mock.calls[0][0].instagram).toEqual({
-      userId: "ig1",
       accessToken: "IGAA-refreshed",
     })
   })

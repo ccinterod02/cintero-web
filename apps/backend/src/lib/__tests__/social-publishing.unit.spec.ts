@@ -65,6 +65,15 @@ const makeHarness = async (
       if (override instanceof Error) throw override
       return override
     }
+    if (path === "/me") {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: [{ user_id: "ig1", username: "cintero3d" }],
+        }),
+      }
+    }
     let body: any = { id: `id-${++counter}` }
     if (path.endsWith("/media_publish")) body = { id: "media-1" }
     if (path.endsWith("/photo_stories"))
@@ -133,7 +142,7 @@ const makeHarness = async (
       instagram:
         options.instagram === false
           ? undefined
-          : { userId: "ig1", accessToken: INSTAGRAM_TOKEN },
+          : { accessToken: INSTAGRAM_TOKEN },
       facebook:
         options.facebook === false
           ? undefined
@@ -223,7 +232,7 @@ describe("publishProductToSocial", () => {
     await h.run()
     const publishing = index(h.events, "publishing instagram-post")
     expect(h.events[publishing]).toBe("publishing instagram-post id-1")
-    expect(publishing).toBeLessThan(index(h.events, "graph GET"))
+    expect(publishing).toBeLessThan(index(h.events, "graph GET /id-1"))
     expect(publishing).toBeLessThan(
       index(h.events, "graph POST /ig1/media_publish"),
     )
@@ -426,6 +435,53 @@ describe("publishProductToSocial", () => {
     ])
     expect(h.logger.error).toHaveBeenCalledTimes(2)
     expect(h.logger.error.mock.calls[0][0]).toContain("database down")
+  })
+
+  it("asks Meta for the Instagram account id once per run", async () => {
+    const h = await makeHarness({ imageCount: 2 })
+    await h.run()
+    const me = h.calls.filter((call) => call.url === "/me")
+    expect(me).toHaveLength(1)
+    expect(me[0].host).toBe("graph.instagram.com")
+    expect(me[0].authorization).toBe(`Bearer ${INSTAGRAM_TOKEN}`)
+    expect(h.social.markPublished).toHaveBeenCalledTimes(4)
+  })
+
+  it("does not ask for the Instagram account id when no Instagram row was claimed", async () => {
+    const h = await makeHarness({
+      claimed: ["facebook/post", "facebook/story"],
+    })
+    await h.run()
+    expect(h.calls.some((call) => call.url === "/me")).toBe(false)
+  })
+
+  it("fails the Instagram rows and still posts to Facebook when the account id cannot be read", async () => {
+    const h = await makeHarness({
+      telegram: true,
+      respond: (call) =>
+        call.url === "/me"
+          ? {
+              ok: false,
+              status: 400,
+              json: async () => ({
+                error: { message: "Invalid OAuth access token", code: 190 },
+              }),
+            }
+          : undefined,
+    })
+    await h.run()
+    expect(h.social.markFailed.mock.calls.map(([id]) => id)).toEqual([
+      "instagram-post",
+      "instagram-story",
+    ])
+    expect(h.social.markUncertain).not.toHaveBeenCalled()
+    expect(h.social.markPublished.mock.calls.map(([id]) => id)).toEqual([
+      "facebook-post",
+      "facebook-story",
+    ])
+    expect(h.calls.filter((call) => call.url === "/me")).toHaveLength(1)
+    expect(h.alerts).toHaveLength(2)
+    expect(h.alerts[0]).toContain("Invalid OAuth access token")
   })
 
   it("does no image work when every claimed row belongs to a disabled channel", async () => {
