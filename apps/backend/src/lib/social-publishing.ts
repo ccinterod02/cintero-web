@@ -43,6 +43,7 @@ export type SocialPublishingService = {
   markPublished: (id: string, externalId: string) => Promise<unknown>
   markFailed: (id: string, error: string) => Promise<unknown>
   markUncertain: (id: string, error: string) => Promise<unknown>
+  markSkipped: (id: string, error: string) => Promise<unknown>
 }
 
 export type SocialPublishingLogger = {
@@ -56,43 +57,47 @@ export type SocialPublishingInput = {
   fileService: SocialFileService
   fetchImpl: GraphFetchImpl & ImageFetchImpl & FetchImpl
   logger: SocialPublishingLogger
-  pageId: string
-  instagramUserId: string
-  accessToken: string
+  instagram?: { userId: string; accessToken: string }
+  facebook?: { pageId: string; accessToken: string }
   storefrontUrl: string
   telegram?: { token: string; chatId: string }
   sleep?: MetaGraphConfig["sleep"]
 }
 
 type Context = SocialPublishingInput & {
-  graph: MetaGraphConfig
   renditions: SocialRenditions
+}
+
+type ChannelAccess = {
+  accountId: string
+  graph: MetaGraphConfig
 }
 
 type Publication = {
   channel: SocialChannel
   kind: SocialKind
-  run: (context: Context, row: PublicationRow) => Promise<string>
+  run: (
+    context: Context,
+    access: ChannelAccess,
+    row: PublicationRow,
+  ) => Promise<string>
 }
 
 const publishInstagramContainer = async (
   context: Context,
+  access: ChannelAccess,
   row: PublicationRow,
   containerId: string,
 ): Promise<string> => {
   await context.social.markPublishing(row.id, containerId)
-  await instagramWaitForContainer(context.graph, containerId)
-  return instagramPublishContainer(
-    context.graph,
-    context.instagramUserId,
-    containerId,
-  )
+  await instagramWaitForContainer(access.graph, containerId)
+  return instagramPublishContainer(access.graph, access.accountId, containerId)
 }
 
 const instagramPost: Publication = {
   channel: "instagram",
   kind: "post",
-  run: async (context, row) => {
+  run: async (context, access, row) => {
     const caption = buildInstagramCaption(
       context.product,
       context.storefrontUrl,
@@ -103,39 +108,40 @@ const instagramPost: Publication = {
       const childIds: string[] = []
       for (const url of feed) {
         const childId = await instagramCreateCarouselItem(
-          context.graph,
-          context.instagramUserId,
+          access.graph,
+          access.accountId,
           url,
         )
-        await instagramWaitForContainer(context.graph, childId)
+        await instagramWaitForContainer(access.graph, childId)
         childIds.push(childId)
       }
       containerId = await instagramCreateCarouselContainer(
-        context.graph,
-        context.instagramUserId,
+        access.graph,
+        access.accountId,
         { childIds, caption },
       )
     } else {
       containerId = await instagramCreateImageContainer(
-        context.graph,
-        context.instagramUserId,
+        access.graph,
+        access.accountId,
         { imageUrl: feed[0], caption },
       )
     }
-    return publishInstagramContainer(context, row, containerId)
+    return publishInstagramContainer(context, access, row, containerId)
   },
 }
 
 const instagramStory: Publication = {
   channel: "instagram",
   kind: "story",
-  run: async (context, row) =>
+  run: async (context, access, row) =>
     publishInstagramContainer(
       context,
+      access,
       row,
       await instagramCreateStoryContainer(
-        context.graph,
-        context.instagramUserId,
+        access.graph,
+        access.accountId,
         context.renditions.story,
       ),
     ),
@@ -144,24 +150,24 @@ const instagramStory: Publication = {
 const facebookPost: Publication = {
   channel: "facebook",
   kind: "post",
-  run: async (context, row) => {
+  run: async (context, access, row) => {
     const message = buildFacebookMessage(context.product, context.storefrontUrl)
     const { feed } = context.renditions
     if (feed.length >= 2) {
       const photoIds: string[] = []
       for (const url of feed) {
         photoIds.push(
-          await facebookUploadPhoto(context.graph, context.pageId, url),
+          await facebookUploadPhoto(access.graph, access.accountId, url),
         )
       }
       await context.social.markPublishing(row.id, photoIds.join(","))
-      return facebookPublishMultiPhotoPost(context.graph, context.pageId, {
+      return facebookPublishMultiPhotoPost(access.graph, access.accountId, {
         photoIds,
         message,
       })
     }
     await context.social.markPublishing(row.id, "")
-    return facebookPublishPhotoPost(context.graph, context.pageId, {
+    return facebookPublishPhotoPost(access.graph, access.accountId, {
       url: feed[0],
       message,
     })
@@ -171,14 +177,14 @@ const facebookPost: Publication = {
 const facebookStory: Publication = {
   channel: "facebook",
   kind: "story",
-  run: async (context, row) => {
+  run: async (context, access, row) => {
     const photoId = await facebookUploadPhoto(
-      context.graph,
-      context.pageId,
+      access.graph,
+      access.accountId,
       context.renditions.story,
     )
     await context.social.markPublishing(row.id, photoId)
-    return facebookPublishPhotoStory(context.graph, context.pageId, photoId)
+    return facebookPublishPhotoStory(access.graph, access.accountId, photoId)
   },
 }
 
@@ -228,17 +234,57 @@ const recordFailure = async (
   }
 }
 
+const channelAccess = (
+  input: SocialPublishingInput,
+): Partial<Record<SocialChannel, ChannelAccess>> => {
+  const graph = (accessToken: string): MetaGraphConfig => ({
+    fetchImpl: input.fetchImpl,
+    accessToken,
+    sleep: input.sleep,
+  })
+  return {
+    instagram: input.instagram && {
+      accountId: input.instagram.userId,
+      graph: graph(input.instagram.accessToken),
+    },
+    facebook: input.facebook && {
+      accountId: input.facebook.pageId,
+      graph: graph(input.facebook.accessToken),
+    },
+  }
+}
+
 export const publishProductToSocial = async (
   input: SocialPublishingInput,
 ): Promise<void> => {
-  const claimed: { publication: Publication; row: PublicationRow }[] = []
+  const access = channelAccess(input)
+  const claimed: {
+    publication: Publication
+    row: PublicationRow
+    access: ChannelAccess
+  }[] = []
   for (const publication of PUBLICATIONS) {
     const row = await input.social.claimPublication({
       product_id: input.product.id,
       channel: publication.channel,
       kind: publication.kind,
     })
-    if (row) claimed.push({ publication, row })
+    if (!row) continue
+    const channelAccess = access[publication.channel]
+    if (channelAccess) {
+      claimed.push({ publication, row, access: channelAccess })
+      continue
+    }
+    try {
+      await input.social.markSkipped(
+        row.id,
+        `${publication.channel} is not configured`,
+      )
+    } catch (error) {
+      input.logger.error(
+        `Social publication ${row.id} could not be marked skipped: ${describeError(error)}`,
+      )
+    }
   }
   if (claimed.length === 0) return
 
@@ -257,20 +303,12 @@ export const publishProductToSocial = async (
     return
   }
 
-  const context: Context = {
-    ...input,
-    renditions,
-    graph: {
-      fetchImpl: input.fetchImpl,
-      accessToken: input.accessToken,
-      sleep: input.sleep,
-    },
-  }
+  const context: Context = { ...input, renditions }
 
-  for (const { publication, row } of claimed) {
+  for (const { publication, row, access: channelAccess } of claimed) {
     let externalId: string
     try {
-      externalId = await publication.run(context, row)
+      externalId = await publication.run(context, channelAccess, row)
     } catch (error) {
       await recordFailure(
         input,

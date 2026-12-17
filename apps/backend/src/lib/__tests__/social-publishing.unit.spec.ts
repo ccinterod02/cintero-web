@@ -1,13 +1,22 @@
 import sharp from "sharp"
 import { publishProductToSocial } from "../social-publishing"
 
-const TOKEN = "EAAB-secret-token"
+const INSTAGRAM_TOKEN = "IGAA-secret-token"
+const FACEBOOK_TOKEN = "EAAB-secret-token"
 
-type Call = { method: string; url: string; body: any }
+type Call = {
+  method: string
+  url: string
+  host: string
+  authorization?: string
+  body: any
+}
 
 const makeHarness = async (
   options: {
     telegram?: boolean
+    instagram?: boolean
+    facebook?: boolean
     claimed?: string[]
     imageCount?: number
     respond?: (call: Call) => any
@@ -27,6 +36,8 @@ const makeHarness = async (
     const call: Call = {
       method: init?.method ?? "GET",
       url,
+      host: new URL(url).host,
+      authorization: init?.headers?.authorization,
       body: init?.body ? JSON.parse(init.body) : undefined,
     }
     if (url.startsWith("https://img.test/")) {
@@ -89,6 +100,9 @@ const makeHarness = async (
     markUncertain: jest.fn(async (id: string) => {
       events.push(`uncertain ${id}`)
     }),
+    markSkipped: jest.fn(async (id: string) => {
+      events.push(`skipped ${id}`)
+    }),
   }
   const fileService = {
     createFiles: jest.fn(async (data: any[]) =>
@@ -116,9 +130,14 @@ const makeHarness = async (
       fileService,
       fetchImpl: fetchImpl as any,
       logger,
-      pageId: "page1",
-      instagramUserId: "ig1",
-      accessToken: TOKEN,
+      instagram:
+        options.instagram === false
+          ? undefined
+          : { userId: "ig1", accessToken: INSTAGRAM_TOKEN },
+      facebook:
+        options.facebook === false
+          ? undefined
+          : { pageId: "page1", accessToken: FACEBOOK_TOKEN },
       storefrontUrl: "https://3d.cintero.dev",
       telegram: options.telegram ? { token: "123:tg", chatId: "9" } : undefined,
       sleep: async () => {},
@@ -326,10 +345,12 @@ describe("publishProductToSocial", () => {
   it("never puts the access token in logs or alerts", async () => {
     const h = await makeHarness({
       telegram: true,
-      respond: () => ({
+      respond: (call) => ({
         ok: false,
         status: 400,
-        json: async () => ({ error: { message: `bad ${TOKEN}` } }),
+        json: async () => ({
+          error: { message: `bad ${call.authorization}` },
+        }),
       }),
     })
     await h.run()
@@ -340,6 +361,69 @@ describe("publishProductToSocial", () => {
       h.social.markFailed.mock.calls,
     ])
     expect(h.alerts.length).toBeGreaterThan(0)
-    expect(text).not.toContain(TOKEN)
+    expect(text).not.toContain(INSTAGRAM_TOKEN)
+    expect(text).not.toContain(FACEBOOK_TOKEN)
+  })
+
+  it("calls Instagram on graph.instagram.com with the Instagram token and Facebook on graph.facebook.com with the Page token", async () => {
+    const h = await makeHarness()
+    await h.run()
+    const instagramCalls = h.calls.filter((call) =>
+      call.url.startsWith("/ig1/"),
+    )
+    const facebookCalls = h.calls.filter((call) =>
+      call.url.startsWith("/page1/"),
+    )
+    expect(instagramCalls.length).toBeGreaterThan(0)
+    expect(facebookCalls.length).toBeGreaterThan(0)
+    for (const call of instagramCalls) {
+      expect(call.host).toBe("graph.instagram.com")
+      expect(call.authorization).toBe(`Bearer ${INSTAGRAM_TOKEN}`)
+    }
+    for (const call of facebookCalls) {
+      expect(call.host).toBe("graph.facebook.com")
+      expect(call.authorization).toBe(`Bearer ${FACEBOOK_TOKEN}`)
+    }
+  })
+
+  it("records Facebook rows as skipped and posts only to Instagram when Facebook is not configured", async () => {
+    const h = await makeHarness({ facebook: false })
+    await h.run()
+    expect(h.social.claimPublication).toHaveBeenCalledTimes(4)
+    expect(h.social.markSkipped.mock.calls).toEqual([
+      ["facebook-post", "facebook is not configured"],
+      ["facebook-story", "facebook is not configured"],
+    ])
+    expect(h.social.markPublished.mock.calls.map(([id]) => id)).toEqual([
+      "instagram-post",
+      "instagram-story",
+    ])
+    expect(h.calls.some((call) => call.url.startsWith("/page1/"))).toBe(false)
+    expect(h.social.markFailed).not.toHaveBeenCalled()
+  })
+
+  it("records Instagram rows as skipped and posts only to Facebook when Instagram is not configured", async () => {
+    const h = await makeHarness({ instagram: false })
+    await h.run()
+    expect(h.social.markSkipped.mock.calls).toEqual([
+      ["instagram-post", "instagram is not configured"],
+      ["instagram-story", "instagram is not configured"],
+    ])
+    expect(h.social.markPublished.mock.calls.map(([id]) => id)).toEqual([
+      "facebook-post",
+      "facebook-story",
+    ])
+    expect(h.calls.some((call) => call.url.startsWith("/ig1/"))).toBe(false)
+  })
+
+  it("does no image work when every claimed row belongs to a disabled channel", async () => {
+    const h = await makeHarness({
+      facebook: false,
+      claimed: ["facebook/post", "facebook/story"],
+    })
+    await h.run()
+    expect(h.social.markSkipped).toHaveBeenCalledTimes(2)
+    expect(h.fileService.createFiles).not.toHaveBeenCalled()
+    expect(h.calls).toEqual([])
   })
 })
