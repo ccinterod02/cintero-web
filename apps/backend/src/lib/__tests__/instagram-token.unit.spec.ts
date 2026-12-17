@@ -120,6 +120,24 @@ describe("instagram token", () => {
       expect(store.saved).toEqual([])
     })
 
+    it("refreshes a token exactly seven days old", async () => {
+      const store = buildStore(
+        record({ obtained_at: new Date(NOW.getTime() - 7 * DAY_MS) }),
+      )
+      const fetchImpl = buildFetch({
+        body: { access_token: "IGAA-refreshed-token", expires_in: 5184000 },
+      })
+      const result = await refreshInstagramToken({
+        store,
+        seed: SEED,
+        fetchImpl,
+        logger: logger(),
+        now: NOW,
+      })
+      expect(result).toBe("refreshed")
+      expect(store.saved).toHaveLength(1)
+    })
+
     it("refreshes the stored token and saves the new one with its expiry", async () => {
       const store = buildStore(record())
       const fetchImpl = buildFetch({

@@ -416,6 +416,18 @@ describe("publishProductToSocial", () => {
     expect(h.calls.some((call) => call.url.startsWith("/ig1/"))).toBe(false)
   })
 
+  it("keeps publishing the enabled channel when a skipped row cannot be recorded", async () => {
+    const h = await makeHarness({ facebook: false })
+    h.social.markSkipped.mockRejectedValue(new Error("database down"))
+    await h.run()
+    expect(h.social.markPublished.mock.calls.map(([id]) => id)).toEqual([
+      "instagram-post",
+      "instagram-story",
+    ])
+    expect(h.logger.error).toHaveBeenCalledTimes(2)
+    expect(h.logger.error.mock.calls[0][0]).toContain("database down")
+  })
+
   it("does no image work when every claimed row belongs to a disabled channel", async () => {
     const h = await makeHarness({
       facebook: false,
