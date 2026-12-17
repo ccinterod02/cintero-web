@@ -275,6 +275,57 @@ describe("toGalleryImages", () => {
       }),
     ).toEqual([])
   })
+
+  const image = (id: string) => ({ id, url: `http://localhost:9000/${id}.png` })
+  const colored = {
+    id: "p",
+    images: [image("shared"), image("black"), image("blue")],
+    variants: [
+      { id: "var_black", images: [image("black")] },
+      { id: "var_blue", images: [image("blue")] },
+      { id: "var_plain", images: [] },
+    ],
+  } as never
+  const labels = {
+    title: "Bandeja",
+    thumbnailLabel: (number: number) => `Ver foto ${number}`,
+  }
+  const shown = (product: never, variantId?: string) =>
+    toGalleryImages(product, labels, variantId).map((item) => item.id)
+
+  it("shows every image when no variant is selected", () => {
+    expect(shown(colored)).toEqual(["shared", "black", "blue"])
+  })
+
+  it("shows the selected variant's images first, then the shared ones, without other variants' images", () => {
+    expect(shown(colored, "var_blue")).toEqual(["blue", "shared"])
+  })
+
+  it("numbers the thumbnails in the order they are shown", () => {
+    expect(
+      toGalleryImages(colored, labels, "var_blue").map(
+        (item) => item.thumbnailLabel,
+      ),
+    ).toEqual(["Ver foto 1", "Ver foto 2"])
+  })
+
+  it("shows the shared images when the selected variant has none", () => {
+    expect(shown(colored, "var_plain")).toEqual(["shared"])
+  })
+
+  it("shows every image when the selected variant has none and none is shared", () => {
+    const allAssigned = {
+      id: "p",
+      images: [image("black"), image("blue")],
+      variants: [
+        { id: "var_black", images: [image("black")] },
+        { id: "var_blue", images: [image("blue")] },
+        { id: "var_plain", images: [] },
+      ],
+    } as never
+
+    expect(shown(allAssigned, "var_plain")).toEqual(["black", "blue"])
+  })
 })
 
 describe("toDetailRows", () => {

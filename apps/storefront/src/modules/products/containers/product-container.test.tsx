@@ -11,7 +11,8 @@ vi.mock("next-intl/server", () => ({
 
 vi.mock("next-intl", () => ({
   useLocale: () => "es",
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
+    values ? `${key}:${Object.values(values).join(",")}` : key,
 }))
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
