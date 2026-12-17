@@ -127,14 +127,40 @@ export function getPurchaseState(
     : { canBuy: false, reason: "outOfStock" }
 }
 
+const imageIds = (variant?: HttpTypes.StoreProductVariant) =>
+  new Set((variant?.images ?? []).map((image) => image.id))
+
+const imagesForVariant = (
+  product: HttpTypes.StoreProduct,
+  variantId: string | undefined,
+) => {
+  const images = product.images ?? []
+  if (variantId === undefined) {
+    return images
+  }
+
+  const variants = product.variants ?? []
+  const own = imageIds(variants.find((variant) => variant.id === variantId))
+  const assigned = new Set(
+    variants.flatMap((variant) => [...imageIds(variant)]),
+  )
+  const chosen = [
+    ...images.filter((image) => own.has(image.id)),
+    ...images.filter((image) => !assigned.has(image.id)),
+  ]
+
+  return chosen.length ? chosen : images
+}
+
 export function toGalleryImages(
   product: HttpTypes.StoreProduct,
   {
     title,
     thumbnailLabel,
   }: { title: string; thumbnailLabel: (number: number) => string },
+  variantId?: string,
 ): GalleryImage[] {
-  return (product.images ?? []).map((image, index) => ({
+  return imagesForVariant(product, variantId).map((image, index) => ({
     id: image.id,
     src: image.url,
     alt: title,
