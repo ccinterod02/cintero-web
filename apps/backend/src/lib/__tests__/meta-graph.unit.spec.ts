@@ -9,6 +9,7 @@ import {
   instagramCreateCarouselItem,
   instagramCreateImageContainer,
   instagramCreateStoryContainer,
+  instagramGetUserId,
   instagramPublishContainer,
   instagramRefreshAccessToken,
   instagramWaitForContainer,
@@ -236,6 +237,42 @@ describe("meta graph client", () => {
       expect(story).toBe("st1")
       expect(calls[1].url).toBe(`${facebookBase}/pg/photo_stories`)
       expect(calls[1].body).toEqual({ photo_id: "u1" })
+    })
+  })
+
+  describe("instagram account id", () => {
+    it("reads the account id from the wrapped /me reply", async () => {
+      const { calls, config } = setup([
+        {
+          body: {
+            data: [{ user_id: "17841400000000001", username: "cintero3d" }],
+          },
+        },
+      ])
+      expect(await instagramGetUserId(config)).toBe("17841400000000001")
+      expect(calls).toHaveLength(1)
+      expect(calls[0].method).toBe("GET")
+      expect(calls[0].url).toBe(`${instagramBase}/me?fields=user_id`)
+      expect(calls[0].headers.authorization).toBe(`Bearer ${TOKEN}`)
+    })
+
+    it("reads the account id from a flat /me reply", async () => {
+      const { config } = setup([{ body: { user_id: "17841400000000001" } }])
+      expect(await instagramGetUserId(config)).toBe("17841400000000001")
+    })
+
+    it("rejects a /me reply without a text user_id", async () => {
+      for (const body of [
+        {},
+        { data: [] },
+        { data: [{ user_id: 17841400000000001 }] },
+        { user_id: "" },
+      ]) {
+        const { config } = setup([{ body }])
+        const error = await failure(instagramGetUserId(config))
+        expect(error).toBeInstanceOf(MetaGraphError)
+        expect(error.uncertain).toBe(false)
+      }
     })
   })
 

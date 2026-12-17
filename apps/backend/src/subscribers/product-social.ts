@@ -28,17 +28,16 @@ export default async function productSocialHandler({
   container,
 }: SubscriberArgs<{ id: string }>): Promise<void> {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
-  const instagramUserId = process.env.INSTAGRAM_USER_ID
   const instagramToken = process.env.INSTAGRAM_ACCESS_TOKEN
   const pageId = process.env.META_PAGE_ID
   const pageToken = process.env.META_PAGE_ACCESS_TOKEN
   const storefrontUrl = process.env.STOREFRONT_URL
-  const instagramEnabled = Boolean(instagramUserId && instagramToken)
+  const instagramEnabled = Boolean(instagramToken)
   const facebookEnabled = Boolean(pageId && pageToken)
 
   if (!storefrontUrl || (!instagramEnabled && !facebookEnabled)) {
     logger.warn(
-      "Social publishing skipped: STOREFRONT_URL is not set, or neither Instagram (INSTAGRAM_USER_ID, INSTAGRAM_ACCESS_TOKEN) nor Facebook (META_PAGE_ID, META_PAGE_ACCESS_TOKEN) is configured",
+      "Social publishing skipped: STOREFRONT_URL is not set, or neither Instagram (INSTAGRAM_ACCESS_TOKEN) nor Facebook (META_PAGE_ID, META_PAGE_ACCESS_TOKEN) is configured",
     )
     return
   }
@@ -89,10 +88,7 @@ export default async function productSocialHandler({
       fetchImpl: fetch as any,
       logger,
       instagram: instagramEnabled
-        ? {
-            userId: instagramUserId!,
-            accessToken: await resolveInstagramToken(social, instagramToken!),
-          }
+        ? { accessToken: await resolveInstagramToken(social, instagramToken!) }
         : undefined,
       facebook: facebookEnabled
         ? { pageId: pageId!, accessToken: pageToken! }

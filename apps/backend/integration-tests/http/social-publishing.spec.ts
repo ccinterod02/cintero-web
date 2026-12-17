@@ -8,7 +8,7 @@ import sharp from "sharp"
 
 jest.setTimeout(120 * 1000)
 
-process.env.INSTAGRAM_USER_ID = "ig1"
+delete process.env.INSTAGRAM_USER_ID
 process.env.INSTAGRAM_ACCESS_TOKEN = "test-instagram-token"
 process.env.META_PAGE_ID = "page1"
 process.env.META_PAGE_ACCESS_TOKEN = "test-page-token"
@@ -91,7 +91,9 @@ medusaIntegrationTestRunner({
               const path = pathname.replace(/^\/v[\d.]+/, "")
               graphCalls.push({ method, path, host })
               let body: any = { id: `id-${graphCalls.length}` }
-              if (method === "GET") body = { status_code: "FINISHED" }
+              if (path === "/me") body = { data: [{ user_id: "ig1" }] }
+              if (method === "GET" && path !== "/me")
+                body = { status_code: "FINISHED" }
               if (path.endsWith("/media_publish")) body = { id: "media-1" }
               if (path.endsWith("/photo_stories"))
                 body = { success: true, post_id: "story-1" }
