@@ -14,7 +14,8 @@
     "backend:seed": "turbo seed --filter=@dtc/backend",
     "backend:dev": "turbo dev --filter=@dtc/backend",
     "storefront:dev": "turbo dev --filter=@dtc/storefront",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "knip": "knip"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -22,6 +23,7 @@
     "@medusajs/eslint-plugin": "2.23.2",
     "eslint": "^9.39.4",
     "jiti": "^2.7.0",
+    "knip": "^6.56.2",
     "prettier": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

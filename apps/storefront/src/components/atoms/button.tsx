@@ -18,7 +18,7 @@ const variantClasses: Record<Variant, string> = {
     "border-[1.5px] border-ink bg-transparent text-ink hover:bg-ink hover:text-surface",
 }
 
-export function buttonClasses({
+function buttonClasses({
   variant = "primary",
   fullWidth = false,
 }: Appearance = {}) {

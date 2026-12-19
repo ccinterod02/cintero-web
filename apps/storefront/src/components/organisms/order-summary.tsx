@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 
 type PriceProps = ComponentProps<typeof Price>
 
-export type OrderSummaryLine = {
+type OrderSummaryLine = {
   id: string
   title: string
   image?: { src: string; alt: string }

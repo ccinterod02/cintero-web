@@ -10,13 +10,13 @@ import type { EntityManager } from "@medusajs/framework/mikro-orm/postgresql"
 import { SocialBaseline } from "./models/social-baseline"
 import { SocialPublication } from "./models/social-publication"
 
-export const SOCIAL_CHANNELS = ["instagram", "facebook"] as const
-export const SOCIAL_KINDS = ["post", "story"] as const
+const SOCIAL_CHANNELS = ["instagram", "facebook"] as const
+const SOCIAL_KINDS = ["post", "story"] as const
 
 export type SocialChannel = (typeof SOCIAL_CHANNELS)[number]
 export type SocialKind = (typeof SOCIAL_KINDS)[number]
 
-export type SocialPublicationRecord = {
+type SocialPublicationRecord = {
   id: string
   product_id: string
   channel: SocialChannel

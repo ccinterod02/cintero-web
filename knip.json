@@ -1,0 +1,65 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": ["react", "react-dom"],
+  "workspaces": {
+    "apps/backend": {
+      "entry": [
+        "medusa-config.ts",
+        "instrumentation.ts",
+        "src/api/**/route.ts",
+        "src/api/middlewares.ts",
+        "src/subscribers/*.ts",
+        "src/modules/*/index.ts",
+        "src/modules/*/migrations/*.ts",
+        "src/migration-scripts/*.ts",
+        "src/scripts/*.ts",
+        "src/search/*.ts",
+        "src/admin/**/*.{ts,tsx}",
+        "integration-tests/**/*.{ts,js}"
+      ],
+      "project": ["**/*.{ts,tsx,js}"],
+      "ignoreIssues": {
+        "src/search/helpers/pricing.ts": ["exports", "types"]
+      },
+      "ignoreDependencies": [
+        "@medusajs/admin-sdk",
+        "@medusajs/admin-shared",
+        "@medusajs/caching",
+        "@medusajs/dashboard",
+        "@medusajs/draft-order",
+        "@medusajs/ui",
+        "@medusajs/utils",
+        "@tanstack/react-query",
+        "prop-types",
+        "react-i18next",
+        "react-router-dom",
+        "ts-node",
+        "zod"
+      ]
+    },
+    "apps/storefront": {
+      "ignoreDependencies": ["@babel/core", "@types/pg", "babel-loader"],
+      "ignoreIssues": {
+        "src/lib/constants.tsx": ["exports", "types"],
+        "src/lib/data/cart.ts": ["exports", "types"],
+        "src/lib/data/customer.ts": ["exports", "types"],
+        "src/lib/data/fulfillment.ts": ["exports", "types"],
+        "src/lib/data/locale-actions.ts": ["exports", "types"],
+        "src/lib/data/orders.ts": ["exports", "types"],
+        "src/lib/ucp/operations.ts": ["exports", "types"],
+        "src/lib/ucp/ucp.ts": ["exports", "types"],
+        "src/lib/util/get-product-price.ts": ["exports", "types"],
+        "src/lib/util/isEmpty.ts": ["exports", "types"],
+        "src/lib/util/product-option-filters.ts": ["exports", "types"],
+        "src/lib/util/site.ts": ["exports", "types"],
+        "src/modules/common/components/ui/index.tsx": ["exports", "types"],
+        "src/modules/store/components/refinement-list/sort-products/index.tsx": [
+          "exports",
+          "types"
+        ],
+        "src/types/global.ts": ["exports", "types"]
+      }
+    },
+    "apps/e2e": {}
+  }
+}

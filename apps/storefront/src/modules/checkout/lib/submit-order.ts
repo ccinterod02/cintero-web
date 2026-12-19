@@ -7,8 +7,8 @@ import {
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { buildCartUpdate, type CheckoutFormValues } from "./checkout-form"
 
-export const ARRANGED_OPTION_CODE = "arranged_with_customer"
-export const PAYMENT_PROVIDER_ID = "pp_system_default"
+const ARRANGED_OPTION_CODE = "arranged_with_customer"
+const PAYMENT_PROVIDER_ID = "pp_system_default"
 
 export async function submitOrder(values: CheckoutFormValues) {
   const cart = await updateCart(buildCartUpdate(values))

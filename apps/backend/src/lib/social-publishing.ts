@@ -26,7 +26,7 @@ import type { SocialChannel, SocialKind } from "../modules/social/service"
 
 type PublicationRow = { id: string }
 
-export type SocialProduct = {
+type SocialProduct = {
   id: string
   title: string
   description?: string | null
@@ -34,7 +34,7 @@ export type SocialProduct = {
   imageUrls: string[]
 }
 
-export type SocialPublishingService = {
+type SocialPublishingService = {
   claimPublication: (input: {
     product_id: string
     channel: SocialChannel
@@ -47,7 +47,7 @@ export type SocialPublishingService = {
   markSkipped: (id: string, error: string) => Promise<unknown>
 }
 
-export type SocialPublishingLogger = {
+type SocialPublishingLogger = {
   warn: (message: string) => void
   error: (message: string) => void
 }

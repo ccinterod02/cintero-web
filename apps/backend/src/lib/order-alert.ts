@@ -1,4 +1,4 @@
-export type OrderAlertItem = {
+type OrderAlertItem = {
   title: string
   quantity: number
 }
