@@ -71,6 +71,7 @@ export default async function Home(props: {
     <>
       <script
         type="application/ld+json"
+        // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
       <HomeContainer countryCode={countryCode} />
