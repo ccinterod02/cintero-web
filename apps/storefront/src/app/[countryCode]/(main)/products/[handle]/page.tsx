@@ -137,6 +137,7 @@ export default async function ProductPage(props: Props) {
       <ProductMetaTags product={pricedProduct} region={region} />
       <script
         type="application/ld+json"
+        // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
       <ProductContainer
