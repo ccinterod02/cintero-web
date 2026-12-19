@@ -26,7 +26,13 @@ const formatTotal = (total: number | string, currencyCode: string) =>
     currency: currencyCode.toUpperCase(),
   }).format(Number(total))
 
-const trimTrailingSlashes = (value: string) => value.replace(/\/+$/, "")
+const trimTrailingSlashes = (value: string) => {
+  let end = value.length
+  while (value.endsWith("/", end)) {
+    end -= 1
+  }
+  return value.slice(0, end)
+}
 
 export const formatOrderAlert = (
   order: OrderAlertData,

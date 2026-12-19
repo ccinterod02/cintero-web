@@ -15,7 +15,7 @@ export function CurrentLinkHeader({ links, cart, ...props }: HeaderProps) {
 
   useEffect(() => {
     let active = true
-    const load = () =>
+    const load = () => {
       retrieveCart()
         .then((current) => {
           if (active) {
@@ -23,6 +23,7 @@ export function CurrentLinkHeader({ links, cart, ...props }: HeaderProps) {
           }
         })
         .catch(() => {})
+    }
 
     load()
     window.addEventListener(CART_UPDATED_EVENT, load)
