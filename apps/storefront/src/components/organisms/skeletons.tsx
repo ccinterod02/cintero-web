@@ -27,7 +27,7 @@ function ProductCardSkeleton() {
 
 export function PageSkeleton() {
   return (
-    <Loading className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-16 pt-6 md:px-6 md:pb-20 md:pt-14">
+    <Loading className="mx-auto flex min-h-screen max-w-[1200px] flex-col gap-4 px-4 pb-16 pt-6 md:px-6 md:pb-20 md:pt-14">
       <Skeleton className="h-10 w-2/3 md:h-[60px] md:w-1/2" />
       <Skeleton className="h-5 w-full max-w-[640px]" />
       <Skeleton className="h-5 w-5/6 max-w-[560px]" />
