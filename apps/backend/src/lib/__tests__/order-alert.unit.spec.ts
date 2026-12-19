@@ -36,6 +36,16 @@ describe("formatOrderAlert", () => {
     expect(text).toContain("https://api-3d.cintero.dev/app/orders/order_01ABC")
   })
 
+  it("joins the admin link with one slash however many the url ends with", () => {
+    const text = formatOrderAlert(order, "https://api-3d.cintero.dev/app///")
+    expect(text).toContain("https://api-3d.cintero.dev/app/orders/order_01ABC")
+  })
+
+  it("keeps an admin url without trailing slashes as it is", () => {
+    const text = formatOrderAlert(order, "https://api-3d.cintero.dev/app")
+    expect(text).toContain("https://api-3d.cintero.dev/app/orders/order_01ABC")
+  })
+
   it("never includes personal data", () => {
     const text = formatOrderAlert(order)
     for (const secret of [
