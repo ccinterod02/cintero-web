@@ -75,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -85,14 +86,27 @@ jobs:
       - name: storefront unit tests
         run: pnpm --filter @dtc/storefront test:coverage
       - name: backend unit tests
-        run: pnpm --filter @dtc/backend test:unit
+        run: pnpm --filter @dtc/backend test:unit --coverage --coverageProvider=v8 --coverageReporters=lcov --coverageDirectory=coverage/unit
       - name: backend integration tests
-        run: pnpm --filter @dtc/backend test:integration:http
+        run: pnpm --filter @dtc/backend test:integration:http --coverage --coverageProvider=v8 --coverageReporters=lcov --coverageDirectory=coverage/http
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
-          path: apps/storefront/coverage/lcov.info
+          path: |
+            apps/storefront/coverage/lcov.info
+            apps/backend/coverage/unit/lcov.info
+            apps/backend/coverage/http/lcov.info
           retention-days: 7
+      - name: sonar token
+        id: sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: echo "present=${SONAR_TOKEN:+true}" >> "$GITHUB_OUTPUT"
+      - name: sonarqube cloud
+        if: steps.sonar.outputs.present == 'true'
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   images:
     name: images
