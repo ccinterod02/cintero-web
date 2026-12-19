@@ -21,7 +21,7 @@ export type OptionGroupData =
   | (GroupBase & { kind: "color"; options: ColorOption[] })
   | (GroupBase & { kind: "chip"; options: ChipOption[] })
 
-export type OptionGroup = OptionGroupData & {
+type OptionGroup = OptionGroupData & {
   onChange: (id: string) => void
 }
 
