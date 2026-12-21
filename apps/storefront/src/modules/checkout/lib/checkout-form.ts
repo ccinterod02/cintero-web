@@ -13,7 +13,7 @@ export type CheckoutFormErrors = Partial<
   Record<CheckoutFormField, "required" | "invalid">
 >
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 const PHONE_PATTERN = /^\+?[\d\s().-]+$/
 const MIN_PHONE_DIGITS = 9
 const COUNTRY_CODE = "es"

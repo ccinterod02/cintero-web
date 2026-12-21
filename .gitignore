@@ -66,6 +66,8 @@ docs/
 
 playwright-report/
 test-results/
+.lighthouseci/
+lighthouse-report/
 
 *.stl
 *.step

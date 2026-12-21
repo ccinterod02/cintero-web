@@ -39,6 +39,22 @@ describe("validateCheckoutForm", () => {
     })
   })
 
+  it.each(["ana@example..com", "ana@.example.com", "ana@example.com."])(
+    "flags %s, whose domain has an empty label",
+    (email) => {
+      expect(validateCheckoutForm({ ...valid, email })).toEqual({
+        email: "invalid",
+      })
+    },
+  )
+
+  it.each(["ana@mail.example.co.uk", "ana.lopez+pedidos@example.es"])(
+    "accepts %s",
+    (email) => {
+      expect(validateCheckoutForm({ ...valid, email })).toEqual({})
+    },
+  )
+
   it("requires at least nine digits in the phone", () => {
     expect(validateCheckoutForm({ ...valid, phone: "6123 4567" })).toEqual({
       phone: "invalid",

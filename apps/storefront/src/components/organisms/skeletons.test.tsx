@@ -20,6 +20,14 @@ describe.each([
   })
 })
 
+describe("PageSkeleton", () => {
+  it("fills the viewport so the footer stays below the fold while the page loads", () => {
+    const { container } = render(<PageSkeleton />)
+
+    expect(container.firstChild).toHaveClass("min-h-screen")
+  })
+})
+
 describe("CatalogResultsSkeleton", () => {
   it("shows eight product cards by default", () => {
     const { container } = render(<CatalogResultsSkeleton />)

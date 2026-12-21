@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The SonarQube Cloud project key is public"
+regexes = ['''^ccinterod02_cintero-web$''']

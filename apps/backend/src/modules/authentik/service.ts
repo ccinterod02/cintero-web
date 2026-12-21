@@ -10,7 +10,7 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 
-export type AuthentikOptions = {
+type AuthentikOptions = {
   issuer: string
   clientId: string
   clientSecret: string
