@@ -59,7 +59,7 @@ services:
       - cintero3d
 
   cintero3d-migrate:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.7@sha256:b780e687cb017da766839ad4e4d0fc4d27b8c025ad174a9cb111a0885f3a0a85
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.8@sha256:f5bad98bc1e4614240f77f27867f42799487e8467b955d3eaf383e9b477a2ec2
     container_name: cintero3d-migrate
     hostname: cintero3d-migrate.docker
     restart: "no"
@@ -85,7 +85,7 @@ services:
       - cintero3d
 
   cintero3d-medusa:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.7@sha256:b780e687cb017da766839ad4e4d0fc4d27b8c025ad174a9cb111a0885f3a0a85
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.8@sha256:f5bad98bc1e4614240f77f27867f42799487e8467b955d3eaf383e9b477a2ec2
     container_name: cintero3d-medusa
     hostname: cintero3d-medusa.docker
     restart: unless-stopped
@@ -176,7 +176,7 @@ services:
       - traefik.http.routers.cintero3d-medusa-store-write.middlewares=crowdsec@file,cintero3d-medusa-ratelimit
 
   cintero3d-storefront:
-    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.7@sha256:cbe4e6b1994847245fc7706ae1920c832a8ae810054a2ecf20124c2ca6045dfd
+    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.8@sha256:cb4a87808d6dbe7d0295e3004340cae1983f076fc1f7b839f2e6c2a1bac87aaf
     container_name: cintero3d-storefront
     hostname: cintero3d-storefront.docker
     restart: unless-stopped
