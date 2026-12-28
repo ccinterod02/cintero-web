@@ -93,10 +93,12 @@ export async function HomeContainer({ countryCode }: { countryCode: string }) {
       <HowItWorks
         titleStart={t("stepsTitleStart")}
         titleAccent={t("stepsTitleAccent")}
-        steps={(["choose", "order", "contact"] as const).map((step) => ({
-          title: t(`steps.${step}.title`),
-          description: t(`steps.${step}.description`),
-        }))}
+        steps={(["choose", "order", "contact", "print"] as const).map(
+          (step) => ({
+            title: t(`steps.${step}.title`),
+            description: t(`steps.${step}.description`),
+          }),
+        )}
       />
     </>
   )

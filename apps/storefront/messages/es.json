@@ -8,6 +8,12 @@
     "adding": "Añadiendo…",
     "addError": "No se ha podido añadir al carrito. Inténtalo de nuevo.",
     "added": "{title} se ha añadido al carrito.",
+    "notesLabel": "Pago, plazo y entrega",
+    "notes": {
+      "payment": "No pagas nada ahora: primero hablamos contigo.",
+      "leadTime": "La imprimimos para ti, normalmente en un par de días.",
+      "delivery": "Entrega en mano, la concretamos contigo."
+    },
     "viewCart": "Ver carrito",
     "keepShopping": "Seguir comprando",
     "selectionUnavailable": "Esta combinación no está disponible.",
@@ -33,12 +39,12 @@
     "privacy": "Privacidad"
   },
   "Home": {
-    "metaTitle": "cintero3d · Objetos impresos en 3D",
-    "metaDescription": "Figuras y decoración impresas en 3D bajo pedido.",
+    "metaTitle": "Figuras y decoración impresas en 3D · cintero3d",
+    "metaDescription": "Figuras, adornos y decoración para casa impresos en 3D bajo pedido. Pides sin pagar, te contactamos y suele estar listo en un par de días.",
     "heroHeadlineStart": "Objetos impresos en 3D para casas con ",
     "heroHeadlineAccent": "carácter",
     "heroHeadlineEnd": ".",
-    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos solo cuando las pides.",
+    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos cuando las pides y suelen estar listas en un par de días.",
     "heroPrimaryAction": "Ver el catálogo",
     "heroSecondaryAction": "Cómo funciona",
     "exploreTitle": "Explora",
@@ -58,14 +64,19 @@
       },
       "contact": {
         "title": "Te contactamos",
-        "description": "Concretamos contigo el pago y la entrega, y la imprimimos."
+        "description": "Te llamamos o escribimos para concretar el pago y la entrega."
+      },
+      "print": {
+        "title": "La imprimimos",
+        "description": "Suele estar lista en un par de días y te la damos en mano."
       }
     }
   },
   "Catalog": {
-    "metaTitle": "Catálogo · cintero3d",
-    "metaDescription": "Figuras y decoración impresas en 3D.",
-    "categoryMetaTitle": "{name} · cintero3d",
+    "metaTitle": "Catálogo de figuras y decoración en 3D · cintero3d",
+    "metaDescription": "Elige entre figuras y piezas de decoración impresas en 3D bajo pedido. Sin pagar nada en la web y con entrega en mano.",
+    "categoryMetaTitle": "{name} en impresión 3D · cintero3d",
+    "categoryMetaDescription": "{name}: piezas impresas en 3D bajo pedido. Sin pagar nada en la web y con entrega en mano.",
     "titleStart": "Figuras y ",
     "titleAccent": "decoración",
     "pieceCount": "{count, plural, one {# pieza} other {# piezas}}",

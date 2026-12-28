@@ -86,6 +86,10 @@ export function ProductPurchaseContainer({
             : t("outOfStock"),
         errorMessage: failed ? t("addError") : undefined,
       }}
+      notes={{
+        label: t("notesLabel"),
+        items: [t("notes.payment"), t("notes.leadTime"), t("notes.delivery")],
+      }}
       added={
         added
           ? {

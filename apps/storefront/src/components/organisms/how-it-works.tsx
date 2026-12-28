@@ -18,7 +18,7 @@ export function HowItWorks({
           {titleStart}
           <em className="text-rose">{titleAccent}</em>
         </h2>
-        <ol className="grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3">
+        <ol className="grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
             <li
               key={step.title}

@@ -190,6 +190,15 @@ describe("ProductPurchaseContainer", () => {
     expect(screen.getByText("outOfStock")).toBeInTheDocument()
   })
 
+  it("tells how payment, printing and delivery work next to the button", () => {
+    renderContainer()
+
+    const notes = within(screen.getByRole("list", { name: "notesLabel" }))
+    expect(
+      notes.getAllByRole("listitem").map((item) => item.textContent),
+    ).toEqual(["notes.payment", "notes.leadTime", "notes.delivery"])
+  })
+
   it("renders the children after the purchase controls", () => {
     renderContainer()
 
