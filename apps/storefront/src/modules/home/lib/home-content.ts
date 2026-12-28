@@ -58,6 +58,34 @@ export function toProductCards({
   })
 }
 
+export function putMainFirst(
+  products: HttpTypes.StoreProduct[],
+  mainHandle: unknown,
+) {
+  return [
+    ...products.filter((product) => product.handle === mainHandle),
+    ...products.filter((product) => product.handle !== mainHandle),
+  ]
+}
+
+export function toHero(
+  products: HttpTypes.StoreProduct[],
+  countryCode: string,
+) {
+  const product = products.find(({ thumbnail }) => thumbnail)
+
+  return product?.thumbnail
+    ? {
+        product,
+        image: {
+          src: product.thumbnail,
+          alt: product.title,
+          href: `/${countryCode}/products/${product.handle}`,
+        },
+      }
+    : undefined
+}
+
 export function toHeroImage(products: HttpTypes.StoreProduct[]) {
   const featured = products.find((product) => product.thumbnail)
 
