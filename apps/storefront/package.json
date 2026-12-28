@@ -18,13 +18,13 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@medusajs/icons": "2.23.2",
-    "@medusajs/js-sdk": "2.23.2",
-    "@medusajs/ui-preset": "2.23.2",
+    "@medusajs/icons": "2.25.0",
+    "@medusajs/js-sdk": "2.25.0",
+    "@medusajs/ui-preset": "2.25.0",
     "clsx": "^2.1.1",
     "lodash": "^4.17.21",
     "next": "16.5.1",
-    "next-intl": "^4.17.2",
+    "next-intl": "^4.17.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
