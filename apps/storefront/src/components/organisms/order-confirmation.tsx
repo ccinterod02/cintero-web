@@ -47,7 +47,7 @@ export function OrderConfirmation({
           width="64"
           height="64"
           aria-hidden="true"
-          className="text-cobalt"
+          className="text-petrol"
         >
           <circle cx="32" cy="32" r="32" fill="currentColor" />
           <path
@@ -61,7 +61,7 @@ export function OrderConfirmation({
         </svg>
         <h1 className="font-display text-[36px] font-semibold leading-10 md:text-[56px] md:leading-[60px]">
           {titleStart}
-          <em className="text-cobalt">{titleAccent}</em>
+          <em className="text-petrol">{titleAccent}</em>
         </h1>
         <p className="text-[15px] leading-[22px] text-ink-muted md:text-base md:leading-6">
           {orderNumber.label}{" "}
@@ -84,14 +84,14 @@ export function OrderConfirmation({
               key={step.title}
               aria-current={current ? "step" : undefined}
               className={`flex items-start gap-3 pb-5 last:pb-0 md:flex-col md:gap-2 md:border-t-[3px] md:pb-0 md:pt-4 ${
-                current ? "md:border-cobalt" : "md:border-ink md:border-t"
+                current ? "md:border-petrol" : "md:border-ink md:border-t"
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold md:hidden ${
                   current
-                    ? "bg-cobalt text-on-cobalt"
+                    ? "bg-petrol text-on-petrol"
                     : "border-[1.5px] border-ink"
                 }`}
               >
@@ -100,7 +100,7 @@ export function OrderConfirmation({
               <span
                 aria-hidden="true"
                 className={`hidden font-display text-[28px] font-semibold italic leading-none md:block ${
-                  current ? "text-cobalt" : ""
+                  current ? "text-petrol" : ""
                 }`}
               >
                 {String(index + 1).padStart(2, "0")}

@@ -32,7 +32,7 @@ export function CategoryBand({ names }: { names: string[] }) {
   }
 
   return (
-    <div className="bg-cobalt px-4 py-7 text-center font-display text-[22px] font-medium italic leading-tight text-on-cobalt md:text-[32px]">
+    <div className="bg-teal px-4 py-7 text-center font-display text-[22px] font-medium italic leading-tight text-ink md:text-[32px]">
       {names.join(" · ")}
     </div>
   )

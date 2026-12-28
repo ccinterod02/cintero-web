@@ -13,7 +13,7 @@ export function CheckoutHeader({ backLink, home }: CheckoutHeaderProps) {
         <Link
           href={backLink.href}
           aria-label={backLink.label}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-[15px] font-semibold no-underline hover:text-cobalt md:justify-start"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-[15px] font-semibold no-underline hover:text-petrol md:justify-start"
         >
           <svg
             viewBox="0 0 24 24"

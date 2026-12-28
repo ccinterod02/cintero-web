@@ -49,7 +49,7 @@ export function CartLine({
         <div className="flex justify-between gap-4">
           <Link
             href={href}
-            className="text-base font-semibold leading-6 no-underline hover:text-cobalt md:text-lg"
+            className="text-base font-semibold leading-6 no-underline hover:text-petrol md:text-lg"
           >
             {title}
           </Link>
@@ -64,7 +64,7 @@ export function CartLine({
             type="button"
             disabled={disabled}
             onClick={remove.onClick}
-            className="min-h-11 text-[15px] underline hover:text-cobalt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 text-[15px] underline hover:text-petrol focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrol disabled:cursor-not-allowed disabled:opacity-50"
           >
             {remove.label}
           </button>

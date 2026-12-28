@@ -39,7 +39,7 @@ function Mark({ label }: { label?: string }) {
       <path
         d="M161 64 A72 72 0 1 0 161 166"
         fill="none"
-        className="stroke-cobalt"
+        className="stroke-petrol"
         strokeWidth="22"
         strokeLinecap="round"
         mask={`url(#${maskId})`}
@@ -80,7 +80,7 @@ export function Logo({ variant = "full", className }: LogoProps) {
     >
       <Mark />
       <span>
-        cintero<em className="text-cobalt">3d</em>
+        cintero<em className="text-petrol">3d</em>
       </span>
     </span>
   )

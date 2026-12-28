@@ -38,7 +38,7 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
-  it("paints the primary action in cobalt and the secondary one as an ink outline", () => {
+  it("paints the primary action in petrol and the secondary one as an ink outline", () => {
     render(
       <>
         <Button>Ver el catálogo</Button>
@@ -47,8 +47,8 @@ describe("Button", () => {
     )
 
     expect(screen.getByRole("button", { name: "Ver el catálogo" })).toHaveClass(
-      "bg-cobalt",
-      "text-on-cobalt",
+      "bg-petrol",
+      "text-on-petrol",
     )
     expect(screen.getByRole("button", { name: "Ver más piezas" })).toHaveClass(
       "border-ink",
@@ -69,6 +69,6 @@ describe("ButtonLink", () => {
 
     const link = screen.getByRole("link", { name: "Ver el catálogo" })
     expect(link).toHaveAttribute("href", "/es/store")
-    expect(link).toHaveClass("bg-cobalt", "text-on-cobalt")
+    expect(link).toHaveClass("bg-petrol", "text-on-petrol")
   })
 })

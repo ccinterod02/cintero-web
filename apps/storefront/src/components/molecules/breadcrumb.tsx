@@ -14,7 +14,7 @@ export function Breadcrumb({ label, items, current }: BreadcrumbProps) {
           <li key={item.href} className="flex items-center gap-x-2">
             <Link
               href={item.href}
-              className="ui-transition text-ink-muted hover:text-cobalt"
+              className="ui-transition text-ink-muted hover:text-petrol"
             >
               {item.label}
             </Link>

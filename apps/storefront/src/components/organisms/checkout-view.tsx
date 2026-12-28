@@ -25,7 +25,7 @@ export function CheckoutView({
     <div className="mx-auto grid max-w-[1200px] gap-y-6 px-4 pb-16 pt-6 md:grid-cols-[minmax(0,620px)_minmax(0,400px)] md:justify-between md:gap-x-16 md:gap-y-8 md:px-6 md:pb-20 md:pt-14">
       <h1 className="font-display text-[36px] font-semibold leading-10 md:col-start-1 md:text-[56px] md:leading-[60px]">
         {titleStart}
-        {titleAccent && <em className="text-cobalt">{titleAccent}</em>}
+        {titleAccent && <em className="text-petrol">{titleAccent}</em>}
       </h1>
       <OrderSummaryDetails {...summary} />
       <div className="md:col-start-1 md:row-start-2">

@@ -42,7 +42,7 @@ export function Header({
           aria-expanded={open}
           aria-controls={navigationId}
           onClick={() => setOpen((value) => !value)}
-          className="ui-transition ui-press flex h-11 w-11 items-center justify-center text-ink hover:text-cobalt md:hidden"
+          className="ui-transition ui-press flex h-11 w-11 items-center justify-center text-ink hover:text-petrol md:hidden"
         >
           <svg
             viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export function Header({
                 <Link
                   href={link.href}
                   aria-current={link.current ? "page" : undefined}
-                  className="ui-transition flex min-h-11 items-center px-2 font-medium no-underline hover:text-cobalt aria-[current=page]:underline aria-[current=page]:underline-offset-[6px] md:px-0"
+                  className="ui-transition flex min-h-11 items-center px-2 font-medium no-underline hover:text-petrol aria-[current=page]:underline aria-[current=page]:underline-offset-[6px] md:px-0"
                 >
                   {link.label}
                 </Link>
@@ -91,7 +91,7 @@ export function Header({
         <Link
           href={cart.href}
           aria-label={cart.label}
-          className="ui-transition ui-press relative flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold no-underline hover:text-cobalt"
+          className="ui-transition ui-press relative flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold no-underline hover:text-petrol"
         >
           <svg
             viewBox="0 0 24 24"
@@ -114,7 +114,7 @@ export function Header({
             <span
               data-cart-count
               aria-hidden="true"
-              className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-cobalt px-1 text-[11px] font-semibold text-on-cobalt md:hidden"
+              className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-petrol px-1 text-[11px] font-semibold text-on-petrol md:hidden"
             >
               {cart.count}
             </span>
