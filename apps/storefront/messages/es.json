@@ -210,5 +210,17 @@
     "metaDescription": "Cómo contactar con cintero3d.",
     "title": "Contacto",
     "text": "Para cualquier duda sobre tu pedido o sobre una pieza, escríbenos a"
+  },
+  "NotFound": {
+    "metaTitle": "Página no encontrada · cintero3d",
+    "page": {
+      "title": "No encontramos esta página",
+      "text": "Puede que el enlace esté mal o que la pieza ya no esté disponible."
+    },
+    "cart": {
+      "title": "No encontramos tu carrito",
+      "text": "Puede que haya caducado. Vuelve al catálogo y añade tus piezas de nuevo."
+    },
+    "action": "Ver el catálogo"
   }
 }
