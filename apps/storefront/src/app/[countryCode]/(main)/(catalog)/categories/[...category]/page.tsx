@@ -25,7 +25,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
     return {
       title,
-      description: productCategory.description || title,
+      description:
+        productCategory.description ||
+        t("categoryMetaDescription", { name: productCategory.name }),
       alternates: {
         canonical: `${origin}/${params.countryCode}/categories/${params.category.join("/")}`,
       },

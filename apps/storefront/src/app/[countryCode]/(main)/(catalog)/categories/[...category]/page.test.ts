@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 import { generateMetadata } from "./page"
 
+const getCategoryByHandle = vi.hoisted(() =>
+  vi.fn(async () => ({ name: "Figuras", description: "Figuras impresas" })),
+)
+
 vi.mock("@lib/data/categories", () => ({
-  getCategoryByHandle: async () => ({
-    name: "Figuras",
-    description: "Figuras impresas",
-  }),
+  getCategoryByHandle,
 }))
 
 vi.mock("@lib/util/site", () => ({
@@ -37,5 +38,19 @@ describe("category page metadata", () => {
     )
     expect(metadata.title).toBe("categoryMetaTitle:Figuras")
     expect(metadata.description).toBe("Figuras impresas")
+  })
+
+  it("describes a category that has no description of its own", async () => {
+    getCategoryByHandle.mockResolvedValueOnce({
+      name: "Figuras",
+      description: "",
+    })
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ category: ["figuras"], countryCode: "es" }),
+      searchParams: Promise.resolve({}),
+    })
+
+    expect(metadata.description).toBe("categoryMetaDescription:Figuras")
   })
 })
