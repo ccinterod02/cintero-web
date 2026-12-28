@@ -215,5 +215,6 @@ describe("CheckoutContainer", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("submitError")
     expect(submitButton()).toBeEnabled()
     expect(placeOrder).not.toHaveBeenCalled()
+    expect(markOrderSubmitted).not.toHaveBeenCalled()
   })
 })

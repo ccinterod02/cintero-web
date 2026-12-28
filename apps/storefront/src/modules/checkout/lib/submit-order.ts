@@ -5,6 +5,7 @@ import {
   updateCart,
 } from "@lib/data/cart"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
+import { markOrderSubmitted } from "@modules/analytics/lib/analytics"
 import { buildCartUpdate, type CheckoutFormValues } from "./checkout-form"
 
 const ARRANGED_OPTION_CODE = "arranged_with_customer"
@@ -24,6 +25,7 @@ export async function submitOrder(values: CheckoutFormValues) {
   await setShippingMethod({ cartId: cart.id, shippingMethodId: arranged.id })
   await initiatePaymentSession(cart, { provider_id: PAYMENT_PROVIDER_ID })
 
+  markOrderSubmitted()
   const result = await placeOrder(cart.id)
   if (result) {
     throw new Error("The order was not placed")

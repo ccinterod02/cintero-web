@@ -1,7 +1,6 @@
 "use client"
 
 import { CheckoutView } from "@components/organisms/checkout-view"
-import { markOrderSubmitted } from "@modules/analytics/lib/analytics"
 import {
   validateCheckoutForm,
   type CheckoutFormErrors,
@@ -71,7 +70,6 @@ export function CheckoutContainer({
 
     setPending(true)
     setFailed(false)
-    markOrderSubmitted()
     try {
       await submitOrder(values)
     } catch {
