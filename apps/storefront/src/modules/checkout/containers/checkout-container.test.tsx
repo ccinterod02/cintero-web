@@ -7,6 +7,7 @@ const updateCart = vi.hoisted(() => vi.fn())
 const setShippingMethod = vi.hoisted(() => vi.fn())
 const initiatePaymentSession = vi.hoisted(() => vi.fn())
 const placeOrder = vi.hoisted(() => vi.fn())
+const markOrderSubmitted = vi.hoisted(() => vi.fn())
 const listCartShippingMethods = vi.hoisted(() => vi.fn())
 
 vi.mock("@lib/data/cart", () => ({
@@ -15,6 +16,7 @@ vi.mock("@lib/data/cart", () => ({
   initiatePaymentSession,
   placeOrder,
 }))
+vi.mock("@modules/analytics/lib/analytics", () => ({ markOrderSubmitted }))
 vi.mock("@lib/data/fulfillment", () => ({ listCartShippingMethods }))
 vi.mock("next-intl", () => ({
   useLocale: () => "es",
@@ -122,6 +124,7 @@ describe("CheckoutContainer", () => {
       /errors\.phone\.required/,
     )
     expect(screen.getByText("errors.privacy.required")).toBeInTheDocument()
+    expect(markOrderSubmitted).not.toHaveBeenCalled()
     expect(updateCart).not.toHaveBeenCalled()
   })
 
@@ -156,6 +159,7 @@ describe("CheckoutContainer", () => {
     await user.click(submitButton())
 
     await waitFor(() => expect(placeOrder).toHaveBeenCalledWith("cart_1"))
+    expect(markOrderSubmitted).toHaveBeenCalledTimes(1)
     expect(updateCart).toHaveBeenCalledWith(
       expect.objectContaining({ email: "ana@example.com" }),
     )

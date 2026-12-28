@@ -202,6 +202,9 @@
     "rightsTitle": "Tus derechos",
     "rightsText": "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a",
     "complaintText": "También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (",
+    "analyticsTitle": "Analítica",
+    "analyticsText": "Medimos el uso de la web con Umami, una herramienta instalada en nuestro propio servidor que no utiliza cookies. Registra las páginas visitadas, la web de procedencia, el idioma, el navegador, el tipo de dispositivo, la ubicación aproximada y acciones como añadir un producto al carrito o enviar un pedido, con su importe. No registra tu nombre, tu correo electrónico ni tu teléfono. La dirección IP se usa para calcular la ubicación aproximada y un identificador que cambia cada mes, y no se guarda en la analítica.",
+    "analyticsBasisText": "La base jurídica es nuestro interés legítimo en conocer cómo se usa la tienda para mejorarla (artículo 6.1.f del Reglamento general de protección de datos). Puedes oponerte escribiéndonos.",
     "cookiesTitle": "Cookies",
     "cookiesText": "Este sitio solo utiliza cookies técnicas, necesarias para el funcionamiento del carrito y de la sesión. No requieren consentimiento y no se usan para analítica ni publicidad."
   },
