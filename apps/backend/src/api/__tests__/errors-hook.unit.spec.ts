@@ -60,6 +60,11 @@ describe("errors hook", () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  it("is off while the secret is still the example one", async () => {
+    process.env.GLITCHTIP_WEBHOOK_SECRET = "change-me"
+    expect(await call("change-me")).toBe(404)
+  })
+
   it("tells GlitchTip when Telegram fails", async () => {
     fetchSpy.mockResolvedValue({ ok: false, status: 500 } as Response)
     expect(await call(SECRET)).toBe(502)

@@ -16,6 +16,7 @@ export function start(dsn: string, tunnel: string) {
     dsn,
     tunnel,
     transport: makeFetchTransport,
+    transportOptions: { fetchOptions: { credentials: "omit" } },
     stackParser: defaultStackParser,
     integrations: [
       globalHandlersIntegration(),

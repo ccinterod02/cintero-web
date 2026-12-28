@@ -45,4 +45,37 @@ describe("cleanEvent", () => {
       tags: { app: "web" },
     })
   })
+
+  it("drops free data and cleans the page address in the stack", () => {
+    expect(
+      cleanEvent({
+        event_id: "1",
+        extra: { __serialized__: { email: "ana@example.com" } },
+        breadcrumbs: [{ message: "ana@example.com" }],
+        transaction: "/es/order/order_01ABC",
+        exception: {
+          values: [
+            {
+              value: "call 600 111 222",
+              stacktrace: {
+                frames: [{ filename: "/es/order/order_01ABC?t=1", lineno: 3 }],
+              },
+            },
+          ],
+        },
+      }),
+    ).toEqual({
+      event_id: "1",
+      exception: {
+        values: [
+          {
+            value: "call [number]",
+            stacktrace: {
+              frames: [{ filename: "/es/order/[id]", lineno: 3 }],
+            },
+          },
+        ],
+      },
+    })
+  })
 })
