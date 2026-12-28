@@ -11,7 +11,7 @@ export type HeroProps = {
   description: string
   primaryAction: Action
   secondaryAction: Action
-  image?: { src: string; alt: string }
+  image?: { src: string; alt: string; href?: string }
 }
 
 export function Hero({
@@ -23,6 +23,17 @@ export function Hero({
   secondaryAction,
   image,
 }: HeroProps) {
+  const picture = image && (
+    <Image
+      src={image.src}
+      alt={image.alt}
+      fill
+      priority
+      sizes="(min-width: 768px) 50vw, 100vw"
+      className="ui-image-zoom object-cover"
+    />
+  )
+
   return (
     <section className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 pb-12 pt-8 md:flex-row md:items-center md:gap-14 md:px-6 md:pb-20 md:pt-16">
       <div className="flex min-w-0 flex-1 flex-col gap-6">
@@ -53,15 +64,12 @@ export function Hero({
           data-picture-slot
           className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-sand"
         >
-          {image && (
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
+          {image?.href ? (
+            <Link href={image.href} className="group absolute inset-0">
+              {picture}
+            </Link>
+          ) : (
+            picture
           )}
         </div>
       </div>
