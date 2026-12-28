@@ -13,7 +13,12 @@ vi.mock("@modules/home/containers/home-container", () => ({
   HomeContainer: () => <p>home</p>,
 }))
 
-import Home from "./page"
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => "es",
+  getTranslations: async () => (key: string) => key,
+}))
+
+import Home, { generateMetadata } from "./page"
 
 const jsonLd = async () => {
   const html = renderToStaticMarkup(
@@ -59,6 +64,17 @@ describe("home page", () => {
       "@type": "WebSite",
       name: "cintero3d",
       url: "https://3d.cintero.dev/es",
+    })
+  })
+
+  it("declares its language as Spanish", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ countryCode: "es" }),
+    })
+
+    expect(metadata.alternates?.languages).toEqual({
+      "es-ES": "https://3d.cintero.dev/es",
+      "x-default": "https://3d.cintero.dev",
     })
   })
 
