@@ -42,6 +42,24 @@ export const listCountryCodes = (
       .filter((code): code is string => Boolean(code))
   )
 
+export const buildLanguageAlternates = ({
+  origin,
+  regions,
+  locale,
+  path = "",
+}: {
+  origin: string
+  regions: Parameters<typeof listCountryCodes>[0]
+  locale: string
+  path?: string
+}): Record<string, string> =>
+  Object.fromEntries(
+    listCountryCodes(regions).map((code) => [
+      `${locale}-${code.toUpperCase()}`,
+      `${origin}/${code}${path}`,
+    ])
+  )
+
 export const getDefaultCountryCode = (
   regions: { countries?: { iso_2?: string | null }[] | null }[]
 ) => {
