@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import { markOrderSubmitted } from "@modules/analytics/lib/analytics"
 import { describe, expect, it, vi } from "vitest"
 import { OrderConfirmationContainer } from "./order-confirmation-container"
 
@@ -55,6 +56,20 @@ describe("OrderConfirmationContainer", () => {
     expect(screen.getByText("discount").parentElement).toHaveTextContent(
       /-12,00/,
     )
+  })
+
+  it("tracks the order that was just submitted", async () => {
+    const track = vi.fn()
+    window.umami = { track }
+    markOrderSubmitted()
+
+    render(await OrderConfirmationContainer({ data, countryCode: "es" }))
+
+    expect(track).toHaveBeenCalledWith("place_order", {
+      revenue: 58,
+      currency: "EUR",
+    })
+    delete window.umami
   })
 
   it("shows no discount row without a discount", async () => {

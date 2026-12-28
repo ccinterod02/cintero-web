@@ -13,6 +13,8 @@ const BACKEND_URL = new URL(
   process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000",
 )
 
+const UMAMI_URL = process.env.UMAMI_URL || "http://cintero3d-umami:3000"
+
 /**
  * @type {import('next').NextConfig}
  */
@@ -44,6 +46,10 @@ const nextConfig = {
           destination: "/:countryCode/products/:handle/markdown",
         },
       ],
+      afterFiles: ["/script.js", "/api/send"].map((source) => ({
+        source,
+        destination: `${UMAMI_URL}${source}`,
+      })),
     }
   },
   logging: {

@@ -42,6 +42,21 @@ describe("next.config", () => {
     )
   })
 
+  it("forwards only the tracker script and its events to Umami", async () => {
+    expect(await config.rewrites?.()).toMatchObject({
+      afterFiles: [
+        {
+          source: "/script.js",
+          destination: "http://cintero3d-umami:3000/script.js",
+        },
+        {
+          source: "/api/send",
+          destination: "http://cintero3d-umami:3000/api/send",
+        },
+      ],
+    })
+  })
+
   describe("images", () => {
     const optimizes = (url: string, nextConfig = config) =>
       hasRemoteMatch(
