@@ -28,6 +28,7 @@ describe("GET /llms.txt", () => {
     ).text()
 
     expect(body).toContain("# cintero3d")
+    expect(body).toContain("Sells in: ES. Delivery in person")
     expect(body).toContain("https://3d.cintero.dev/es/categories/figuras")
     expect(body).toContain("https://3d.cintero.dev/es/privacy")
     expect(body).toContain("https://3d.cintero.dev/es/contact")
