@@ -5,7 +5,11 @@ import {
   updateCart,
 } from "@lib/data/cart"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
-import { markOrderSubmitted } from "@modules/analytics/lib/analytics"
+import {
+  consumeSubmittedOrder,
+  markOrderSubmitted,
+} from "@modules/analytics/lib/analytics"
+import { unstable_rethrow } from "next/navigation"
 import { buildCartUpdate, type CheckoutFormValues } from "./checkout-form"
 
 const ARRANGED_OPTION_CODE = "arranged_with_customer"
@@ -26,8 +30,13 @@ export async function submitOrder(values: CheckoutFormValues) {
   await initiatePaymentSession(cart, { provider_id: PAYMENT_PROVIDER_ID })
 
   markOrderSubmitted()
-  const result = await placeOrder(cart.id)
-  if (result) {
-    throw new Error("The order was not placed")
+  try {
+    if (await placeOrder(cart.id)) {
+      throw new Error("The order was not placed")
+    }
+  } catch (error) {
+    unstable_rethrow(error)
+    consumeSubmittedOrder()
+    throw error
   }
 }
