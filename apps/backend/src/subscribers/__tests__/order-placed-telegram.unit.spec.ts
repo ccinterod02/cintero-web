@@ -1,3 +1,6 @@
+jest.mock("../../lib/error-reporting", () => ({ reportError: jest.fn() }))
+
+import { reportError } from "../../lib/error-reporting"
 import orderPlacedTelegram, { config } from "../order-placed-telegram"
 
 const order = {
@@ -87,5 +90,18 @@ describe("order placed telegram subscriber", () => {
     ).resolves.toBeUndefined()
     expect(logger.error).toHaveBeenCalledTimes(1)
     expect(logger.error.mock.calls[0][0]).toContain("order_01ABC")
+  })
+
+  it("reports an alert that could not be sent", async () => {
+    fetchSpy.mockResolvedValue({ ok: false, status: 500 } as Response)
+    await orderPlacedTelegram({
+      event: { data: { id: "order_01ABC" } },
+      container: buildContainer().container,
+    } as any)
+
+    expect(reportError).toHaveBeenCalledWith(
+      expect.any(Error),
+      "Telegram order alert",
+    )
   })
 })

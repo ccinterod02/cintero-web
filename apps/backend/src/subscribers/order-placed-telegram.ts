@@ -5,6 +5,7 @@ import {
   formatOrderAlert,
   type OrderAlertData,
 } from "../lib/order-alert"
+import { reportError } from "../lib/error-reporting"
 import { sendTelegramMessage } from "../lib/telegram"
 
 export default async function orderPlacedTelegramHandler({
@@ -37,6 +38,7 @@ export default async function orderPlacedTelegramHandler({
     )
     await sendTelegramMessage(fetch, { token, chatId, text })
   } catch (error) {
+    reportError(error, "Telegram order alert")
     logger.error(
       `Telegram order alert failed for order ${data.id}: ${
         error instanceof Error ? error.message : String(error)

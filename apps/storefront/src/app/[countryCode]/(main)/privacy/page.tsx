@@ -65,6 +65,10 @@ export default async function PrivacyPage() {
         <p className="mt-2">{t("analyticsBasisText")}</p>
       </section>
       <section>
+        <h2 className="text-large-semi mb-2">{t("errorsTitle")}</h2>
+        <p>{t("errorsText")}</p>
+      </section>
+      <section>
         <h2 className="text-large-semi mb-2">{t("cookiesTitle")}</h2>
         <p>{t("cookiesText")}</p>
       </section>
