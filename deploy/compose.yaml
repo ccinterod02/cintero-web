@@ -225,7 +225,7 @@ services:
       - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.period=1m
       - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.burst=30
       - traefik.http.middlewares.cintero3d-storefront-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
-      - traefik.http.routers.cintero3d-storefront-write.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`)
+      - traefik.http.routers.cintero3d-storefront-write.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`) && !Path(`/api/send`)
       - traefik.http.routers.cintero3d-storefront-write.service=cintero3d-storefront
       - traefik.http.routers.cintero3d-storefront-write.entrypoints=websecure
       - traefik.http.routers.cintero3d-storefront-write.tls=true
