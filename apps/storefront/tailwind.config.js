@@ -33,8 +33,8 @@ module.exports = {
         "ink-muted": "#4F5B56",
         cobalt: "#2A44D4",
         "on-cobalt": "#FFFFFF",
-        rose: {
-          DEFAULT: "#F2B8C6",
+        teal: {
+          DEFAULT: "#62A3A5",
         },
         danger: "#B3261E",
         grey: {

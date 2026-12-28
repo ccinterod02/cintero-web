@@ -2,11 +2,11 @@ import { clsx } from "clsx"
 import Image from "next/image"
 import Link from "next/link"
 
-type Tone = "sand" | "rose" | "ink"
+type Tone = "sand" | "teal" | "ink"
 
 const toneClasses: Record<Tone, string> = {
   sand: "bg-surface-sand text-ink",
-  rose: "bg-rose text-ink",
+  teal: "bg-teal text-ink",
   ink: "bg-ink text-surface",
 }
 

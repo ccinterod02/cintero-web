@@ -2,7 +2,7 @@ import type { ProductCardProps } from "@components/molecules/product-card"
 import { getProductPrice } from "@lib/util/get-product-price"
 import type { HttpTypes } from "@medusajs/types"
 
-const tones = ["sand", "rose", "sand", "ink"] as const
+const tones = ["sand", "teal", "sand", "ink"] as const
 
 export function toCategoryTiles({
   countryCode,
