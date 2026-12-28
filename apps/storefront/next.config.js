@@ -14,6 +14,8 @@ const BACKEND_URL = new URL(
 )
 
 const UMAMI_URL = process.env.UMAMI_URL || "http://cintero3d-umami:3000"
+const GLITCHTIP_URL =
+  process.env.GLITCHTIP_URL || "http://cintero3d-glitchtip:8000"
 
 /**
  * @type {import('next').NextConfig}
@@ -46,10 +48,16 @@ const nextConfig = {
           destination: "/:countryCode/products/:handle/markdown",
         },
       ],
-      afterFiles: ["/script.js", "/api/send"].map((source) => ({
-        source,
-        destination: `${UMAMI_URL}${source}`,
-      })),
+      afterFiles: [
+        ...["/script.js", "/api/send"].map((source) => ({
+          source,
+          destination: `${UMAMI_URL}${source}`,
+        })),
+        {
+          source: "/api/:project(\\d+)/envelope",
+          destination: `${GLITCHTIP_URL}/api/:project/envelope/`,
+        },
+      ],
     }
   },
   logging: {

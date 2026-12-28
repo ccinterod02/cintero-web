@@ -205,6 +205,8 @@
     "analyticsTitle": "Analítica",
     "analyticsText": "Medimos el uso de la web con Umami, una herramienta instalada en nuestro propio servidor que no utiliza cookies. Registra las páginas visitadas, la web de procedencia, el idioma, el navegador, el tipo de dispositivo, la ubicación aproximada y acciones como añadir un producto al carrito o enviar un pedido, con su importe. No registra tu nombre, tu correo electrónico ni tu teléfono. La dirección IP se usa para calcular la ubicación aproximada y un identificador que cambia cada mes, y no se guarda en la analítica.",
     "analyticsBasisText": "La base jurídica es nuestro interés legítimo en conocer cómo se usa la tienda para mejorarla (artículo 6.1.f del Reglamento general de protección de datos). Puedes oponerte escribiéndonos.",
+    "errorsTitle": "Errores de la web",
+    "errorsText": "Si la web falla, se envía a nuestro propio servidor un aviso con el error, la página y el navegador, para poder arreglarlo. Quitamos del aviso los correos electrónicos y los números internos de los pedidos, no guardamos la dirección IP en él y lo borramos a los 30 días. La base jurídica es nuestro interés legítimo en que la tienda funcione (artículo 6.1.f del Reglamento general de protección de datos).",
     "cookiesTitle": "Cookies",
     "cookiesText": "Este sitio solo utiliza cookies técnicas, necesarias para el funcionamiento del carrito y de la sesión. No requieren consentimiento y no se usan para analítica ni publicidad."
   },
@@ -225,5 +227,10 @@
       "text": "Puede que haya caducado. Vuelve al catálogo y añade tus piezas de nuevo."
     },
     "action": "Ver el catálogo"
+  },
+  "Error": {
+    "title": "Algo ha fallado",
+    "text": "No hemos podido mostrar esta página. Inténtalo de nuevo y, si sigue igual, escríbenos.",
+    "action": "Intentar de nuevo"
   }
 }

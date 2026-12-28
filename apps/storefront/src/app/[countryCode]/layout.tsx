@@ -1,5 +1,7 @@
 import { getRegion } from "@lib/data/regions"
 import { AnalyticsScript } from "@modules/analytics/containers/analytics-script"
+import { ErrorReporter } from "@modules/errors/containers/error-reporter"
+import { parseDsn } from "@modules/errors/lib/dsn"
 import { notFound } from "next/navigation"
 
 export default async function CountryCodeLayout(props: {
@@ -14,11 +16,13 @@ export default async function CountryCodeLayout(props: {
   }
 
   const websiteId = process.env.UMAMI_WEBSITE_ID
+  const errorProject = parseDsn(process.env.GLITCHTIP_DSN)
 
   return (
     <>
       {props.children}
       {websiteId && <AnalyticsScript websiteId={websiteId} />}
+      {errorProject && <ErrorReporter {...errorProject} />}
     </>
   )
 }
