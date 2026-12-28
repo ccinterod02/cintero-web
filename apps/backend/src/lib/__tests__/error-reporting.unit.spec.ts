@@ -69,6 +69,15 @@ describe("error reporting", () => {
       `select "p0"."id" from "product" where "p0"."id" = 'Ana' - invalid input syntax for type uuid: "Ana"`,
       "invalid input syntax for type uuid: [value]",
     ],
+    [
+      `select count(*) from "order_address" where "city" = 'Ana' - timeout`,
+      "timeout",
+    ],
+    [
+      `select distinct "city" from "order_address" where "city" = 'Ana' - timeout`,
+      "timeout",
+    ],
+    [`update "order_address" set "city" = 'Ana' - timeout`, "timeout"],
   ])("never sends the query of a database error", (value, expected) => {
     load().reportError(new Error("boom"), "x")
     const { beforeSend } = mockInit.mock.calls[0][0]

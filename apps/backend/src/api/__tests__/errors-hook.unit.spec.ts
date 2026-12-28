@@ -2,10 +2,16 @@ import { POST } from "../hooks/errors/[secret]/route"
 
 const SECRET = "s".repeat(32)
 
+const logger = { error: jest.fn() }
+
 const call = async (secret: string) => {
   const res = { sendStatus: jest.fn() }
   await POST(
-    { params: { secret }, body: { text: "GlitchTip Alert" } } as never,
+    {
+      params: { secret },
+      body: { text: "GlitchTip Alert" },
+      scope: { resolve: () => logger },
+    } as never,
     res as never,
   )
   return res.sendStatus.mock.calls[0][0]
@@ -68,5 +74,8 @@ describe("errors hook", () => {
   it("tells GlitchTip when Telegram fails", async () => {
     fetchSpy.mockResolvedValue({ ok: false, status: 500 } as Response)
     expect(await call(SECRET)).toBe(502)
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("Telegram"),
+    )
   })
 })

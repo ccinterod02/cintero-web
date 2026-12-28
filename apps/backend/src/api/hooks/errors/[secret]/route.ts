@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createHash, timingSafeEqual } from "node:crypto"
 import { formatGlitchtipAlert } from "../../../../lib/glitchtip-alert"
 import { sendTelegramMessage } from "../../../../lib/telegram"
@@ -33,7 +34,14 @@ export const POST = async (
       text: formatGlitchtipAlert(req.body),
     })
     res.sendStatus(204)
-  } catch {
+  } catch (error) {
+    req.scope
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .error(
+        `Telegram error alert failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      )
     res.sendStatus(502)
   }
 }
