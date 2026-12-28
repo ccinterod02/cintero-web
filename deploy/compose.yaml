@@ -108,6 +108,8 @@ services:
       INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
       META_PAGE_ID: ${META_PAGE_ID:-}
       META_PAGE_ACCESS_TOKEN: ${META_PAGE_ACCESS_TOKEN:-}
+      GLITCHTIP_DSN: ${GLITCHTIP_DSN:-}
+      GLITCHTIP_WEBHOOK_SECRET: ${GLITCHTIP_WEBHOOK_SECRET:-}
       AUTHENTIK_ISSUER: ${AUTHENTIK_ISSUER:-}
       AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
       AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET:-}
@@ -185,6 +187,7 @@ services:
     environment:
       NODE_ENV: production
       UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
+      GLITCHTIP_DSN: ${GLITCHTIP_DSN:-}
     extra_hosts:
       - "api-3d.${HOSTNAME_SERVER:?}:host-gateway"
     volumes:
@@ -235,7 +238,7 @@ services:
       - traefik.http.middlewares.cintero3d-storefront-analytics-ratelimit.ratelimit.period=1m
       - traefik.http.middlewares.cintero3d-storefront-analytics-ratelimit.ratelimit.burst=60
       - traefik.http.middlewares.cintero3d-storefront-analytics-ratelimit.ratelimit.sourcecriterion.requestheadername=Cf-Connecting-Ip
-      - traefik.http.routers.cintero3d-storefront-analytics.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`) && Path(`/api/send`)
+      - traefik.http.routers.cintero3d-storefront-analytics.rule=Host(`3d.${HOSTNAME_SERVER:?}`) && Method(`POST`) && (Path(`/api/send`) || PathRegexp(`^/api/[0-9]+/envelope/?$$`))
       - traefik.http.routers.cintero3d-storefront-analytics.service=cintero3d-storefront
       - traefik.http.routers.cintero3d-storefront-analytics.entrypoints=websecure
       - traefik.http.routers.cintero3d-storefront-analytics.tls=true
@@ -301,11 +304,79 @@ services:
       - traefik.http.routers.cintero3d-umami.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-umami.middlewares=crowdsec@file,authentik@file
 
+  cintero3d-glitchtip-db:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    container_name: cintero3d-glitchtip-db
+    hostname: cintero3d-glitchtip-db.docker
+    restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: ["-c", "max_locks_per_transaction=512"]
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - cintero3d-glitchtip-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-glitchtip:
+    image: glitchtip/glitchtip:7.0.3@sha256:c25e1eb4cfdab78e58a9a32e6a91e2ba883151c3424ae82673b275318436150a
+    container_name: cintero3d-glitchtip
+    hostname: cintero3d-glitchtip.docker
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:?}@cintero3d-glitchtip-db:5432/glitchtip
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?}
+      GLITCHTIP_DOMAIN: https://errors-3d.${HOSTNAME_SERVER:?}
+      ALLOWED_HOSTS: errors-3d.${HOSTNAME_SERVER:?},3d.${HOSTNAME_SERVER:?},cintero3d-glitchtip,localhost
+      ENABLE_USER_REGISTRATION: "False"
+      GLITCHTIP_ALLOW_PRIVATE_IPS: "True"
+      GLITCHTIP_ENABLE_LOGS: "False"
+      GLITCHTIP_RETENTION_DAYS: "30"
+      VALKEY_URL: ""
+      EMAIL_URL: consolemail://
+    depends_on:
+      cintero3d-glitchtip-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 90s
+    logging: *logging
+    networks:
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-glitchtip.loadbalancer.server.port=8000
+      - traefik.http.routers.cintero3d-glitchtip.rule=Host(`errors-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-glitchtip.entrypoints=websecure
+      - traefik.http.routers.cintero3d-glitchtip.tls=true
+      - traefik.http.routers.cintero3d-glitchtip.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-glitchtip.middlewares=crowdsec@file,authentik@file
+
 volumes:
   cintero3d-db-data:
   cintero3d-medusa-static:
   cintero3d-storefront-images:
   cintero3d-umami-db-data:
+  cintero3d-glitchtip-db-data:
 
 networks:
   cintero3d:
