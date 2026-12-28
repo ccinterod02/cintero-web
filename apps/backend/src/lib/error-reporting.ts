@@ -7,8 +7,13 @@ import {
 
 const MESSAGE_SEPARATOR = " - "
 
+const hasQuery = (text: string) =>
+  /\b(insert into|delete from)\s/i.test(text) ||
+  (/\bselect\s/i.test(text) && /\sfrom\s/i.test(text)) ||
+  (/\bupdate\s/i.test(text) && /\sset\s/i.test(text))
+
 const withoutQuery = (text: string) => {
-  if (!/\b(select|insert into|update|delete from)\s+["(]/i.test(text)) {
+  if (!hasQuery(text)) {
     return text
   }
 
