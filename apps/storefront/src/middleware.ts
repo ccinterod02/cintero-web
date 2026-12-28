@@ -130,12 +130,14 @@ export async function middleware(request: NextRequest) {
   }
 
   // if the url doesn't have the country, redirect to it
-  const redirectPath =
-    request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname
+  const urlHasOtherCountry = /^[a-z]{2}$/.test(firstPathSegment ?? "")
+  const redirectPath = urlHasOtherCountry
+    ? request.nextUrl.pathname.slice(3)
+    : request.nextUrl.pathname
   const queryString = request.nextUrl.search || ""
   const redirectUrl = `${request.nextUrl.origin}/${country}${redirectPath}${queryString}`
 
-  return NextResponse.redirect(redirectUrl, 307)
+  return NextResponse.redirect(redirectUrl, urlHasOtherCountry ? 308 : 307)
 }
 
 export const config = {

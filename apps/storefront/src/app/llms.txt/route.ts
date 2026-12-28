@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 
   const body = `# ${STORE_NAME}
 
-> Online store. Ships to ${countries.length} countries. Prices in ${currencies.join(", ")}.
+> Online store. Sells in: ${countries.join(", ").toUpperCase()}. Delivery in person, arranged with the customer. Prices in ${currencies.join(", ")}.
 
 URLs are prefixed with a two-letter country code that sets currency and pricing, for example \`${base}\`. Available country codes: ${countries.join(", ")}.
 
