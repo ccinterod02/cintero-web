@@ -46,7 +46,7 @@ export function CatalogShell({
           {title.kind === "all" ? (
             <>
               {allTitle.start}
-              <em className="text-cobalt">{allTitle.accent}</em>
+              <em className="text-petrol">{allTitle.accent}</em>
             </>
           ) : (
             title.name

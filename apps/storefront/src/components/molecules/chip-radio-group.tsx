@@ -40,7 +40,7 @@ export function ChipRadioGroup({
               onChange={() => onChange(option.id)}
               className="peer sr-only"
             />
-            <span className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-ink bg-surface-raised px-4 text-[15px] font-semibold text-ink peer-checked:border-cobalt peer-checked:bg-cobalt peer-checked:text-on-cobalt peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cobalt">
+            <span className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-ink bg-surface-raised px-4 text-[15px] font-semibold text-ink peer-checked:border-petrol peer-checked:bg-petrol peer-checked:text-on-petrol peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-petrol">
               {option.name}
             </span>
           </label>

@@ -50,7 +50,7 @@ export function CartView({
       <header className="flex flex-col gap-1 pb-4 md:pb-6">
         <h1 className="font-display text-[36px] font-semibold leading-10 md:text-[56px] md:leading-[60px]">
           {titleStart}
-          {titleAccent && <em className="text-cobalt">{titleAccent}</em>}
+          {titleAccent && <em className="text-petrol">{titleAccent}</em>}
         </h1>
         <p className="text-[15px] leading-[22px] text-ink-muted md:text-[17px] md:leading-[26px]">
           {countLabel}
@@ -97,7 +97,7 @@ export function CartView({
           </div>
           <Link
             href={summary.continueShopping.href}
-            className="flex min-h-11 items-center self-center text-[15px] font-semibold hover:text-cobalt"
+            className="flex min-h-11 items-center self-center text-[15px] font-semibold hover:text-petrol"
           >
             {summary.continueShopping.label}
           </Link>

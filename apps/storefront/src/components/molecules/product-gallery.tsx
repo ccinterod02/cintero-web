@@ -49,9 +49,9 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                   aria-pressed={pressed}
                   onClick={() => setSelectedId(image.id)}
                   className={clsx(
-                    "relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt",
+                    "relative block aspect-square w-full overflow-hidden rounded-lg bg-surface-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrol",
                     pressed &&
-                      "outline outline-2 outline-offset-2 outline-cobalt",
+                      "outline outline-2 outline-offset-2 outline-petrol",
                   )}
                 >
                   <Image

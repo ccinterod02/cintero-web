@@ -28,7 +28,7 @@ export function Hero({
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <h1 className="font-display text-[40px] font-semibold leading-[1.05] md:text-display-xl">
           {headlineStart}
-          <em className="text-cobalt">{headlineAccent}</em>
+          <em className="text-petrol">{headlineAccent}</em>
           {headlineEnd}
         </h1>
         <p className="max-w-[500px] text-body-l">{description}</p>
@@ -38,7 +38,7 @@ export function Hero({
           </ButtonLink>
           <Link
             href={secondaryAction.href}
-            className="ui-transition inline-flex min-h-[52px] items-center text-[17px] font-semibold underline hover:text-cobalt"
+            className="ui-transition inline-flex min-h-[52px] items-center text-[17px] font-semibold underline hover:text-petrol"
           >
             {secondaryAction.label}
           </Link>
@@ -47,7 +47,7 @@ export function Hero({
       <div className="relative min-w-0 flex-1 pb-5 pr-5">
         <div
           aria-hidden="true"
-          className="absolute bottom-0 left-7 right-0 top-7 rounded-lg bg-cobalt"
+          className="absolute bottom-0 left-7 right-0 top-7 rounded-lg bg-teal"
         />
         <div
           data-picture-slot

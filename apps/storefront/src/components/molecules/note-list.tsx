@@ -14,7 +14,7 @@ export function NoteList({ label, items }: NoteListProps) {
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
-            className="mt-px h-5 w-5 shrink-0 text-cobalt"
+            className="mt-px h-5 w-5 shrink-0 text-petrol"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"

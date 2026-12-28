@@ -15,8 +15,8 @@ describe("design tokens", () => {
       "surface-sand": "#E2D5C0",
       ink: "#13221D",
       "ink-muted": "#4F5B56",
-      cobalt: "#2A44D4",
-      "on-cobalt": "#FFFFFF",
+      petrol: "#1F6B6E",
+      "on-petrol": "#FFFFFF",
       teal: { DEFAULT: "#62A3A5" },
       danger: "#B3261E",
     })

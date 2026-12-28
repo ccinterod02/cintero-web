@@ -83,11 +83,11 @@ export function CheckoutForm({
             checked={privacy.checked}
             onChange={(event) => privacy.onChange(event.target.checked)}
             aria-invalid={privacy.error ? true : undefined}
-            className="mt-px h-5 w-5 shrink-0 accent-cobalt"
+            className="mt-px h-5 w-5 shrink-0 accent-petrol"
           />
           <span>
             {privacy.labelStart}
-            <Link href={privacy.href} className="underline hover:text-cobalt">
+            <Link href={privacy.href} className="underline hover:text-petrol">
               {privacy.linkLabel}
             </Link>
             {privacy.labelEnd}

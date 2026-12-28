@@ -12,7 +12,7 @@ const props: HeroProps = {
 }
 
 describe("Hero", () => {
-  it("renders the full headline with the accent word in italic cobalt", () => {
+  it("renders the full headline with the accent word in italic petrol", () => {
     render(<Hero {...props} />)
 
     const heading = screen.getByRole("heading", { level: 1 })
@@ -21,7 +21,7 @@ describe("Hero", () => {
     )
     const accent = screen.getByText("carácter")
     expect(accent.tagName).toBe("EM")
-    expect(accent).toHaveClass("text-cobalt")
+    expect(accent).toHaveClass("text-petrol")
   })
 
   it("shows the description", () => {

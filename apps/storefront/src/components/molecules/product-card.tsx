@@ -41,7 +41,7 @@ export function ProductCard({
       <h3 className="text-[17px] font-semibold leading-snug">
         <Link
           href={href}
-          className="ui-transition no-underline hover:text-cobalt"
+          className="ui-transition no-underline hover:text-petrol"
         >
           {title}
         </Link>

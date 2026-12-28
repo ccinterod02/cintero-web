@@ -13,7 +13,7 @@ type QuantityStepperProps = {
 }
 
 const stepClasses =
-  "flex h-11 w-11 items-center justify-center text-xl text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cobalt disabled:cursor-not-allowed disabled:text-ink-muted"
+  "flex h-11 w-11 items-center justify-center text-xl text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-petrol disabled:cursor-not-allowed disabled:text-ink-muted"
 
 export function QuantityStepper({
   label,

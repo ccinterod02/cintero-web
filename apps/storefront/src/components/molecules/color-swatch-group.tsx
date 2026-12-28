@@ -46,7 +46,7 @@ export function ColorSwatchGroup({
               data-swatch
               aria-hidden="true"
               style={{ backgroundColor: option.hex }}
-              className="block h-11 w-11 rounded-full ring-1 ring-ink peer-checked:ring-2 peer-checked:ring-cobalt peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-cobalt"
+              className="block h-11 w-11 rounded-full ring-1 ring-ink peer-checked:ring-2 peer-checked:ring-petrol peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-petrol"
             />
           </label>
         ))}
