@@ -23,15 +23,15 @@ describe("CategoryTile", () => {
     expect(screen.getByRole("link")).toHaveClass("bg-surface-sand")
   })
 
-  it("supports the rose and ink tones", () => {
+  it("supports the teal and ink tones", () => {
     render(
       <>
-        <CategoryTile href="/a" title="A" actionLabel="Ver" tone="rose" />
+        <CategoryTile href="/a" title="A" actionLabel="Ver" tone="teal" />
         <CategoryTile href="/b" title="B" actionLabel="Ver" tone="ink" />
       </>,
     )
 
-    expect(screen.getByRole("link", { name: /A/ })).toHaveClass("bg-rose")
+    expect(screen.getByRole("link", { name: /A/ })).toHaveClass("bg-teal")
     expect(screen.getByRole("link", { name: /B/ })).toHaveClass("bg-ink")
   })
 
@@ -55,10 +55,10 @@ describe("CategoryTile", () => {
 
   it("falls back to the tone color when there is no photo", () => {
     render(
-      <CategoryTile href="/x" title="Hogar" actionLabel="Ver" tone="rose" />,
+      <CategoryTile href="/x" title="Hogar" actionLabel="Ver" tone="teal" />,
     )
 
     expect(screen.queryByRole("img")).toBeNull()
-    expect(screen.getByRole("link")).toHaveClass("bg-rose")
+    expect(screen.getByRole("link")).toHaveClass("bg-teal")
   })
 })
