@@ -3,6 +3,8 @@ import { createHash, timingSafeEqual } from "node:crypto"
 import { formatGlitchtipAlert } from "../../../../lib/glitchtip-alert"
 import { sendTelegramMessage } from "../../../../lib/telegram"
 
+const MIN_SECRET_LENGTH = 32
+
 const digest = (text: string) => createHash("sha256").update(text).digest()
 
 export const POST = async (
@@ -15,6 +17,7 @@ export const POST = async (
 
   if (
     !secret ||
+    secret.length < MIN_SECRET_LENGTH ||
     !token ||
     !chatId ||
     !timingSafeEqual(digest(req.params.secret), digest(secret))

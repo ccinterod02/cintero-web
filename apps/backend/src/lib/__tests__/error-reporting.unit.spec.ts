@@ -77,4 +77,54 @@ describe("error reporting", () => {
       exception: { values: [{ value: expected }] },
     })
   })
+
+  it("sends only the fields it knows to be safe", () => {
+    load().reportError(new Error("boom"), "x")
+    const { beforeSend } = mockInit.mock.calls[0][0]
+
+    expect(
+      beforeSend({
+        event_id: "1",
+        extra: { __serialized__: { message: "ana@example.com" } },
+        breadcrumbs: [{ message: "ana@example.com" }],
+        exception: {
+          values: [
+            {
+              value: `Error: insert into "customer" ("phone") values ('600111222')`,
+            },
+            { value: "pay_col_01ABC of ana%40example.com, 600 111 222" },
+          ],
+        },
+      }),
+    ).toEqual({
+      event_id: "1",
+      exception: {
+        values: [
+          { value: "[query]" },
+          { value: "pay_[id] of [email], [number]" },
+        ],
+      },
+    })
+  })
+
+  it("turns the plain objects workflows throw into errors", () => {
+    load().reportError(
+      {
+        name: "WorkflowError",
+        message: "boom",
+        stack: "at x",
+        email: "a@b.es",
+      },
+      "x",
+    )
+    const sent = mockCapture.mock.calls[0][0]
+
+    expect(sent).toBeInstanceOf(Error)
+    expect(sent).toMatchObject({
+      name: "WorkflowError",
+      message: "boom",
+      stack: "at x",
+    })
+    expect(sent).not.toHaveProperty("email")
+  })
 })

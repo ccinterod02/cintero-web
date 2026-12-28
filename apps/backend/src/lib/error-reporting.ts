@@ -5,18 +5,33 @@ import {
   type ErrorEvent,
 } from "@sentry/node"
 
-const withoutQuery = (text: string) =>
-  /^\s*(select|insert|update|delete|with)\s/i.test(text)
-    ? text.slice(text.lastIndexOf(" - ") + 3).replace(/: ".*"$/s, ": [value]")
-    : text
+const MESSAGE_SEPARATOR = " - "
+
+const withoutQuery = (text: string) => {
+  if (!/\b(select|insert into|update|delete from)\s+["(]/i.test(text)) {
+    return text
+  }
+
+  const withoutValue = text.replace(/: "[^"]*"$/, ": [value]")
+  const reason = withoutValue.lastIndexOf(MESSAGE_SEPARATOR)
+
+  return reason < 0
+    ? "[query]"
+    : withoutValue.slice(reason + MESSAGE_SEPARATOR.length)
+}
 
 const hidePersonalData = (text: string) =>
   withoutQuery(text)
-    .replace(/[^\s@<>"'()]+@[^\s@<>"'()]+\.[a-z]{2,}/gi, "[email]")
-    .replace(/\b[a-z]+_01[0-9A-Z]+/g, "[id]")
+    .replace(/[^\s@<>"'()]+(?:@|%40)[^\s@<>"'()]+\.[a-z]{2,}/gi, "[email]")
+    .replace(/[a-z]+_01[0-9a-z]+/gi, "[id]")
+    .replace(/\+?\d(?: ?\d){8,}/g, "[number]")
 
 const cleanEvent = ({
   server_name: _server,
+  extra: _extra,
+  breadcrumbs: _breadcrumbs,
+  request: _request,
+  user: _user,
   ...event
 }: ErrorEvent): ErrorEvent => ({
   ...event,
@@ -27,6 +42,17 @@ const cleanEvent = ({
     })),
   },
 })
+
+const toError = (error: unknown): Error => {
+  if (error instanceof Error) return error
+
+  const { name, message, stack } = Object(error) as Partial<Error>
+
+  return Object.assign(new Error(message ?? "Unknown error"), {
+    name: name ?? "Error",
+    ...(stack && { stack }),
+  })
+}
 
 let started = false
 
@@ -45,5 +71,5 @@ export const reportError = (error: unknown, place: string): void => {
     })
   }
 
-  captureException(error, { tags: { app: "medusa", place } })
+  captureException(toError(error), { tags: { app: "medusa", place } })
 }
