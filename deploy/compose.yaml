@@ -184,6 +184,7 @@ services:
     memswap_limit: 768m
     environment:
       NODE_ENV: production
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
     extra_hosts:
       - "api-3d.${HOSTNAME_SERVER:?}:host-gateway"
     volumes:
@@ -231,10 +232,70 @@ services:
       - traefik.http.routers.cintero3d-storefront-write.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-storefront-write.middlewares=crowdsec@file,cintero3d-storefront-ratelimit,cintero3d-storefront-headers
 
+  cintero3d-umami-db:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    container_name: cintero3d-umami-db
+    hostname: cintero3d-umami-db.docker
+    restart: unless-stopped
+    mem_limit: 256m
+    memswap_limit: 256m
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?}
+      POSTGRES_DB: umami
+    volumes:
+      - cintero3d-umami-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging: *logging
+    networks:
+      - cintero3d
+
+  cintero3d-umami:
+    image: ghcr.io/umami-software/umami:3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
+    container_name: cintero3d-umami
+    hostname: cintero3d-umami.docker
+    init: true
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?}@cintero3d-umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?}
+      CLIENT_IP_HEADER: cf-connecting-ip
+    depends_on:
+      cintero3d-umami-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/heartbeat"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+    networks:
+      cintero3d:
+        gw_priority: 1
+      ingress-net: {}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=ingress-net
+      - traefik.http.services.cintero3d-umami.loadbalancer.server.port=3000
+      - traefik.http.routers.cintero3d-umami.rule=Host(`stats-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-umami.entrypoints=websecure
+      - traefik.http.routers.cintero3d-umami.tls=true
+      - traefik.http.routers.cintero3d-umami.tls.certresolver=resolver
+      - traefik.http.routers.cintero3d-umami.middlewares=crowdsec@file,authentik@file
+
 volumes:
   cintero3d-db-data:
   cintero3d-medusa-static:
   cintero3d-storefront-images:
+  cintero3d-umami-db-data:
 
 networks:
   cintero3d:
