@@ -26,6 +26,7 @@ describe("order placed telegram subscriber", () => {
   let fetchSpy: jest.SpyInstance
 
   beforeEach(() => {
+    jest.mocked(reportError).mockClear()
     process.env = {
       ...env,
       TELEGRAM_BOT_TOKEN: "123:abc",
@@ -99,6 +100,7 @@ describe("order placed telegram subscriber", () => {
       container: buildContainer().container,
     } as any)
 
+    expect(reportError).toHaveBeenCalledTimes(1)
     expect(reportError).toHaveBeenCalledWith(
       expect.any(Error),
       "Telegram order alert",
