@@ -21,7 +21,7 @@ const FEATURED_COLLECTION = "portada"
 
 const listNewest = async (
   countryCode: string,
-  query: { limit: number; collection_id?: string[] },
+  query: { limit: number; collection_id?: string[]; handle?: string },
 ) => {
   const { response } = await listProducts({
     countryCode,
@@ -41,13 +41,29 @@ const listFeatured = async (countryCode: string) => {
     return []
   }
 
-  return putMainFirst(
-    await listNewest(countryCode, {
-      limit: FEATURED_LIMIT,
-      collection_id: [collection.id],
-    }),
-    collection.metadata?.principal,
-  )
+  const collection_id = [collection.id]
+  const products = await listNewest(countryCode, {
+    limit: FEATURED_LIMIT,
+    collection_id,
+  })
+  const main = collection.metadata?.principal
+
+  if (
+    typeof main !== "string" ||
+    !main ||
+    products.some(({ handle }) => handle === main)
+  ) {
+    return putMainFirst(products, main)
+  }
+
+  return [
+    ...(await listNewest(countryCode, {
+      limit: 1,
+      collection_id,
+      handle: main,
+    })),
+    ...products,
+  ]
 }
 
 export async function HomeContainer({ countryCode }: { countryCode: string }) {
