@@ -146,17 +146,9 @@ export async function createModelScene({
   labels,
   format,
 }: SceneOptions) {
+  const { piece, materials, natural } = await loadPiece(src)
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   const canvas = renderer.domElement
-  let loaded: Awaited<ReturnType<typeof loadPiece>>
-  try {
-    loaded = await loadPiece(src)
-  } catch (error) {
-    renderer.dispose()
-    renderer.forceContextLoss()
-    throw error
-  }
-  const { piece, materials, natural } = loaded
   const { unit, room } = modelRoom(size, tallest)
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
