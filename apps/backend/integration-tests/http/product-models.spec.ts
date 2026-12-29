@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs"
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs"
 import { utimes } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -14,6 +20,7 @@ import {
   linkSalesChannelsToApiKeyWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { takeUploads } from "../../src/lib/product-model-files"
 
 jest.setTimeout(120 * 1000)
 
@@ -383,6 +390,26 @@ medusaIntegrationTestRunner({
         expect(existsSync(join(folder, "uploads", fresh))).toBe(true)
       })
 
+      it("keeps an upload when an old file vanishes during the cleanup", async () => {
+        await upload()
+        symlinkSync(join(folder, "gone"), join(folder, "uploads", "vanished"))
+
+        const fresh = await upload()
+
+        expect(existsSync(join(folder, "uploads", fresh))).toBe(true)
+      })
+
+      it("puts the files back when one of them cannot be taken", async () => {
+        const file = await upload()
+
+        await expect(
+          takeUploads("pmodel_test", [file, "part-missing.stl"]),
+        ).rejects.toThrow("ENOENT")
+
+        expect(readdirSync(join(folder, "uploads"))).toEqual([file])
+        expect(existsSync(join(folder, "pmodel_test"))).toBe(false)
+      })
+
       it("fills the draft with photos and sizes and tells the owner", async () => {
         const { data } = await create()
 
@@ -469,6 +496,79 @@ medusaIntegrationTestRunner({
         expect((await state(data.product_id)).applied).toBe(true)
       })
 
+      it("keeps a photo the owner adds during the delivery", async () => {
+        const { data } = await create()
+        const own = "https://img.test/own.jpg"
+        const files = getContainer().resolve(Modules.FILE)
+        const save = files.createFiles.bind(files)
+        const spy = jest
+          .spyOn(files, "createFiles")
+          .mockImplementationOnce(async (input: any): Promise<any> => {
+            await updateProductsWorkflow(getContainer()).run({
+              input: {
+                products: [
+                  {
+                    id: data.product_id,
+                    images: [{ url: own }],
+                    thumbnail: own,
+                  },
+                ],
+              },
+            })
+            return save(input)
+          })
+
+        await render()
+        spy.mockRestore()
+
+        const product = await readProduct(data.product_id)
+        expect(product.images.map(({ url }: any) => url)).toContain(own)
+        expect(product.images).toHaveLength(7)
+        expect(product.thumbnail).toBe(own)
+      })
+
+      it("finishes a delivery that failed without help and leaves no spare files", async () => {
+        const { data } = await create()
+        const files = getContainer().resolve(Modules.FILE)
+        const save = files.createFiles.bind(files)
+        const saved: string[] = []
+        const removed: string[] = []
+        const remove = files.deleteFiles.bind(files)
+        const saving = jest
+          .spyOn(files, "createFiles")
+          .mockImplementation(async (input: any) => {
+            if (saved.length === 2) throw new Error("The disk is full")
+            const result = await save(input)
+            saved.push((result as any)[0].id)
+            return result as any
+          })
+        const removing = jest
+          .spyOn(files, "deleteFiles")
+          .mockImplementation(async (ids: any) => {
+            removed.push(...[ids].flat())
+            return remove(ids)
+          })
+        const { answer } = await render()
+        saving.mockRestore()
+        removing.mockRestore()
+        expect(answer.status).toBe(500)
+        expect(removed.sort()).toEqual(saved.sort())
+
+        expect((await worker("POST", "claim")).status).toBe(204)
+        expect((await state(data.product_id)).applied).toBe(false)
+
+        await getContainer()
+          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+          .raw(
+            "update product_model set updated_at = now() - interval '11 minutes'",
+          )
+        expect((await worker("POST", "claim")).status).toBe(204)
+
+        expect((await state(data.product_id)).applied).toBe(true)
+        expect((await readProduct(data.product_id)).images).toHaveLength(6)
+        expect(messages).toHaveLength(1)
+      })
+
       it("waits for the owner when the product is already published", async () => {
         const { data } = await create()
 
@@ -481,6 +581,15 @@ medusaIntegrationTestRunner({
           expect.objectContaining({ status: "ready", applied: false }),
         )
         expect(messages[0]).toContain("ya está publicado")
+
+        await getContainer()
+          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+          .raw(
+            "update product_model set updated_at = now() - interval '11 minutes'",
+          )
+        await worker("POST", "claim")
+        expect(messages).toHaveLength(1)
+        expect((await state(data.product_id)).applied).toBe(false)
 
         const { status } = await api.post(
           `/admin/product-models/${data.product_id}/apply`,
@@ -548,6 +657,7 @@ medusaIntegrationTestRunner({
           expect(Object.keys(model.data.model.finishes)).toHaveLength(4)
           expect(file.status).toBe(200)
           expect(file.headers["content-type"]).toBe("model/gltf-binary")
+          expect(file.headers.etag).toBe(`"${model.data.model.version}"`)
           expect(Buffer.from(file.data)).toEqual(GLB)
         })
 

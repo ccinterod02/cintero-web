@@ -1,12 +1,16 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { reportFailedRender } from "../../../../lib/product-model-results"
+import {
+  reportFailedRender,
+  resumeDeliveries,
+} from "../../../../lib/product-model-results"
 import { productModels } from "../../worker"
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   for (const abandoned of await productModels(req).failAbandoned()) {
     await reportFailedRender(req.scope, abandoned)
   }
-  const job = await productModels(req).claim()
+  const resumed = await resumeDeliveries(req.scope)
+  const job = resumed ? null : await productModels(req).claim()
   if (!job) {
     res.sendStatus(204)
     return

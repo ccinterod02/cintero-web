@@ -9,6 +9,6 @@ export const POST = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse,
 ) => {
-  await deliverResults(req.scope, await modelOfProduct(req), true)
+  await deliverResults(req.scope, await modelOfProduct(req), { approved: true })
   res.json(describeModel(await modelOfProduct(req)))
 }

@@ -64,11 +64,13 @@ export const combinationName = (
   materials: string[],
   palette: Color[],
 ) => {
-  const names = materials.map(
-    (material) =>
-      palette.find(({ slug }) => slug === colors[material])?.name ?? "",
-  )
-  return [...new Set(names)].filter(Boolean).join(" / ")
+  const names = materials
+    .map(
+      (material) =>
+        palette.find(({ slug }) => slug === colors[material])?.name ?? "",
+    )
+    .filter(Boolean)
+  return new Set(names).size === 1 ? names[0] : names.join(" / ")
 }
 
 const colorChoices = (form: ModelForm): Record<string, string>[] => {

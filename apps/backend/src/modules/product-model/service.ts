@@ -11,6 +11,7 @@ import { ProductModel } from "./models/product-model"
 
 export const MAX_ATTEMPTS = 5
 export const LEASE_SECONDS = 180
+const REDELIVERY_SECONDS = 600
 
 export const VIEWS = ["entera", "frente", "detalle"] as const
 
@@ -231,6 +232,16 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
          and attempts >= ? and deleted_at is null
        returning ${COLUMNS}`,
       [MAX_ATTEMPTS],
+    )
+  }
+
+  async undelivered(): Promise<RenderJob[]> {
+    return this.run(
+      `update product_model set updated_at = now()
+       where status = 'ready' and applied_at is null and deleted_at is null
+         and updated_at < now() - make_interval(secs => ?)
+       returning ${COLUMNS}`,
+      [REDELIVERY_SECONDS],
     )
   }
 

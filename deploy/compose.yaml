@@ -47,10 +47,13 @@ services:
         find /backups -maxdepth 1 -name '*.dump' -mtime +30 -delete
         find /backups -maxdepth 1 -name '*.partial' -mtime +1 -delete
         cd /files
-        find static models -type f ! -path 'models/uploads/*' | while IFS= read -r file; do
+        find static models -type f -mmin +1 ! -path 'models/uploads/*' | while IFS= read -r file; do
           [ ! -e "/backups/files/$$file" ] || continue
           mkdir -p "/backups/files/$$(dirname "$$file")"
-          cp -p "$$file" "/backups/files/$$file.partial"
+          cp -p "$$file" "/backups/files/$$file.partial" || {
+            [ ! -e "$$file" ] && continue
+            exit 1
+          }
           mv "/backups/files/$$file.partial" "/backups/files/$$file"
         done
     environment:
