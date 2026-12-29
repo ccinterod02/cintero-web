@@ -32,7 +32,9 @@ class Worker:
             try:
                 worked = self.run_once(stop)
             except Halted:
-                return
+                if not stop.is_set():
+                    log.error("Medusa refused the claim")
+                worked = False
             except (Unauthorized, Unreachable, Refused) as error:
                 log.error("%s", error)
                 worked = False

@@ -4,6 +4,8 @@ from urllib.parse import quote
 
 import urllib3
 
+PASSING = (408, 425, 429)
+
 
 class Halted(Exception):
     pass
@@ -105,6 +107,6 @@ class Client:
                 raise Unauthorized("Medusa rejected the render secret")
             if response.status == 409:
                 raise LeaseLost
-            if response.status < 500 and response.status != 429:
+            if 400 <= response.status < 500 and response.status not in PASSING:
                 raise Refused(f"Medusa answered {response.status} to {path[1] if job else path[0]}")
         raise Unreachable("Medusa does not answer")

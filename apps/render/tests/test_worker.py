@@ -4,7 +4,7 @@ import time
 import pytest
 from conftest import SECRET, make_job
 
-from render_worker.client import Client, LeaseLost, Unauthorized
+from render_worker.client import Client, LeaseLost, Unauthorized, Unreachable
 from render_worker.studio import RejectedPiece, RenderFailed
 from render_worker.worker import Worker
 
@@ -297,6 +297,40 @@ def test_losing_the_lease_during_a_delivery_ends_the_job(worker, medusa):
 
 def test_run_forever_survives_an_answer_it_does_not_understand(worker, medusa):
     medusa.jobs += [{"nonsense": True}, make_job()]
+    stop = threading.Event()
+    thread = threading.Thread(target=worker.run_forever, args=(stop, 0.01), daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 5
+    while not medusa.completed and time.monotonic() < deadline:
+        time.sleep(0.01)
+    stop.set()
+    thread.join(5)
+
+    assert len(medusa.completed) == 1
+
+
+@pytest.mark.parametrize("status", [302, 408, 425])
+def test_a_passing_problem_does_not_condemn_the_piece(worker, medusa, status):
+    medusa.refuse["photos"] = status
+    medusa.jobs.append(make_job())
+
+    with pytest.raises(Unreachable):
+        worker.run_once()
+
+    assert medusa.completed == medusa.failed == []
+
+
+def test_run_forever_goes_on_after_a_conflict_in_the_claim(worker, medusa, monkeypatch):
+    conflicts = [LeaseLost()]
+    claim = worker.client.claim
+
+    def conflicted(stop):
+        if conflicts:
+            raise conflicts.pop()
+        return claim(stop)
+
+    monkeypatch.setattr(worker.client, "claim", conflicted)
+    medusa.jobs.append(make_job())
     stop = threading.Event()
     thread = threading.Thread(target=worker.run_forever, args=(stop, 0.01), daemon=True)
     thread.start()

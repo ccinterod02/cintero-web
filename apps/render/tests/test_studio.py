@@ -228,6 +228,21 @@ def test_the_model_is_centred_on_the_floor_in_metres_with_one_material_per_part(
 
 
 @pytest.mark.blender
+def test_a_detailed_piece_is_lightened_for_the_web_and_keeps_its_size(studio, make_piece):
+    parts = (("body", ball_stl(30, 180, (0, 0, 30))), ("top", ball_stl(15, 120, (0, 0, 75))))
+
+    document = read_glb(studio.model(make_piece(*parts), threading.Event()))
+
+    primitives = [p for mesh in document["meshes"] for p in mesh["primitives"]]
+    accessors = document["accessors"]
+    triangles = sum(accessors[p["indices"]]["count"] // 3 for p in primitives)
+    top = max(accessors[p["attributes"]["POSITION"]]["max"][1] for p in primitives)
+    assert len(primitives) == 2
+    assert 70_000 < triangles <= 75_000
+    assert top == pytest.approx(0.09, abs=0.0005)
+
+
+@pytest.mark.blender
 @pytest.mark.parametrize(("view", "size"), [("entera", (1080, 1440)), ("detalle", (900, 1200))])
 def test_photographs_the_piece_in_its_colour_over_the_background(studio, make_piece, view, size):
     materials = {"body": {"hex": "00FF00", "roughness": 0.6}}
