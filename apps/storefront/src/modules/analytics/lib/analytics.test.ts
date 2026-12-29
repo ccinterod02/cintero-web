@@ -3,10 +3,13 @@ import {
   consumeSubmittedOrder,
   hideOrderIds,
   markOrderSubmitted,
+  sendPendingEvents,
   trackEvent,
 } from "./analytics"
 
 afterEach(() => {
+  window.umami = { track: vi.fn() }
+  sendPendingEvents()
   delete window.umami
 })
 
@@ -25,6 +28,21 @@ describe("trackEvent", () => {
 
   it("does nothing when the tracker is missing or blocked", () => {
     expect(() => trackEvent("add_to_cart", {})).not.toThrow()
+  })
+
+  it("sends the events that happened before the tracker loaded, once", () => {
+    const track = vi.fn()
+    trackEvent("add_to_cart", { quantity: 1 })
+    trackEvent("place_order", { revenue: 58 })
+    window.umami = { track }
+
+    sendPendingEvents()
+    sendPendingEvents()
+
+    expect(track.mock.calls).toEqual([
+      ["add_to_cart", { quantity: 1 }],
+      ["place_order", { revenue: 58 }],
+    ])
   })
 
   it("keeps the shop working when the tracker throws", () => {
