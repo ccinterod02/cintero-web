@@ -8,7 +8,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 
 const MEGABYTE = 1024 * 1024
 
-export const FILE_KINDS = {
+const FILE_KINDS = {
   part: {
     extension: "stl",
     signature: Buffer.alloc(0),
@@ -30,7 +30,7 @@ export type FileKind = keyof typeof FILE_KINDS
 
 export class FileTooLarge extends Error {}
 
-export const modelsFolder = () =>
+const modelsFolder = () =>
   resolve(process.env.PRODUCT_MODELS_DIR || "product-models")
 
 export const modelFilePath = (id: string, file: string) =>
