@@ -8,6 +8,7 @@ import {
   ChipRadioGroup,
   type ChipOption,
 } from "@components/molecules/chip-radio-group"
+import { NoteList } from "@components/molecules/note-list"
 import { QuantityStepper } from "@components/molecules/quantity-stepper"
 import type { ComponentProps, ReactNode } from "react"
 
@@ -45,6 +46,7 @@ export type ProductPurchaseProps = {
     disabledReason?: string
     errorMessage?: string
   }
+  notes?: ComponentProps<typeof NoteList>
   added?: {
     message: string
     viewCart: { label: string; href: string }
@@ -60,6 +62,7 @@ export function ProductPurchase({
   optionGroups,
   quantity,
   action,
+  notes,
   added,
   children,
 }: ProductPurchaseProps) {
@@ -130,6 +133,7 @@ export function ProductPurchase({
           </div>
         )}
       </div>
+      {notes && <NoteList {...notes} />}
       {children}
     </div>
   )

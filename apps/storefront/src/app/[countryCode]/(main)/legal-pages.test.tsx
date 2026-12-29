@@ -50,6 +50,14 @@ describe("privacy page", () => {
     expect(html).toMatch(/teléfono/)
   })
 
+  it("explains the cookieless analytics and its legal basis", async () => {
+    const html = await render(PrivacyPage)
+
+    expect(html).toContain("Umami")
+    expect(html).toMatch(/interés legítimo/)
+    expect(html).toMatch(/dirección IP/)
+  })
+
   it("has a Spanish title", async () => {
     const metadata = await privacyMetadata()
 

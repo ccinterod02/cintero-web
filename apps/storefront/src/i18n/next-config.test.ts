@@ -42,6 +42,25 @@ describe("next.config", () => {
     )
   })
 
+  it("forwards only the tracker, its events and the error reports", async () => {
+    expect(await config.rewrites?.()).toMatchObject({
+      afterFiles: [
+        {
+          source: "/script.js",
+          destination: "http://cintero3d-umami:3000/script.js",
+        },
+        {
+          source: "/api/send",
+          destination: "http://cintero3d-umami:3000/api/send",
+        },
+        {
+          source: "/api/:project(\\d+)/envelope",
+          destination: "http://cintero3d-glitchtip:8000/api/:project/envelope/",
+        },
+      ],
+    })
+  })
+
   describe("images", () => {
     const optimizes = (url: string, nextConfig = config) =>
       hasRemoteMatch(

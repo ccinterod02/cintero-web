@@ -1,10 +1,10 @@
 import { Metadata } from "next"
 
 import { HomeContainer } from "@modules/home/containers/home-container"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { toJsonLd } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { buildLanguageAlternates, getSiteOrigin, STORE_NAME } from "@lib/util/site"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -13,9 +13,10 @@ export async function generateMetadata(props: {
   params: Promise<{ countryCode: string }>
 }): Promise<Metadata> {
   const { countryCode } = await props.params
-  const [origin, regions, t] = await Promise.all([
+  const [origin, regions, locale, t] = await Promise.all([
     getSiteOrigin(),
     listRegions(),
+    getLocale(),
     getTranslations("Home"),
   ])
 
@@ -25,12 +26,7 @@ export async function generateMetadata(props: {
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
-        ...Object.fromEntries(
-          listCountryCodes(regions).map((code) => [
-            `en-${code.toUpperCase()}`,
-            `${origin}/${code}`,
-          ])
-        ),
+        ...buildLanguageAlternates({ origin, regions, locale }),
         "x-default": origin,
       },
     },

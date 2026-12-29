@@ -8,6 +8,12 @@
     "adding": "Añadiendo…",
     "addError": "No se ha podido añadir al carrito. Inténtalo de nuevo.",
     "added": "{title} se ha añadido al carrito.",
+    "notesLabel": "Pago, plazo y entrega",
+    "notes": {
+      "payment": "No pagas nada ahora: primero hablamos contigo.",
+      "leadTime": "La imprimimos para ti, normalmente en un par de días.",
+      "delivery": "Entrega en mano, la concretamos contigo."
+    },
     "viewCart": "Ver carrito",
     "keepShopping": "Seguir comprando",
     "selectionUnavailable": "Esta combinación no está disponible.",
@@ -33,16 +39,17 @@
     "privacy": "Privacidad"
   },
   "Home": {
-    "metaTitle": "cintero3d · Objetos impresos en 3D",
-    "metaDescription": "Figuras y decoración impresas en 3D bajo pedido.",
+    "metaTitle": "Figuras y decoración impresas en 3D · cintero3d",
+    "metaDescription": "Figuras, adornos y decoración para casa impresos en 3D bajo pedido. Pides sin pagar, te contactamos y suele estar listo en un par de días.",
     "heroHeadlineStart": "Objetos impresos en 3D para casas con ",
     "heroHeadlineAccent": "carácter",
     "heroHeadlineEnd": ".",
-    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos solo cuando las pides.",
+    "heroDescription": "Figuras y decoración pensadas para quedarse. Las imprimimos cuando las pides y suelen estar listas en un par de días.",
     "heroPrimaryAction": "Ver el catálogo",
     "heroSecondaryAction": "Cómo funciona",
     "exploreTitle": "Explora",
     "exploreAction": "Ver piezas →",
+    "featuredTitle": "Destacados",
     "newsTitle": "Novedades",
     "newsAction": "Ver todo",
     "stepsTitleStart": "Así ",
@@ -58,14 +65,19 @@
       },
       "contact": {
         "title": "Te contactamos",
-        "description": "Concretamos contigo el pago y la entrega, y la imprimimos."
+        "description": "Te llamamos o escribimos para concretar el pago y la entrega."
+      },
+      "print": {
+        "title": "La imprimimos",
+        "description": "Suele estar lista en un par de días y te la damos en mano."
       }
     }
   },
   "Catalog": {
-    "metaTitle": "Catálogo · cintero3d",
-    "metaDescription": "Figuras y decoración impresas en 3D.",
-    "categoryMetaTitle": "{name} · cintero3d",
+    "metaTitle": "Catálogo de figuras y decoración en 3D · cintero3d",
+    "metaDescription": "Elige entre figuras y piezas de decoración impresas en 3D bajo pedido. Sin pagar nada en la web y con entrega en mano.",
+    "categoryMetaTitle": "{name} en impresión 3D · cintero3d",
+    "categoryMetaDescription": "{name}: piezas impresas en 3D bajo pedido. Sin pagar nada en la web y con entrega en mano.",
     "titleStart": "Figuras y ",
     "titleAccent": "decoración",
     "pieceCount": "{count, plural, one {# pieza} other {# piezas}}",
@@ -191,6 +203,11 @@
     "rightsTitle": "Tus derechos",
     "rightsText": "Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad escribiendo a",
     "complaintText": "También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (",
+    "analyticsTitle": "Analítica",
+    "analyticsText": "Medimos el uso de la web con Umami, una herramienta instalada en nuestro propio servidor que no utiliza cookies. Registra las páginas visitadas, la web de procedencia, el idioma, el navegador, el tipo de dispositivo, la ubicación aproximada y acciones como añadir un producto al carrito o enviar un pedido, con su importe. No registra tu nombre, tu correo electrónico ni tu teléfono. La dirección IP se usa para calcular la ubicación aproximada y un identificador que cambia cada mes, y no se guarda en la analítica.",
+    "analyticsBasisText": "La base jurídica es nuestro interés legítimo en conocer cómo se usa la tienda para mejorarla (artículo 6.1.f del Reglamento general de protección de datos). Puedes oponerte escribiéndonos.",
+    "errorsTitle": "Errores de la web",
+    "errorsText": "Si la web falla, se envía a nuestro propio servidor un aviso con el error, la página y el navegador, para poder arreglarlo. Quitamos del aviso los correos electrónicos y los números internos de los pedidos, no guardamos la dirección IP en él y lo borramos a los 30 días. La base jurídica es nuestro interés legítimo en que la tienda funcione (artículo 6.1.f del Reglamento general de protección de datos).",
     "cookiesTitle": "Cookies",
     "cookiesText": "Este sitio solo utiliza cookies técnicas, necesarias para el funcionamiento del carrito y de la sesión. No requieren consentimiento y no se usan para analítica ni publicidad."
   },
@@ -199,5 +216,22 @@
     "metaDescription": "Cómo contactar con cintero3d.",
     "title": "Contacto",
     "text": "Para cualquier duda sobre tu pedido o sobre una pieza, escríbenos a"
+  },
+  "NotFound": {
+    "metaTitle": "Página no encontrada · cintero3d",
+    "page": {
+      "title": "No encontramos esta página",
+      "text": "Puede que el enlace esté mal o que la pieza ya no esté disponible."
+    },
+    "cart": {
+      "title": "No encontramos tu carrito",
+      "text": "Puede que haya caducado. Vuelve al catálogo y añade tus piezas de nuevo."
+    },
+    "action": "Ver el catálogo"
+  },
+  "Error": {
+    "title": "Algo ha fallado",
+    "text": "No hemos podido mostrar esta página. Inténtalo de nuevo y, si sigue igual, escríbenos.",
+    "action": "Intentar de nuevo"
   }
 }

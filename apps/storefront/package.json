@@ -21,6 +21,8 @@
     "@medusajs/icons": "2.23.2",
     "@medusajs/js-sdk": "2.23.2",
     "@medusajs/ui-preset": "2.23.2",
+    "@sentry/browser": "^11.29.0",
+    "@sentry/node": "^11.29.0",
     "clsx": "^2.1.1",
     "lodash": "^4.17.21",
     "next": "16.5.1",

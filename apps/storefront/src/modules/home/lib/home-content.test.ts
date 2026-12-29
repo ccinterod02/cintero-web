@@ -22,7 +22,7 @@ describe("toCategoryTiles", () => {
       alt: "Estrella",
     })
     expect(tiles[1].image).toBeUndefined()
-    expect(tiles[1].tone).toBe("rose")
+    expect(tiles[1].tone).toBe("teal")
   })
 
   it("builds localized tiles and cycles the tones", () => {
@@ -40,7 +40,7 @@ describe("toCategoryTiles", () => {
 
     expect(tiles.map((tile) => tile.tone)).toEqual([
       "sand",
-      "rose",
+      "teal",
       "sand",
       "ink",
       "sand",

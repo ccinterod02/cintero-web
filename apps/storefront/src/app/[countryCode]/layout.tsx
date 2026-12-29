@@ -1,4 +1,5 @@
 import { getRegion } from "@lib/data/regions"
+import { AnalyticsScript } from "@modules/analytics/containers/analytics-script"
 import { notFound } from "next/navigation"
 
 export default async function CountryCodeLayout(props: {
@@ -12,5 +13,12 @@ export default async function CountryCodeLayout(props: {
     notFound()
   }
 
-  return props.children
+  const websiteId = process.env.UMAMI_WEBSITE_ID
+
+  return (
+    <>
+      {props.children}
+      {websiteId && <AnalyticsScript websiteId={websiteId} />}
+    </>
+  )
 }

@@ -1,3 +1,5 @@
+import { consumeSubmittedOrder } from "@modules/analytics/lib/analytics"
+import { redirect } from "next/navigation"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { submitOrder } from "./submit-order"
 
@@ -33,6 +35,7 @@ const options = [
 beforeEach(() => {
   vi.clearAllMocks()
   calls.length = 0
+  consumeSubmittedOrder()
   updateCart.mockImplementation(async () => {
     calls.push("updateCart")
     return cart
@@ -114,5 +117,25 @@ describe("submitOrder", () => {
     placeOrder.mockResolvedValue({ id: "cart_1" })
 
     await expect(submitOrder(values)).rejects.toThrow()
+
+    expect(consumeSubmittedOrder()).toBe(false)
+  })
+
+  it("does not report an order when placing it fails", async () => {
+    placeOrder.mockRejectedValue(new Error("boom"))
+
+    await expect(submitOrder(values)).rejects.toThrow("boom")
+
+    expect(consumeSubmittedOrder()).toBe(false)
+  })
+
+  it("reports the order when placing it redirects to the confirmation", async () => {
+    placeOrder.mockImplementation(async () =>
+      redirect("/es/order/order_1/confirmed"),
+    )
+
+    await expect(submitOrder(values)).rejects.toThrow("NEXT_REDIRECT")
+
+    expect(consumeSubmittedOrder()).toBe(true)
   })
 })

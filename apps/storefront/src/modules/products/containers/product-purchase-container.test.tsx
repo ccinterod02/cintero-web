@@ -5,9 +5,11 @@ import { ProductPurchaseContainer } from "./product-purchase-container"
 
 const addToCart = vi.hoisted(() => vi.fn())
 const notifyCartUpdated = vi.hoisted(() => vi.fn())
+const trackEvent = vi.hoisted(() => vi.fn())
 
 vi.mock("@lib/data/cart", () => ({ addToCart }))
 vi.mock("@lib/util/cart-events", () => ({ notifyCartUpdated }))
+vi.mock("@modules/analytics/lib/analytics", () => ({ trackEvent }))
 
 vi.mock("next-intl", () => ({
   useLocale: () => "es",
@@ -86,6 +88,7 @@ describe("ProductPurchaseContainer", () => {
   beforeEach(() => {
     addToCart.mockReset()
     notifyCartUpdated.mockReset()
+    trackEvent.mockReset()
   })
 
   it("preselects the first variant in stock and shows its price", () => {
@@ -125,6 +128,11 @@ describe("ProductPurchaseContainer", () => {
       variantId: "var_2",
       quantity: 2,
       countryCode: "es",
+    })
+    expect(trackEvent).toHaveBeenCalledTimes(1)
+    expect(trackEvent).toHaveBeenCalledWith("add_to_cart", {
+      product: "Dragón",
+      quantity: 2,
     })
   })
 
@@ -170,6 +178,7 @@ describe("ProductPurchaseContainer", () => {
     expect(screen.getByRole("button", { name: "addToCart" })).toBeEnabled()
     expect(screen.queryByRole("link", { name: "viewCart" })).toBeNull()
     expect(notifyCartUpdated).not.toHaveBeenCalled()
+    expect(trackEvent).not.toHaveBeenCalled()
   })
 
   it("disables the button when no variant matches the selection", async () => {
@@ -188,6 +197,15 @@ describe("ProductPurchaseContainer", () => {
 
     expect(screen.getByRole("button", { name: "addToCart" })).toBeDisabled()
     expect(screen.getByText("outOfStock")).toBeInTheDocument()
+  })
+
+  it("tells how payment, printing and delivery work next to the button", () => {
+    renderContainer()
+
+    const notes = within(screen.getByRole("list", { name: "notesLabel" }))
+    expect(
+      notes.getAllByRole("listitem").map((item) => item.textContent),
+    ).toEqual(["notes.payment", "notes.leadTime", "notes.delivery"])
   })
 
   it("renders the children after the purchase controls", () => {

@@ -13,12 +13,12 @@ describe("Logo", () => {
     )
   })
 
-  it("sets the 3d of the wordmark apart in cobalt italic", () => {
+  it("sets the 3d of the wordmark apart in petrol italic", () => {
     render(<Logo />)
 
     const accent = screen.getByText("3d")
     expect(accent.tagName).toBe("EM")
-    expect(accent).toHaveClass("text-cobalt")
+    expect(accent).toHaveClass("text-petrol")
   })
 
   it("shows only an accessible mark when asked", () => {

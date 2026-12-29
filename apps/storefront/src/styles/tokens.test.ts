@@ -15,17 +15,17 @@ describe("design tokens", () => {
       "surface-sand": "#E2D5C0",
       ink: "#13221D",
       "ink-muted": "#4F5B56",
-      cobalt: "#2A44D4",
-      "on-cobalt": "#FFFFFF",
-      rose: { DEFAULT: "#F2B8C6" },
+      petrol: "#1F6B6E",
+      "on-petrol": "#FFFFFF",
+      teal: { DEFAULT: "#62A3A5" },
       danger: "#B3261E",
     })
   })
 
-  it("keeps the default rose scale the starter still uses", () => {
+  it("keeps the default teal scale next to the brand teal", () => {
     const colors = resolveConfig(config).theme.colors
-    expect(colors.rose.DEFAULT).toBe("#F2B8C6")
-    expect(colors.rose["500"]).toBeDefined()
+    expect(colors.teal.DEFAULT).toBe("#62A3A5")
+    expect(colors.teal["500"]).toBeDefined()
   })
 
   it("maps the type scale, font families and radii", () => {

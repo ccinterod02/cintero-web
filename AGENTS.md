@@ -3,6 +3,7 @@
 ## Language
 
 - Everything in the repository is in English.
+- Always talk to the owner in Spanish.
 - No emoji, no filler.
 
 ## Code

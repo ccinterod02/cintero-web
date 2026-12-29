@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { getLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
@@ -12,7 +13,7 @@ import {
   getPricedVariants,
   toJsonLd,
 } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { buildLanguageAlternates, getSiteOrigin, STORE_NAME } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -42,7 +43,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
-  const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const [origin, regions, locale] = await Promise.all([
+    getSiteOrigin(),
+    listRegions(),
+    getLocale(),
+  ])
   const path = `/products/${product.handle}`
   const productUrl = `${origin}/${params.countryCode}${path}`
   const description = product.description || product.title
@@ -52,12 +57,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: productUrl,
-      languages: Object.fromEntries(
-        listCountryCodes(regions).map((code) => [
-          `en-${code.toUpperCase()}`,
-          `${origin}/${code}${path}`,
-        ])
-      ),
+      languages: buildLanguageAlternates({ origin, regions, locale, path }),
       types: { "text/markdown": `${productUrl}.md` },
     },
     openGraph: {

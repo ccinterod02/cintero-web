@@ -2,7 +2,7 @@ import type { ProductCardProps } from "@components/molecules/product-card"
 import { getProductPrice } from "@lib/util/get-product-price"
 import type { HttpTypes } from "@medusajs/types"
 
-const tones = ["sand", "rose", "sand", "ink"] as const
+const tones = ["sand", "teal", "sand", "ink"] as const
 
 export function toCategoryTiles({
   countryCode,
@@ -56,6 +56,34 @@ export function toProductCards({
         : undefined,
     }
   })
+}
+
+export function putMainFirst(
+  products: HttpTypes.StoreProduct[],
+  mainHandle: unknown,
+) {
+  return [
+    ...products.filter((product) => product.handle === mainHandle),
+    ...products.filter((product) => product.handle !== mainHandle),
+  ]
+}
+
+export function toHero(
+  products: HttpTypes.StoreProduct[],
+  countryCode: string,
+) {
+  const product = products.find(({ thumbnail }) => thumbnail)
+
+  return product?.thumbnail
+    ? {
+        product,
+        image: {
+          src: product.thumbnail,
+          alt: product.title,
+          href: `/${countryCode}/products/${product.handle}`,
+        },
+      }
+    : undefined
 }
 
 export function toHeroImage(products: HttpTypes.StoreProduct[]) {

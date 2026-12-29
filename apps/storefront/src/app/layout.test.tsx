@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import RootLayout from "./layout"
 
 const { getLocale } = vi.hoisted(() => ({ getLocale: vi.fn() }))
@@ -17,6 +17,12 @@ vi.mock("next/font/google", () => ({
   Instrument_Sans: () => ({ variable: "sans-font" }),
 }))
 
+vi.mock("@modules/errors/containers/error-reporter", () => ({
+  ErrorReporter: ({ projectId }: { projectId: string }) => (
+    <div data-error-project={projectId} />
+  ),
+}))
+
 vi.mock("@lib/util/env", () => ({
   getBaseURL: () => "https://3d.cintero.dev",
 }))
@@ -28,6 +34,10 @@ async function renderLayout() {
 describe("RootLayout", () => {
   beforeEach(() => {
     getLocale.mockResolvedValue("es")
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it("renders the page with the brand fonts and colors", async () => {
@@ -49,6 +59,16 @@ describe("RootLayout", () => {
   it("gives the page access to the translations", async () => {
     expect(await renderLayout()).toContain(
       '<div data-intl-provider=""><main class="relative"><p>Contenido</p></main></div>',
+    )
+  })
+
+  it("reports errors from outside the page only with a project", async () => {
+    vi.stubEnv("GLITCHTIP_DSN", "")
+    expect(await renderLayout()).not.toContain("data-error-project")
+
+    vi.stubEnv("GLITCHTIP_DSN", "http://abc@glitchtip:8000/3")
+    expect(await renderLayout()).toContain(
+      '</main></div><div data-error-project="3"></div>',
     )
   })
 })

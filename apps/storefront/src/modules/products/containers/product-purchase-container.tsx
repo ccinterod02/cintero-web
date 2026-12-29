@@ -4,6 +4,7 @@ import { ProductPurchase } from "@components/organisms/product-purchase"
 import { addToCart } from "@lib/data/cart"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import type { HttpTypes } from "@medusajs/types"
+import { trackEvent } from "@modules/analytics/lib/analytics"
 import {
   findVariant,
   getPurchaseState,
@@ -49,6 +50,7 @@ export function ProductPurchaseContainer({
     try {
       await addToCart({ variantId: variant.id, quantity, countryCode })
       notifyCartUpdated()
+      trackEvent("add_to_cart", { product: product.title, quantity })
       setAdded(true)
     } catch {
       setFailed(true)
@@ -85,6 +87,10 @@ export function ProductPurchaseContainer({
             ? t("selectionUnavailable")
             : t("outOfStock"),
         errorMessage: failed ? t("addError") : undefined,
+      }}
+      notes={{
+        label: t("notesLabel"),
+        items: [t("notes.payment"), t("notes.leadTime"), t("notes.delivery")],
       }}
       added={
         added

@@ -33,7 +33,7 @@ export function CategoryNav({ label, items, onSelect }: CategoryNavProps) {
                 "ui-transition ui-press flex min-h-11 items-center rounded-md border border-ink px-4 text-[15px] font-semibold no-underline md:border-transparent md:px-3 md:text-base md:font-medium",
                 item.current
                   ? "bg-ink text-surface md:font-semibold"
-                  : "text-ink hover:text-cobalt",
+                  : "text-ink hover:text-petrol",
               )}
             >
               {item.label}
