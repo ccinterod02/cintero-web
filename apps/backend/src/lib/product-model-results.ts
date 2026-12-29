@@ -110,10 +110,15 @@ const publishPhotos = async (
   for (const { id, name } of job.combinations) {
     for (const view of VIEWS) {
       const file = job.photos[photoKey(id, view)]
+      const earlier = product.images.find(({ url }) => url.endsWith(file))
+      if (earlier) {
+        published.push({ url: earlier.url, combination: id })
+        continue
+      }
       const content = await readFile(modelFilePath(job.id, file))
       const [{ url }] = await container.resolve(Modules.FILE).createFiles([
         {
-          filename: `${product.handle}-${slugOf(name)}-${view}.jpg`,
+          filename: `${product.handle}-${slugOf(name)}-${view}-${file}`,
           mimeType: "image/jpeg",
           content: content.toString("base64"),
           access: "public",
@@ -142,6 +147,7 @@ const applyResults = async (
 ) => {
   const photos = await publishPhotos(container, job, product)
   const existing = [...product.images].sort((a, b) => a.rank - b.rank)
+  const known = new Set(existing.map(({ url }) => url))
   await updateProductsWorkflow(container).run({
     input: {
       products: [
@@ -149,7 +155,9 @@ const applyResults = async (
           id: product.id,
           images: [
             ...existing.map(({ id, url }) => ({ id, url })),
-            ...photos.map(({ url }) => ({ url })),
+            ...photos
+              .filter(({ url }) => !known.has(url))
+              .map(({ url }) => ({ url })),
           ],
           thumbnail: product.thumbnail ?? photos[0].url,
         },
@@ -166,6 +174,11 @@ const applyResults = async (
       .filter(({ combination }) => combination === id)
       .map(({ url }) => imageIds.get(url)!)
     for (const variantId of variant_ids.filter((key) => variants.has(key))) {
+      await container
+        .resolve(Modules.PRODUCT)
+        .removeImageFromVariant(
+          add.map((image_id) => ({ image_id, variant_id: variantId })),
+        )
       await batchVariantImagesWorkflow(container).run({
         input: { variant_id: variantId, add },
       })

@@ -3,7 +3,11 @@ import { utimes } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { generateJwtToken, Modules } from "@medusajs/framework/utils"
+import {
+  ContainerRegistrationKeys,
+  generateJwtToken,
+  Modules,
+} from "@medusajs/framework/utils"
 import {
   createShippingProfilesWorkflow,
   updateProductsWorkflow,
@@ -431,6 +435,36 @@ medusaIntegrationTestRunner({
         expect(product.images).toHaveLength(7)
         expect(product.thumbnail).toBe(own)
         expect(messages).toHaveLength(1)
+      })
+
+      it("does not repeat photos when a delivery stopped halfway", async () => {
+        const { data } = await create()
+        const { complete } = await render()
+        const before = await readProduct(data.product_id)
+        await getContainer()
+          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+          .raw("update product_model set applied_at = null")
+
+        const { status } = await complete()
+
+        expect(status).toBe(204)
+        const after = await readProduct(data.product_id)
+        const urls = (images: any[]) => images.map(({ url }) => url).sort()
+        expect(urls(after.images)).toEqual(urls(before.images))
+        for (const variant of after.variants) {
+          expect(urls(variant.images)).toEqual(
+            urls(
+              before.variants.find(({ id }: any) => id === variant.id).images,
+            ),
+          )
+        }
+        const links = await getContainer()
+          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+          .raw(
+            "select count(*)::int as total from product_variant_product_image where deleted_at is null",
+          )
+        expect(links.rows[0].total).toBe(12)
+        expect((await state(data.product_id)).applied).toBe(true)
       })
 
       it("waits for the owner when the product is already published", async () => {
