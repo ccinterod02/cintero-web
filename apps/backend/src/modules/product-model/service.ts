@@ -39,6 +39,8 @@ export type RenderJob = Required<RenderRequest> & {
   error: string | null
 }
 
+export type Delivery = { replaced: string | null }
+
 const COLUMNS =
   "id, product_id, status, parts, combinations, views, photos, viewer, model_file, size, lease, attempts, error"
 
@@ -107,30 +109,42 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
     combination: string,
     view: string,
     file: string,
-  ): Promise<boolean> {
+  ): Promise<Delivery | null> {
     const job = await this.held(id, lease)
-    if (!job) return false
+    if (!job) return null
     const key = photoKey(combination, view)
     if (!expectedPhotos(job).includes(key)) {
       throw invalid(`Nobody asked for the photo ${key}`)
     }
-    const rows = await this.run(
-      `update product_model
+    const [delivery] = await this.run<Delivery>(
+      `with old as (
+         select id as old_id, photos ->> ? as replaced
+         from product_model where ${HELD} for update
+       )
+       update product_model
        set photos = photos || jsonb_build_object(?::text, ?::text),
            attempts = 0, updated_at = now()
-       where ${HELD} returning id`,
-      [key, file, id, lease],
+       from old where id = old_id returning replaced`,
+      [key, id, lease, key, file],
     )
-    return rows.length > 0
+    return delivery ?? null
   }
 
-  async recordModel(id: string, lease: string, file: string): Promise<boolean> {
-    const rows = await this.run(
-      `update product_model set model_file = ?, updated_at = now()
-       where ${HELD} returning id`,
-      [file, id, lease],
+  async recordModel(
+    id: string,
+    lease: string,
+    file: string,
+  ): Promise<Delivery | null> {
+    const [delivery] = await this.run<Delivery>(
+      `with old as (
+         select id as old_id, model_file as replaced
+         from product_model where ${HELD} for update
+       )
+       update product_model set model_file = ?, updated_at = now()
+       from old where id = old_id returning replaced`,
+      [id, lease, file],
     )
-    return rows.length > 0
+    return delivery ?? null
   }
 
   async complete(
@@ -199,11 +213,11 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
   }
 
   @InjectTransactionManager()
-  protected async run(
+  protected async run<T = RenderJob>(
     sql: string,
     values: unknown[],
     @MedusaContext() context: Context<EntityManager> = {},
-  ): Promise<RenderJob[]> {
+  ): Promise<T[]> {
     return context.transactionManager!.execute(sql, values)
   }
 }
