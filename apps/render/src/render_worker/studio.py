@@ -49,19 +49,21 @@ class Studio:
     def _run(self, action, piece, stop, **extra):
         folder = tempfile.TemporaryDirectory(dir=piece["folder"])
         try:
-            self._blender(Path(folder.name), {"action": action, **self._task(piece), **extra}, stop)
+            output = Path(folder.name)
+            for index, part in enumerate(piece["parts"]):
+                (output / f"part-{index}.stl").symlink_to(part["file"].resolve())
+            self._blender(output, {"action": action, **self._task(piece), **extra}, stop)
         except BaseException:
             folder.cleanup()
             raise
         return _Output(folder)
 
     def _task(self, piece):
-        parts = [{**part, "file": str(part["file"])} for part in piece["parts"]]
+        parts = [{"material": part["material"]} for part in piece["parts"]]
         return {"parts": parts, "views": piece["views"]}
 
     def _blender(self, output, task, stop):
-        task_file = output / "task.json"
-        task_file.write_text(json.dumps({**task, "output": str(output)}))
+        (output / "task.json").write_text(json.dumps(task))
         command = [
             self.blender,
             "--background",
@@ -72,13 +74,12 @@ class Studio:
             "1",
             "--python",
             str(SCENE),
-            "--",
-            str(task_file),
         ]
         environment = {key: value for key, value in os.environ.items() if key != "RENDER_SECRET"}
         with (output / "blender.log").open("w+") as output_log:
             process = subprocess.Popen(  # noqa: S603
                 command,
+                cwd=output,
                 stdout=output_log,
                 stderr=subprocess.STDOUT,
                 start_new_session=True,

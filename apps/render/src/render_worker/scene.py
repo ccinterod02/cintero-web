@@ -1,7 +1,6 @@
 import json
 import math
 import struct
-import sys
 from pathlib import Path
 
 import bpy
@@ -27,12 +26,16 @@ def linear(hex_color):
     return (*[v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values], 1.0)
 
 
+def part_file(index):
+    return Path.cwd() / f"part-{index}.stl"
+
+
 def load_parts(parts):
     objects = []
-    for part in parts:
+    for index, part in enumerate(parts):
         before = set(bpy.data.objects)
         try:
-            bpy.ops.wm.stl_import(filepath=part["file"])
+            bpy.ops.wm.stl_import(filepath=str(part_file(index)))
         except RuntimeError as error:
             raise Rejected("One of the STL files is empty or damaged") from error
         added = set(bpy.data.objects) - before
@@ -47,9 +50,9 @@ def load_parts(parts):
     return objects
 
 
-def check_files(parts):
-    for part in parts:
-        content = Path(part["file"]).read_bytes()
+def check_files(count):
+    for index in range(count):
+        content = part_file(index).read_bytes()
         triangles = int.from_bytes(content[80:84], "little")
         if len(content) != 84 + 50 * triangles:
             continue
@@ -217,7 +220,7 @@ def take_photo(objects, size, scale, task, path):
 def run(task, output):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if task["action"] == "measure":
-        check_files(task["parts"])
+        check_files(len(task["parts"]))
     objects = load_parts(task["parts"])
     low, high = limits(objects)
     size = high - low
@@ -234,8 +237,8 @@ def run(task, output):
 
 
 def main():
-    task = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text())
-    output = Path(task["output"])
+    output = Path.cwd()
+    task = json.loads((output / "task.json").read_text())
     try:
         result = run(task, output)
     except Rejected as reason:
