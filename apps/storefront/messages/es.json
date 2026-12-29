@@ -20,11 +20,19 @@
     "outOfStock": "Agotado.",
     "breadcrumb": "Ruta",
     "galleryThumbnail": "Ver foto {number}",
+    "viewer": {
+      "open": "Ver en 3D",
+      "close": "Ver fotos",
+      "measures": "Medidas",
+      "center": "Centrar",
+      "loading": "Cargando el modelo…",
+      "failed": "No se ha podido mostrar el modelo en 3D."
+    },
     "details": "Detalles",
     "detailMaterial": "Material",
     "detailDimensions": "Tamaño",
     "detailWeight": "Peso",
-    "dimensionsValue": "{length} × {width} × {height} cm",
+    "dimensionsValue": "{length, number} × {width, number} × {height, number} cm",
     "weightValue": "{value} g",
     "relatedTitleStart": "También te puede ",
     "relatedTitleAccent": "gustar"

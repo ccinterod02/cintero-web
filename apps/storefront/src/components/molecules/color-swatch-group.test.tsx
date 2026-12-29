@@ -87,4 +87,25 @@ describe("ColorSwatchGroup", () => {
     const swatches = container.querySelectorAll("[data-swatch]")
     expect(swatches[2]).toHaveStyle({ backgroundColor: "#2A44D4" })
   })
+
+  it("splits the swatch of a piece with several colors", () => {
+    const { container } = render(
+      <ColorSwatchGroup
+        label="Color"
+        options={[
+          { ...colors[0], hexes: ["#FFFFFF", "#13221D"] },
+          { ...colors[1], hexes: ["#FFFFFF", "#13221D", "#2A44D4"] },
+        ]}
+        value="black"
+        onChange={vi.fn()}
+      />,
+    )
+
+    const [two, three] =
+      container.querySelectorAll<HTMLElement>("[data-swatch]")
+    expect(two.style.backgroundImage).toBe(
+      "linear-gradient(135deg, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 50%, rgb(19, 34, 29) 50%, rgb(19, 34, 29) 100%)",
+    )
+    expect(three.style.backgroundImage).toContain("66.67%")
+  })
 })

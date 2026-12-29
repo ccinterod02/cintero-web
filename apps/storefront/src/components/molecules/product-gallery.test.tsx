@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { ProductGallery } from "./product-gallery"
 
 const images = [
@@ -70,5 +70,44 @@ describe("ProductGallery", () => {
     expect(container.querySelector("[data-placeholder]")).toHaveClass(
       "bg-surface-sand",
     )
+  })
+
+  it("goes back to the first photo when the photos change", async () => {
+    const { rerender } = render(<ProductGallery images={images} />)
+    await userEvent.click(screen.getByRole("button", { name: "Ver foto 2" }))
+
+    rerender(
+      <ProductGallery
+        images={[{ ...images[0], id: "c", alt: "Dragón azul" }, images[1]]}
+      />,
+    )
+
+    expect(screen.getByRole("img", { name: "Dragón azul" })).toBeInTheDocument()
+  })
+
+  it("shows the viewer instead of the photo until a photo is chosen", async () => {
+    const onToggle = vi.fn()
+    const viewer = {
+      openLabel: "Ver en 3D",
+      closeLabel: "Ver fotos",
+      onToggle,
+      content: <p>visor</p>,
+    }
+    const { rerender } = render(
+      <ProductGallery images={images} viewer={{ ...viewer, open: false }} />,
+    )
+    expect(screen.queryByText("visor")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Ver en 3D" }))
+    expect(onToggle).toHaveBeenLastCalledWith(true)
+
+    rerender(
+      <ProductGallery images={images} viewer={{ ...viewer, open: true }} />,
+    )
+    expect(screen.getByText("visor")).toBeInTheDocument()
+    expect(screen.queryAllByRole("img")).toHaveLength(0)
+    const second = screen.getByRole("button", { name: "Ver foto 2" })
+    expect(second).toHaveAttribute("aria-pressed", "false")
+    await userEvent.click(second)
+    expect(onToggle).toHaveBeenLastCalledWith(false)
   })
 })

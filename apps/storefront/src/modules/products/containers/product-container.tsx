@@ -1,22 +1,24 @@
-import { DetailList } from "@components/molecules/detail-list"
 import { ProductDetail } from "@components/organisms/product-detail"
 import type { HttpTypes } from "@medusajs/types"
+import { ProductDetailsContainer } from "@modules/products/containers/product-details-container"
 import { ProductGalleryContainer } from "@modules/products/containers/product-gallery-container"
 import { ProductPurchaseContainer } from "@modules/products/containers/product-purchase-container"
 import { ProductSelectionProvider } from "@modules/products/containers/product-selection"
-import { toDetailRows } from "@modules/products/lib/product-view"
+import type { ProductModel } from "@modules/products/lib/product-model"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 
 type ProductContainerProps = {
   product: HttpTypes.StoreProduct
   countryCode: string
+  model?: ProductModel | null
   related?: ReactNode
 }
 
 export async function ProductContainer({
   product,
   countryCode,
+  model,
   related,
 }: ProductContainerProps) {
   const t = await getTranslations("Product")
@@ -37,20 +39,11 @@ export async function ProductContainer({
             : [],
           current: product.title,
         }}
-        gallery={<ProductGalleryContainer product={product} />}
+        gallery={<ProductGalleryContainer product={product} model={model} />}
         related={related}
       >
         <ProductPurchaseContainer product={product} countryCode={countryCode}>
-          <DetailList
-            title={t("details")}
-            rows={toDetailRows(product, {
-              material: t("detailMaterial"),
-              dimensions: t("detailDimensions"),
-              weight: t("detailWeight"),
-              dimensionsValue: (size) => t("dimensionsValue", size),
-              weightValue: (value) => t("weightValue", { value }),
-            })}
-          />
+          <ProductDetailsContainer product={product} />
         </ProductPurchaseContainer>
       </ProductDetail>
     </ProductSelectionProvider>
