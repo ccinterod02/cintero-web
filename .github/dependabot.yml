@@ -25,6 +25,15 @@ updates:
       prefix: build
       include: scope
     open-pull-requests-limit: 10
+  - package-ecosystem: uv
+    directory: /apps/render
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -37,7 +46,7 @@ updates:
     commit-message:
       prefix: ci
   - package-ecosystem: docker
-    directories: [/apps/backend, /apps/storefront]
+    directories: [/apps/backend, /apps/storefront, /apps/render]
     schedule:
       interval: weekly
     cooldown:
