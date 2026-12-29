@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { getLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { getProductModel } from "@lib/data/product-models"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { ProductContainer } from "@modules/products/containers/product-container"
@@ -125,7 +126,10 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
-  const origin = await getSiteOrigin()
+  const [origin, model] = await Promise.all([
+    getSiteOrigin(),
+    getProductModel(pricedProduct.id),
+  ])
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
     region,
@@ -143,6 +147,7 @@ export default async function ProductPage(props: Props) {
       <ProductContainer
         product={pricedProduct}
         countryCode={params.countryCode}
+        model={model}
         related={
           <Suspense fallback={null}>
             <RelatedProductsContainer

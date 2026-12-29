@@ -41,9 +41,19 @@ export function findVariant(
   })
 }
 
+const isHex = (value: unknown): value is string =>
+  typeof value === "string" && hexPattern.test(value)
+
 const hexOf = (value: HttpTypes.StoreProductOptionValue) => {
   const hex = value.metadata?.hex
-  return typeof hex === "string" && hexPattern.test(hex) ? hex : undefined
+  return isHex(hex) ? hex : undefined
+}
+
+const hexesOf = (value: HttpTypes.StoreProductOptionValue) => {
+  const hexes = value.metadata?.hexes
+  return Array.isArray(hexes) && hexes.length > 1 && hexes.every(isHex)
+    ? { hexes }
+    : {}
 }
 
 export function toOptionGroups(
@@ -79,6 +89,7 @@ export function toOptionGroups(
             id: value.value,
             name: value.value,
             hex: hexOf(value) as string,
+            ...hexesOf(value),
           })),
         },
       ]
@@ -181,9 +192,11 @@ export function toDetailRows(
     }) => string
     weightValue: (value: number) => string
   },
+  variant?: HttpTypes.StoreProductVariant,
 ): DetailRow[] {
   const rows: DetailRow[] = []
-  const { length, width, height } = product
+  const measured = variant?.length && variant.width && variant.height
+  const { length, width, height } = measured ? variant : product
 
   if (product.material) {
     rows.push({ label: labels.material, value: product.material })

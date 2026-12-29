@@ -30,7 +30,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
-    "tailwindcss-radix": "^2.8.0"
+    "tailwindcss-radix": "^2.8.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.17",
@@ -44,6 +45,7 @@
     "@types/pg": "^8.11.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "ansi-colors": "^4.1.3",

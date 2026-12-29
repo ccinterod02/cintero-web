@@ -29,6 +29,7 @@ module.exports = {
         surface: "#F3EEE5",
         "surface-raised": "#FFFFFF",
         "surface-sand": "#E2D5C0",
+        "surface-stage": "#EBE3D5",
         ink: "#13221D",
         "ink-muted": "#4F5B56",
         petrol: "#1F6B6E",
