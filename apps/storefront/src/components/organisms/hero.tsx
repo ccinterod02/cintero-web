@@ -62,7 +62,7 @@ export function Hero({
         />
         <div
           data-picture-slot
-          className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-sand"
+          className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-sand outline-2 outline-offset-2 outline-petrol has-[a:focus-visible]:outline"
         >
           {image?.href ? (
             <Link href={image.href} className="group absolute inset-0">
