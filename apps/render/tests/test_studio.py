@@ -122,8 +122,7 @@ def test_stops_blender_when_asked_and_leaves_no_files(background, make_piece, fa
 
 def test_blender_never_sees_the_secret(background, make_piece, fake_blender, monkeypatch):
     monkeypatch.setenv("RENDER_SECRET", "hidden")
-    body = """for last; do :; done
-printf '{"size": "[%s]"}' "$RENDER_SECRET" > "$(dirname "$last")/result.json\""""
+    body = """printf '{"size": "[%s]"}' "$RENDER_SECRET" > result.json"""
 
     size = Studio(fake_blender(body), background).measure(
         make_piece(("body", b"")), threading.Event()
