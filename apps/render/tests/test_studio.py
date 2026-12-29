@@ -1,5 +1,6 @@
 import io
 import json
+import math
 import shutil
 import struct
 import threading
@@ -119,12 +120,54 @@ def test_stops_blender_when_asked_and_leaves_no_files(background, make_piece, fa
     assert [file.name for file in piece["folder"].iterdir()] == ["part-0.stl"]
 
 
+def test_blender_never_sees_the_secret(background, make_piece, fake_blender, monkeypatch):
+    monkeypatch.setenv("RENDER_SECRET", "hidden")
+    body = """for last; do :; done
+printf '{"size": "[%s]"}' "$RENDER_SECRET" > "$(dirname "$last")/result.json\""""
+
+    size = Studio(fake_blender(body), background).measure(
+        make_piece(("body", b"")), threading.Event()
+    )
+
+    assert size == "[]"
+
+
 @pytest.fixture
 def studio(background):
     blender = shutil.which("blender")
     if not blender:
         pytest.skip("Blender is not installed")
     return Studio(blender, background, threads=4, samples=1)
+
+
+def stl(triangles):
+    body = b"".join(struct.pack("<12fH", 0, 0, 0, *sum(t, ()), 0) for t in triangles)
+    return b"\0" * 80 + struct.pack("<I", len(triangles)) + body
+
+
+def broken_box():
+    content = bytearray(box_stl(40, 20, 30))
+    struct.pack_into("<f", content, 84 + 50 * 5 + 12, math.nan)
+    return bytes(content)
+
+
+def ball_stl(radius, steps, centre):
+    def point(row, column):
+        tilt, turn = math.pi * row / steps, 2 * math.pi * (column % steps) / steps
+        ring = math.sin(tilt) if row % steps else 0
+        return (
+            centre[0] + radius * ring * math.cos(turn),
+            centre[1] + radius * ring * math.sin(turn),
+            centre[2] + radius * math.cos(tilt),
+        )
+
+    triangles = []
+    for row in range(steps):
+        for column in range(steps):
+            a, b = point(row, column), point(row, column + 1)
+            c, d = point(row + 1, column), point(row + 1, column + 1)
+            triangles += [(a, c, d)] * (row < steps - 1) + [(a, d, b)] * (row > 0)
+    return stl(triangles)
 
 
 def read_glb(content):
@@ -151,8 +194,12 @@ def test_measures_the_whole_piece_in_millimetres(studio, make_piece):
         (b"\0" * 84, "empty"),
         (box_stl(0.04, 0.02, 0.05), "millimetres"),
         (box_stl(4000, 2000, 5000), "millimetres"),
+        (stl([((0, 0, 0), (100, 0, 0), (0, 100, 0))]), "flat"),
+        (stl([((0, 0, 0), (100, 0, 0), (0, 0, 100))]), "flat"),
+        (box_stl(100, 0.001, 0.001), "flat"),
+        (broken_box(), "damaged"),
     ],
-    ids=["garbage", "no triangles", "metres", "microns"],
+    ids=["garbage", "no triangles", "metres", "microns", "lying", "standing", "needle", "nan"],
 )
 def test_rejects_a_piece_that_cannot_be_right(studio, make_piece, content, reason):
     with pytest.raises(RejectedPiece, match=reason):

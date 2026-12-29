@@ -75,9 +75,14 @@ class Studio:
             "--",
             str(task_file),
         ]
+        environment = {key: value for key, value in os.environ.items() if key != "RENDER_SECRET"}
         with (output / "blender.log").open("w+") as output_log:
             process = subprocess.Popen(  # noqa: S603
-                command, stdout=output_log, stderr=subprocess.STDOUT, start_new_session=True
+                command,
+                stdout=output_log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                env=environment,
             )
             try:
                 self._wait(process, stop)

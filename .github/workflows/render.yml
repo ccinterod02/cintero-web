@@ -97,8 +97,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: version is new
         run: |
-          if docker buildx imagetools inspect "$IMAGE:${TAG#render-v}" > /dev/null 2>&1; then
+          if answer=$(docker buildx imagetools inspect "$IMAGE:${TAG#render-v}" 2>&1); then
             echo "::error::$IMAGE:${TAG#render-v} already exists"
+            exit 1
+          fi
+          if ! echo "$answer" | grep -qi 'not found'; then
+            echo "::error::the registry did not say whether $IMAGE:${TAG#render-v} exists"
             exit 1
           fi
       - id: build
