@@ -10,12 +10,12 @@ import type { EntityManager } from "@medusajs/framework/mikro-orm/postgresql"
 import { ProductModel } from "./models/product-model"
 
 export const MAX_ATTEMPTS = 5
-export const LEASE_SECONDS = 180
+const LEASE_SECONDS = 180
 const REDELIVERY_SECONDS = 600
 
 export const VIEWS = ["entera", "frente", "detalle"] as const
 
-export type ViewSettings = {
+type ViewSettings = {
   entera?: number
   frente?: number
   detalle?: number
@@ -23,9 +23,9 @@ export type ViewSettings = {
   focus?: [number, number]
 }
 
-export type Part = { id: string; material: string; file: string }
+type Part = { id: string; material: string; file: string }
 
-export type Finish = { hex: string; roughness: number }
+type Finish = { hex: string; roughness: number }
 
 export type Combination = {
   id: string
@@ -36,7 +36,7 @@ export type Combination = {
 
 export type Size = { width: number; depth: number; height: number }
 
-export type RenderRequest = {
+type RenderRequest = {
   id?: string
   product_id: string
   parts: Part[]

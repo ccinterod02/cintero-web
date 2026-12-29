@@ -32,8 +32,7 @@ const filament = (slug: string | undefined, material: string): Filament => {
   return found
 }
 
-export const heightLabel = (height: number) =>
-  `${String(height).replace(".", ",")} cm`
+const heightLabel = (height: number) => `${String(height).replace(".", ",")} cm`
 
 export const planCombinations = ({
   parts,
