@@ -9,8 +9,18 @@ const request = (productId: string) => ({
   product_id: productId,
   parts: [{ id: "body", material: "body", file: "body.stl" }],
   combinations: [
-    { id: "red", materials: { body: { hex: "FF0000", roughness: 0.6 } } },
-    { id: "blue", materials: { body: { hex: "0000FF", roughness: 0.6 } } },
+    {
+      id: "red",
+      name: "Red",
+      variant_ids: [],
+      materials: { body: { hex: "FF0000", roughness: 0.6 } },
+    },
+    {
+      id: "blue",
+      name: "Blue",
+      variant_ids: [],
+      materials: { body: { hex: "0000FF", roughness: 0.6 } },
+    },
   ],
   views: { entera: 35, width: 700 },
 })

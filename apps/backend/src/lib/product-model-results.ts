@@ -1,0 +1,224 @@
+import { readFile } from "node:fs/promises"
+import type { MedusaContainer } from "@medusajs/framework/types"
+import {
+  ContainerRegistrationKeys,
+  MedusaError,
+  Modules,
+} from "@medusajs/framework/utils"
+import {
+  batchVariantImagesWorkflow,
+  updateProductVariantsWorkflow,
+  updateProductsWorkflow,
+} from "@medusajs/medusa/core-flows"
+import { PRODUCT_MODEL_MODULE } from "../modules/product-model"
+import {
+  VIEWS,
+  photoKey,
+  type RenderJob,
+  type Size,
+} from "../modules/product-model/service"
+import type ProductModelModuleService from "../modules/product-model/service"
+import { reportError } from "./error-reporting"
+import { modelFilePath } from "./product-model-files"
+import { sendTelegramMessage } from "./telegram"
+
+type ProductRecord = {
+  id: string
+  title: string
+  handle: string
+  status: string
+  thumbnail: string | null
+  images: { id: string; url: string; rank: number }[]
+  variants: { id: string; height: number | null }[]
+}
+
+const readProduct = async (
+  container: MedusaContainer,
+  id: string,
+): Promise<ProductRecord | undefined> => {
+  const { data } = await container
+    .resolve(ContainerRegistrationKeys.QUERY)
+    .graph({
+      entity: "product",
+      fields: [
+        "id",
+        "title",
+        "handle",
+        "status",
+        "thumbnail",
+        "images.id",
+        "images.url",
+        "images.rank",
+        "variants.id",
+        "variants.height",
+      ],
+      filters: { id },
+    })
+  return data[0] as unknown as ProductRecord | undefined
+}
+
+const tellOwner = async (
+  container: MedusaContainer,
+  productId: string,
+  lines: string[],
+) => {
+  const token = process.env.TELEGRAM_BOT_TOKEN
+  const chatId = process.env.TELEGRAM_CHAT_ID
+  if (!token || !chatId) return
+  const adminUrl = process.env.MEDUSA_ADMIN_URL
+  const link = adminUrl ? ["", `${adminUrl}/products/${productId}`] : []
+  try {
+    await sendTelegramMessage(fetch, {
+      token,
+      chatId,
+      text: [...lines, ...link].join("\n"),
+    })
+  } catch (error) {
+    reportError(error, "Telegram render alert")
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .error(`Telegram render alert failed for product ${productId}`)
+  }
+}
+
+export const reportFailedRender = async (
+  container: MedusaContainer,
+  job: RenderJob,
+) => {
+  const product = await readProduct(container, job.product_id)
+  if (!product) return
+  await tellOwner(container, job.product_id, [
+    `No se han podido hacer las fotos: ${product.title}`,
+    job.error ?? "",
+  ])
+}
+
+const slugOf = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[^a-zA-Z0-9 ]/g, "")
+    .trim()
+    .replace(/ +/g, "-")
+    .toLowerCase()
+
+const publishPhotos = async (
+  container: MedusaContainer,
+  job: RenderJob,
+  product: ProductRecord,
+) => {
+  const published: { url: string; combination: string }[] = []
+  for (const { id, name } of job.combinations) {
+    for (const view of VIEWS) {
+      const file = job.photos[photoKey(id, view)]
+      const content = await readFile(modelFilePath(job.id, file))
+      const [{ url }] = await container.resolve(Modules.FILE).createFiles([
+        {
+          filename: `${product.handle}-${slugOf(name)}-${view}.jpg`,
+          mimeType: "image/jpeg",
+          content: content.toString("base64"),
+          access: "public",
+        },
+      ])
+      published.push({ url, combination: id })
+    }
+  }
+  return published
+}
+
+const centimetres = (millimetres: number) => Math.round(millimetres) / 10
+
+const measured = (height: number, size: Size) => {
+  const scale = (height * 10) / size.height
+  return {
+    width: centimetres(size.width * scale),
+    length: centimetres(size.depth * scale),
+  }
+}
+
+const applyResults = async (
+  container: MedusaContainer,
+  job: RenderJob,
+  product: ProductRecord,
+) => {
+  const photos = await publishPhotos(container, job, product)
+  const existing = [...product.images].sort((a, b) => a.rank - b.rank)
+  await updateProductsWorkflow(container).run({
+    input: {
+      products: [
+        {
+          id: product.id,
+          images: [
+            ...existing.map(({ id, url }) => ({ id, url })),
+            ...photos.map(({ url }) => ({ url })),
+          ],
+          thumbnail: product.thumbnail ?? photos[0].url,
+        },
+      ],
+    },
+  })
+  const updated = await readProduct(container, product.id)
+  const imageIds = new Map(updated!.images.map(({ id, url }) => [url, id]))
+  const variants = new Map(
+    product.variants.map((variant) => [variant.id, variant]),
+  )
+  for (const { id, variant_ids } of job.combinations) {
+    const add = photos
+      .filter(({ combination }) => combination === id)
+      .map(({ url }) => imageIds.get(url)!)
+    for (const variantId of variant_ids.filter((key) => variants.has(key))) {
+      await batchVariantImagesWorkflow(container).run({
+        input: { variant_id: variantId, add },
+      })
+    }
+  }
+  const sized = product.variants.filter(({ height }) => height)
+  if (sized.length > 0) {
+    await updateProductVariantsWorkflow(container).run({
+      input: {
+        product_variants: sized.map(({ id, height }) => ({
+          id,
+          ...measured(height!, job.size!),
+        })),
+      },
+    })
+  }
+  await container
+    .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
+    .markApplied(job.id)
+  return photos.length
+}
+
+export const deliverResults = async (
+  container: MedusaContainer,
+  { product_id }: RenderJob,
+  approved = false,
+) =>
+  container
+    .resolve(Modules.LOCKING)
+    .execute(`product-model-${product_id}`, async () => {
+      const job = await container
+        .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
+        .ofProduct(product_id)
+      const product = await readProduct(container, product_id)
+      if (!job || !product || job.applied_at) return
+      if (job.status !== "ready") {
+        throw new MedusaError(
+          MedusaError.Types.CONFLICT,
+          "The photos are not ready yet",
+        )
+      }
+      if (product.status === "published" && !approved) {
+        await tellOwner(container, product_id, [
+          `Fotos listas: ${product.title}`,
+          "El producto ya está publicado: revísalas y añádelas desde su ficha",
+        ])
+        return
+      }
+      const count = await applyResults(container, job, product)
+      if (!approved) {
+        await tellOwner(container, product_id, [
+          `Fotos listas: ${product.title}`,
+          `${count} fotos añadidas al borrador`,
+        ])
+      }
+    })

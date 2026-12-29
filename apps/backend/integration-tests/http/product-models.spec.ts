@@ -1,0 +1,520 @@
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs"
+import { utimes } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { generateJwtToken, Modules } from "@medusajs/framework/utils"
+import {
+  createShippingProfilesWorkflow,
+  updateProductsWorkflow,
+} from "@medusajs/medusa/core-flows"
+
+jest.setTimeout(120 * 1000)
+
+const SECRET = "s".repeat(40)
+const folder = mkdtempSync(join(tmpdir(), "product-models-"))
+process.env.RENDER_SECRET = SECRET
+process.env.PRODUCT_MODELS_DIR = folder
+process.env.TELEGRAM_BOT_TOKEN = "token"
+process.env.TELEGRAM_CHAT_ID = "chat"
+process.env.MEDUSA_ADMIN_URL = "https://admin.test/app"
+
+const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(50)])
+const GLB = Buffer.concat([Buffer.from("glTF"), Buffer.alloc(50)])
+const STL = Buffer.from("solid piece")
+const VIEWS = ["entera", "frente", "detalle"]
+
+medusaIntegrationTestRunner({
+  testSuite: ({ api, getContainer }) => {
+    describe("product models", () => {
+      const realFetch = globalThis.fetch
+      let admin: { headers: Record<string, string>; validateStatus: () => true }
+      let messages: string[]
+      let fetchSpy: jest.SpyInstance
+
+      beforeEach(async () => {
+        rmSync(folder, { recursive: true, force: true })
+        const container = getContainer()
+        const user = await container
+          .resolve(Modules.USER)
+          .createUsers({ email: "admin@example.invalid" })
+        const identity = await container
+          .resolve(Modules.AUTH)
+          .createAuthIdentities({
+            provider_identities: [
+              { provider: "emailpass", entity_id: "admin@example.invalid" },
+            ],
+            app_metadata: { user_id: user.id },
+          })
+        const token = generateJwtToken(
+          {
+            actor_id: user.id,
+            actor_type: "user",
+            auth_identity_id: identity.id,
+            app_metadata: { user_id: user.id },
+          },
+          {
+            secret: process.env.JWT_SECRET || "supersecret",
+            expiresIn: "1d",
+            jwtOptions: {},
+          },
+        )
+        admin = {
+          headers: { authorization: `Bearer ${token}` },
+          validateStatus: () => true,
+        }
+        await createShippingProfilesWorkflow(container).run({
+          input: { data: [{ name: "Default", type: "default" }] },
+        })
+        messages = []
+        fetchSpy = jest
+          .spyOn(globalThis, "fetch")
+          .mockImplementation(async (url, init) => {
+            if (!String(url).startsWith("https://api.telegram.org")) {
+              return realFetch(url, init)
+            }
+            messages.push(JSON.parse(String(init?.body)).text)
+            return new Response("{}")
+          })
+      })
+
+      afterEach(() => fetchSpy.mockRestore())
+      afterAll(() => rmSync(folder, { recursive: true, force: true }))
+
+      const upload = async (content: Buffer = STL) => {
+        const { status, data } = await api.post(
+          "/admin/product-models/files",
+          content,
+          {
+            ...admin,
+            headers: {
+              ...admin.headers,
+              "content-type": "application/octet-stream",
+            },
+          },
+        )
+        expect(status).toBe(201)
+        return data.file as string
+      }
+
+      const request = async (changes = {}) => ({
+        title: "Ciervo",
+        parts: [
+          { file: await upload(), material: "cuerpo" },
+          { file: await upload(), material: "astas" },
+        ],
+        combinations: [
+          {
+            name: "Marfil y cacao",
+            colors: { cuerpo: "blanco-marfil", astas: "marron-cacao" },
+          },
+          {
+            name: "Carbón",
+            colors: { cuerpo: "carbon", astas: "carbon" },
+          },
+        ],
+        sizes: [
+          { height: 15, price: 20 },
+          { height: 22.5, price: 35.5 },
+        ],
+        ...changes,
+      })
+
+      const create = async (changes = {}) =>
+        api.post("/admin/product-models", await request(changes), admin)
+
+      const readProduct = async (id: string) => {
+        const { data } = await getContainer()
+          .resolve("query")
+          .graph({
+            entity: "product",
+            fields: [
+              "*",
+              "images.*",
+              "options.title",
+              "options.values.*",
+              "variants.*",
+              "variants.prices.*",
+              "variants.options.value",
+              "variants.images.url",
+              "sales_channels.id",
+              "shipping_profile.id",
+            ],
+            filters: { id },
+          })
+        return data[0] as any
+      }
+
+      const state = async (id: string) =>
+        (await api.get(`/admin/product-models/${id}`, admin)).data
+
+      const worker = async (
+        method: string,
+        path: string,
+        data?: unknown,
+        lease = "",
+        type?: string,
+      ) =>
+        api.request({
+          method,
+          url: `/render/jobs/${path}`,
+          data,
+          headers: {
+            authorization: `Bearer ${SECRET}`,
+            "x-render-lease": lease,
+            ...(type ? { "content-type": type } : {}),
+          },
+          validateStatus: () => true,
+        })
+
+      const render = async (beforeCompleting = async () => {}) => {
+        const { data: job } = await worker("POST", "claim")
+        for (const { id } of job.combinations) {
+          for (const view of VIEWS) {
+            await worker(
+              "PUT",
+              `${job.id}/photos/${id}/${view}`,
+              JPEG,
+              job.lease,
+              "image/jpeg",
+            )
+          }
+        }
+        await worker(
+          "PUT",
+          `${job.id}/model`,
+          GLB,
+          job.lease,
+          "model/gltf-binary",
+        )
+        await beforeCompleting()
+        const complete = () =>
+          worker(
+            "POST",
+            `${job.id}/complete`,
+            { size: { width: 100, depth: 80, height: 200 } },
+            job.lease,
+          )
+        return { job, complete, answer: await complete() }
+      }
+
+      const setStatus = (id: string, status: string) =>
+        updateProductsWorkflow(getContainer()).run({
+          input: { products: [{ id, status: status as never }] },
+        })
+
+      it("is only for administrators", async () => {
+        const anonymous = { validateStatus: () => true }
+        const answers = await Promise.all([
+          api.post("/admin/product-models", {}, anonymous),
+          api.post("/admin/product-models/files", STL, anonymous),
+          api.get("/admin/product-models/palette", anonymous),
+        ])
+        expect(answers.map(({ status }) => status)).toEqual([401, 401, 401])
+      })
+
+      it("lists the colours that can be printed", async () => {
+        const { data } = await api.get("/admin/product-models/palette", admin)
+
+        expect(data.colors).toHaveLength(16)
+        expect(data.colors[0]).toEqual({
+          slug: "blanco-marfil",
+          name: "Blanco marfil",
+          material: "PLA mate",
+          hex: "F1EBDF",
+          roughness: 0.62,
+        })
+      })
+
+      it("creates a draft that can be sold as it is", async () => {
+        const { status, data } = await create()
+
+        expect(status).toBe(201)
+        const product = await readProduct(data.product_id)
+        expect(product).toEqual(
+          expect.objectContaining({ title: "Ciervo", status: "draft" }),
+        )
+        expect(product.sales_channels).toHaveLength(1)
+        expect(product.shipping_profile).toEqual({ id: expect.any(String) })
+        const variants = product.variants.map((variant: any) => ({
+          options: variant.options.map(({ value }: any) => value).sort(),
+          price: variant.prices.map((price: any) => [
+            price.currency_code,
+            price.amount,
+          ]),
+          height: variant.height,
+          stock: variant.manage_inventory,
+        }))
+        expect(variants).toHaveLength(4)
+        expect(variants).toEqual(
+          expect.arrayContaining([
+            {
+              options: ["15 cm", "Marfil y cacao"],
+              price: [["eur", 20]],
+              height: 15,
+              stock: false,
+            },
+            {
+              options: ["22,5 cm", "Carbón"],
+              price: [["eur", 35.5]],
+              height: 22.5,
+              stock: false,
+            },
+          ]),
+        )
+        const color = product.options.find(
+          ({ title }: any) => title === "Color",
+        )
+        expect(
+          Object.fromEntries(
+            color.values.map(({ value, metadata }: any) => [value, metadata]),
+          ),
+        ).toEqual({
+          "Marfil y cacao": { hex: "#F1EBDF", hexes: ["#F1EBDF", "#6F5034"] },
+          Carbón: { hex: "#2B2B2D", hexes: ["#2B2B2D"] },
+        })
+      })
+
+      it("queues the render with the originals out of public reach", async () => {
+        const { data } = await create()
+
+        expect(await state(data.product_id)).toEqual({
+          status: "queued",
+          error: null,
+          photos: 0,
+          total: 6,
+          viewer: true,
+          applied: false,
+        })
+        const { data: job } = await worker("POST", "claim")
+        expect(job.combinations[0]).toEqual({
+          id: "c0",
+          materials: {
+            cuerpo: { hex: "F1EBDF", roughness: 0.62 },
+            astas: { hex: "6F5034", roughness: 0.38 },
+          },
+        })
+        expect(
+          (
+            await worker(
+              "GET",
+              `${job.id}/parts/${job.parts[1].id}`,
+              undefined,
+              job.lease,
+            )
+          ).data,
+        ).toBe(STL.toString())
+        expect(readdirSync(join(folder, "uploads"))).toEqual([])
+      })
+
+      it("refuses requests that make no sense and creates nothing", async () => {
+        const part = async () => ({ file: await upload(), material: "cuerpo" })
+        const plain = { name: "Carbón", colors: { cuerpo: "carbon" } }
+        const single = async (changes: object) =>
+          create({
+            parts: [await part()],
+            combinations: [plain],
+            ...changes,
+          })
+        const answers = [
+          await single({ title: " " }),
+          await single({ parts: [] }),
+          await single({
+            parts: [{ file: "../../secret", material: "cuerpo" }],
+          }),
+          await single({
+            parts: [{ file: "part-missing.stl", material: "cuerpo" }],
+          }),
+          await single({ combinations: [] }),
+          await single({ combinations: [plain, plain] }),
+          await single({ combinations: [{ name: "X", colors: {} }] }),
+          await single({
+            combinations: [{ name: "X", colors: { cuerpo: "unknown" } }],
+          }),
+          await single({ sizes: [] }),
+          await single({ sizes: [{ height: 0, price: 5 }] }),
+          await single({ sizes: [{ height: 10, price: 0 }] }),
+          await single({
+            sizes: [
+              { height: 10, price: 5 },
+              { height: 10, price: 6 },
+            ],
+          }),
+        ]
+
+        expect(answers.map(({ status }) => status)).toEqual(
+          answers.map(() => 400),
+        )
+        const { data } = await getContainer()
+          .resolve("query")
+          .graph({ entity: "product", fields: ["id"] })
+        expect(data).toEqual([])
+        expect((await worker("POST", "claim")).status).toBe(204)
+      })
+
+      it("gives the files back when the product cannot be created", async () => {
+        await create()
+        const body = await request()
+
+        const { status } = await api.post("/admin/product-models", body, admin)
+
+        expect(status).toBeGreaterThanOrEqual(400)
+        expect(readdirSync(join(folder, "uploads")).sort()).toEqual(
+          body.parts.map(({ file }) => file).sort(),
+        )
+        await worker("POST", "claim")
+        expect((await worker("POST", "claim")).status).toBe(204)
+      })
+
+      it("forgets files uploaded long ago and never used", async () => {
+        const old = await upload()
+        const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000)
+        await utimes(join(folder, "uploads", old), longAgo, longAgo)
+
+        const fresh = await upload()
+
+        expect(existsSync(join(folder, "uploads", old))).toBe(false)
+        expect(existsSync(join(folder, "uploads", fresh))).toBe(true)
+      })
+
+      it("fills the draft with photos and sizes and tells the owner", async () => {
+        const { data } = await create()
+
+        const { answer } = await render()
+
+        expect(answer.status).toBe(204)
+        const product = await readProduct(data.product_id)
+        expect(product.images).toHaveLength(6)
+        expect(product.thumbnail).toBe(
+          product.images.sort((a: any, b: any) => a.rank - b.rank)[0].url,
+        )
+        const small = product.variants.find(
+          (variant: any) =>
+            variant.height === 15 &&
+            variant.options.some(({ value }: any) => value === "Carbón"),
+        )
+        expect(small).toEqual(
+          expect.objectContaining({ width: 7.5, length: 6, height: 15 }),
+        )
+        expect(small.images).toHaveLength(3)
+        expect(
+          small.images.every(({ url }: any) => url.includes("carbon")),
+        ).toBe(true)
+        expect(await state(data.product_id)).toEqual(
+          expect.objectContaining({
+            status: "ready",
+            photos: 6,
+            applied: true,
+          }),
+        )
+        expect(messages).toEqual([
+          `Fotos listas: Ciervo\n6 fotos añadidas al borrador\n\nhttps://admin.test/app/products/${data.product_id}`,
+        ])
+      })
+
+      it("adds the photos once and keeps the owner's own", async () => {
+        const { data } = await create()
+        const own = "https://img.test/own.jpg"
+
+        const { complete } = await render(async () => {
+          await updateProductsWorkflow(getContainer()).run({
+            input: {
+              products: [
+                { id: data.product_id, images: [{ url: own }], thumbnail: own },
+              ],
+            },
+          })
+        })
+        await complete()
+
+        const product = await readProduct(data.product_id)
+        expect(product.images).toHaveLength(7)
+        expect(product.thumbnail).toBe(own)
+        expect(messages).toHaveLength(1)
+      })
+
+      it("waits for the owner when the product is already published", async () => {
+        const { data } = await create()
+
+        await render(async () => {
+          await setStatus(data.product_id, "published")
+        })
+
+        expect((await readProduct(data.product_id)).images).toEqual([])
+        expect(await state(data.product_id)).toEqual(
+          expect.objectContaining({ status: "ready", applied: false }),
+        )
+        expect(messages[0]).toContain("ya está publicado")
+
+        const { status } = await api.post(
+          `/admin/product-models/${data.product_id}/apply`,
+          {},
+          admin,
+        )
+
+        expect(status).toBe(200)
+        expect((await readProduct(data.product_id)).images).toHaveLength(6)
+      })
+
+      it("tells the owner why a render failed and tries again when asked", async () => {
+        const { data } = await create()
+        const { data: job } = await worker("POST", "claim")
+        await worker(
+          "POST",
+          `${job.id}/fail`,
+          { error: "The piece is flat", permanent: true },
+          job.lease,
+        )
+
+        expect(messages[0]).toContain("Ciervo")
+        expect(messages[0]).toContain("The piece is flat")
+        const { status } = await api.post(
+          `/admin/product-models/${data.product_id}/retry`,
+          {},
+          admin,
+        )
+        expect(status).toBe(200)
+        expect((await state(data.product_id)).status).toBe("queued")
+      })
+
+      it("does not bother the owner with failures that will be retried", async () => {
+        await create()
+        const { data: job } = await worker("POST", "claim")
+
+        await worker(
+          "POST",
+          `${job.id}/fail`,
+          { error: "Blender failed", permanent: false },
+          job.lease,
+        )
+
+        expect(messages).toEqual([])
+      })
+
+      it("drops the job and its files with the product", async () => {
+        const { data } = await create()
+        const { data: job } = await worker("POST", "claim")
+
+        await api.delete(`/admin/products/${data.product_id}`, admin)
+        for (let i = 0; i < 50 && existsSync(join(folder, job.id)); i++) {
+          await new Promise((done) => setTimeout(done, 100))
+        }
+
+        expect(existsSync(join(folder, job.id))).toBe(false)
+        expect(
+          (await worker("POST", `${job.id}/heartbeat`, undefined, job.lease))
+            .status,
+        ).toBe(409)
+      })
+
+      it("knows nothing about products made by hand", async () => {
+        const answers = await Promise.all([
+          api.get("/admin/product-models/prod_other", admin),
+          api.post("/admin/product-models/prod_other/retry", {}, admin),
+          api.post("/admin/product-models/prod_other/apply", {}, admin),
+        ])
+        expect(answers.map(({ status }) => status)).toEqual([404, 404, 404])
+      })
+    })
+  },
+})

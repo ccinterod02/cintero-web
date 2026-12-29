@@ -26,11 +26,17 @@ export type Part = { id: string; material: string; file: string }
 
 export type Finish = { hex: string; roughness: number }
 
-export type Combination = { id: string; materials: Record<string, Finish> }
+export type Combination = {
+  id: string
+  name: string
+  variant_ids: string[]
+  materials: Record<string, Finish>
+}
 
 export type Size = { width: number; depth: number; height: number }
 
 export type RenderRequest = {
+  id?: string
   product_id: string
   parts: Part[]
   combinations: Combination[]
@@ -47,12 +53,13 @@ export type RenderJob = Required<RenderRequest> & {
   lease: string | null
   attempts: number
   error: string | null
+  applied_at: Date | null
 }
 
 export type Delivery = { replaced: string | null }
 
 const COLUMNS =
-  "id, product_id, status, parts, combinations, views, photos, viewer, model_file, size, lease, attempts, error"
+  "id, product_id, status, parts, combinations, views, photos, viewer, model_file, size, lease, attempts, error, applied_at"
 
 const HELD =
   "id = ? and lease = ? and status = 'rendering' and deleted_at is null"
@@ -72,6 +79,23 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
       ...request,
       photos: {},
     } as any)) as unknown as RenderJob
+  }
+
+  async ofProduct(productId: string): Promise<RenderJob | null> {
+    const [job] = await this.run(
+      `select ${COLUMNS} from product_model
+       where product_id = ? and deleted_at is null`,
+      [productId],
+    )
+    return job ?? null
+  }
+
+  async markApplied(id: string): Promise<void> {
+    await this.run(
+      `update product_model set applied_at = now(), updated_at = now()
+       where id = ? returning id`,
+      [id],
+    )
   }
 
   async claim(): Promise<RenderJob | null> {
