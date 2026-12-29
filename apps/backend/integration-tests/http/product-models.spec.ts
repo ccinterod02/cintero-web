@@ -9,7 +9,9 @@ import {
   Modules,
 } from "@medusajs/framework/utils"
 import {
+  createApiKeysWorkflow,
   createShippingProfilesWorkflow,
+  linkSalesChannelsToApiKeyWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
 
@@ -488,6 +490,98 @@ medusaIntegrationTestRunner({
 
         expect(status).toBe(200)
         expect((await readProduct(data.product_id)).images).toHaveLength(6)
+      })
+
+      describe("in the shop", () => {
+        const shopKey = async (channel?: string) => {
+          const container = getContainer()
+          const [store] = await container.resolve(Modules.STORE).listStores()
+          const {
+            result: [key],
+          } = await createApiKeysWorkflow(container).run({
+            input: {
+              api_keys: [
+                { title: "Shop", type: "publishable", created_by: "" },
+              ],
+            },
+          })
+          await linkSalesChannelsToApiKeyWorkflow(container).run({
+            input: {
+              id: key.id,
+              add: [channel ?? store.default_sales_channel_id!],
+            },
+          })
+          return key.token
+        }
+
+        const visit = async (path: string, key: string) =>
+          api.get(`/store/product-models/${path}`, {
+            headers: { "x-publishable-api-key": key },
+            responseType: path.endsWith("/file") ? "arraybuffer" : "json",
+            validateStatus: () => true,
+          })
+
+        it("serves the model of a published product", async () => {
+          const { data } = await create()
+          await render()
+          await setStatus(data.product_id, "published")
+          const key = await shopKey()
+
+          const model = await visit(data.product_id, key)
+          const file = await visit(`${data.product_id}/file`, key)
+
+          const product = await readProduct(data.product_id)
+          const charcoal = product.variants.find(({ title }: any) =>
+            title.startsWith("Carbón"),
+          )
+          expect(model.status).toBe(200)
+          expect(model.data.model).toEqual({
+            version: expect.stringMatching(/^[0-9a-f-]{36}$/),
+            size: { width: 100, depth: 80, height: 200 },
+            finishes: expect.objectContaining({
+              [charcoal.id]: {
+                cuerpo: { hex: "#2B2B2D", roughness: expect.any(Number) },
+                astas: { hex: "#2B2B2D", roughness: expect.any(Number) },
+              },
+            }),
+          })
+          expect(Object.keys(model.data.model.finishes)).toHaveLength(4)
+          expect(file.status).toBe(200)
+          expect(file.headers["content-type"]).toBe("model/gltf-binary")
+          expect(Buffer.from(file.data)).toEqual(GLB)
+        })
+
+        it("hides everything the shop should not show", async () => {
+          const { data } = await create()
+          const key = await shopKey()
+          const answers = async (token = key) => [
+            (await visit(data.product_id, token)).status,
+            (await visit(`${data.product_id}/file`, token)).status,
+          ]
+          await setStatus(data.product_id, "published")
+          expect(await answers()).toEqual([404, 404])
+
+          await render()
+          expect(await answers()).toEqual([200, 200])
+
+          const channel = await getContainer()
+            .resolve(Modules.SALES_CHANNEL)
+            .createSalesChannels({ name: "Other" })
+          expect(await answers(await shopKey(channel.id))).toEqual([404, 404])
+
+          await setStatus(data.product_id, "draft")
+          expect(await answers()).toEqual([404, 404])
+        })
+
+        it("hides the model when the viewer is off", async () => {
+          const { data } = await create({ viewer: false })
+          await render()
+          await setStatus(data.product_id, "published")
+          const key = await shopKey()
+
+          expect((await visit(data.product_id, key)).status).toBe(404)
+          expect((await visit(`${data.product_id}/file`, key)).status).toBe(404)
+        })
       })
 
       it("tells the owner why a render failed and tries again when asked", async () => {
