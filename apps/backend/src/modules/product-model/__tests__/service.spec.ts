@@ -12,7 +12,7 @@ const request = (productId: string) => ({
     { id: "red", materials: { body: { hex: "FF0000", roughness: 0.6 } } },
     { id: "blue", materials: { body: { hex: "0000FF", roughness: 0.6 } } },
   ],
-  views: { entera: {} },
+  views: { entera: 35, width: 700 },
 })
 
 const size = { width: 10, depth: 20, height: 30 }
@@ -168,8 +168,8 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
           service.recordPhoto(job.id, job.lease!, "green", "entera", "a.jpg"),
         ).rejects.toThrow("green/entera")
         await expect(
-          service.recordPhoto(job.id, job.lease!, "red", "other", "a.jpg"),
-        ).rejects.toThrow("red/other")
+          service.recordPhoto(job.id, job.lease!, "red", "width", "a.jpg"),
+        ).rejects.toThrow("red/width")
       })
 
       it("ignores deliveries without the current lease", async () => {
@@ -196,8 +196,18 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
       const deliverAll = async () => {
         await enqueue()
         const job = (await service.claim())!
-        await service.recordPhoto(job.id, job.lease!, "red", "entera", "a.jpg")
-        await service.recordPhoto(job.id, job.lease!, "blue", "entera", "b.jpg")
+        for (const combination of ["red", "blue"]) {
+          for (const view of ["entera", "frente", "detalle"]) {
+            const file = `${combination}-${view}.jpg`
+            await service.recordPhoto(
+              job.id,
+              job.lease!,
+              combination,
+              view,
+              file,
+            )
+          }
+        }
         await service.recordModel(job.id, job.lease!, "m.glb")
         return job
       }
@@ -228,7 +238,9 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
 
         await expect(
           service.complete(job.id, job.lease!, size),
-        ).rejects.toThrow("blue/entera")
+        ).rejects.toThrow(
+          "red/frente, red/detalle, blue/entera, blue/frente, blue/detalle",
+        )
         expect((await read(job.id)).status).toBe("rendering")
       })
 

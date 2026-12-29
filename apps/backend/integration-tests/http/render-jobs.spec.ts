@@ -44,7 +44,7 @@ medusaIntegrationTestRunner({
           combinations: [
             { id: "red", materials: { body: { hex: "FF0000", roughness: 1 } } },
           ],
-          views: { entera: {} },
+          views: {},
         })
         await mkdir(join(folder, id), { recursive: true })
         await writeFile(join(folder, id, "part-0.stl"), STL)
@@ -57,7 +57,14 @@ medusaIntegrationTestRunner({
           })
         const post = (action: string, body?: unknown) =>
           send("POST", `${id}/${action}`, body, lease)
-        return { id, lease, job: data, put, post }
+        const putPhotos = async () => {
+          const answers = []
+          for (const view of ["entera", "frente", "detalle"]) {
+            answers.push(await put(`photos/red/${view}`, JPEG))
+          }
+          return answers
+        }
+        return { id, lease, job: data, put, post, putPhotos }
       }
 
       afterAll(() => rmSync(folder, { recursive: true, force: true }))
@@ -92,7 +99,7 @@ medusaIntegrationTestRunner({
           combinations: [
             { id: "red", materials: { body: { hex: "FF0000", roughness: 1 } } },
           ],
-          views: { entera: {} },
+          views: {},
           done: [],
           model: true,
           model_done: false,
@@ -117,16 +124,16 @@ medusaIntegrationTestRunner({
       })
 
       it("takes a whole job from start to end", async () => {
-        const { id, job, put, post } = await start()
+        const { id, job, put, post, putPhotos } = await start()
 
         const statuses = [
           await post("heartbeat"),
           await put("model", GLB, "model/gltf-binary"),
-          await put("photos/red/entera", JPEG),
+          ...(await putPhotos()),
           await post("complete", { size }),
         ].map(({ status }) => status)
 
-        expect(statuses).toEqual([204, 204, 204, 204])
+        expect(statuses).toEqual(Array(6).fill(204))
         const saved = await jobs().retrieveProductModel(id)
         expect(saved).toEqual(
           expect.objectContaining({ status: "ready", size, lease: job.lease }),
@@ -135,7 +142,7 @@ medusaIntegrationTestRunner({
           readFileSync(join(folder, id, saved.photos["red/entera"])),
         ).toEqual(JPEG)
         expect(readFileSync(join(folder, id, saved.model_file))).toEqual(GLB)
-        expect(readdirSync(join(folder, id))).toHaveLength(3)
+        expect(readdirSync(join(folder, id))).toHaveLength(5)
       })
 
       it("tells the next worker what is already done", async () => {
@@ -190,9 +197,9 @@ medusaIntegrationTestRunner({
       })
 
       it("keeps only the files in use when the job ends", async () => {
-        const { id, put, post } = await start()
+        const { id, put, post, putPhotos } = await start()
         await writeFile(join(folder, id, "photo-leftover.jpg"), JPEG)
-        await put("photos/red/entera", JPEG)
+        await putPhotos()
         await put("photos/red/entera", JPEG)
         await put("model", GLB, "model/gltf-binary")
 
@@ -200,7 +207,7 @@ medusaIntegrationTestRunner({
 
         const { photos, model_file } = await jobs().retrieveProductModel(id)
         expect(readdirSync(join(folder, id)).sort()).toEqual(
-          ["part-0.stl", photos["red/entera"], model_file].sort(),
+          ["part-0.stl", ...Object.values<string>(photos), model_file].sort(),
         )
       })
 
