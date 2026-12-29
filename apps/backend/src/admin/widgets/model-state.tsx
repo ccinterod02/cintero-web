@@ -38,9 +38,7 @@ const ModelState = ({ data: product }: { data: { id: string } }) => {
     queryKey,
     queryFn: () => getModelState(product.id),
     refetchInterval: ({ state: { data } }) =>
-      data?.status === "queued" || data?.status === "rendering"
-        ? POLL_MS
-        : false,
+      data && data.status !== "failed" && !data.applied ? POLL_MS : false,
   })
   const action = useMutation({
     mutationFn: (run: (id: string) => Promise<State>) => run(product.id),
