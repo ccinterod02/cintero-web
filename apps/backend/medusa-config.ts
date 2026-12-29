@@ -35,6 +35,7 @@ module.exports = defineConfig({
   },
   modules: [
     { resolve: './src/modules/social' },
+    { resolve: './src/modules/product-model' },
     {
       resolve: '@medusajs/medusa/auth',
       options: {
