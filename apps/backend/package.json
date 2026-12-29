@@ -30,6 +30,7 @@
     "@medusajs/dashboard": "2.23.2",
     "@medusajs/draft-order": "2.23.2",
     "@medusajs/framework": "2.23.2",
+    "@medusajs/icons": "2.23.2",
     "@medusajs/medusa": "2.23.2",
     "@medusajs/ui": "4.3.2",
     "@sentry/node": "^11.29.0",

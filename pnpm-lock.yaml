@@ -256,6 +256,9 @@ importers:
       '@medusajs/framework':
         specifier: 2.23.2
         version: 2.23.2(@medusajs/cli@2.23.2(@types/node@20.19.43)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))(zod@4.6.7)
+      '@medusajs/icons':
+        specifier: 2.23.2
+        version: 2.23.2(react@19.3.1)
       '@medusajs/medusa':
         specifier: 2.23.2
         version: 2.23.2(acc9f116517c0267a40915163e375f26)
