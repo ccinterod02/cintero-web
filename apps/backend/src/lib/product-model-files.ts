@@ -87,8 +87,8 @@ const PART_NAME = /^part-[0-9a-f-]{36}\.stl$/
 const forgetOldUploads = async () => {
   const oldest = Date.now() - UPLOAD_LIFETIME_MS
   for (const file of await readdir(join(modelsFolder(), UPLOADS))) {
-    const { mtimeMs } = await stat(modelFilePath(UPLOADS, file))
-    if (mtimeMs < oldest) await removeModelFile(UPLOADS, file)
+    const found = await stat(modelFilePath(UPLOADS, file)).catch(() => null)
+    if (found && found.mtimeMs < oldest) await removeModelFile(UPLOADS, file)
   }
 }
 
@@ -114,8 +114,18 @@ const moveFiles = async (from: string, to: string, files: string[]) => {
   }
 }
 
-export const takeUploads = (id: string, files: string[]) =>
-  moveFiles(UPLOADS, id, files)
+export const takeUploads = async (id: string, files: string[]) => {
+  const taken: string[] = []
+  try {
+    for (const file of files) {
+      await moveFiles(UPLOADS, id, [file])
+      taken.push(file)
+    }
+  } catch (error) {
+    await returnUploads(id, taken)
+    throw error
+  }
+}
 
 export const returnUploads = async (id: string, files: string[]) => {
   await moveFiles(id, UPLOADS, files)

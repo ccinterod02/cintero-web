@@ -46,7 +46,7 @@
       "waiting": "Waiting for you",
       "failed": "Failed",
       "photos": "{{photos}} of {{total}} photos",
-      "applyHint": "The product is already published. If you add the photos, they will be seen in the shop straight away.",
+      "applyHint": "The photos are not in the product yet. If it is published, they will be seen in the shop as soon as you add them.",
       "apply": "Add the photos",
       "retry": "Try again",
       "actionFailed": "It could not be done"

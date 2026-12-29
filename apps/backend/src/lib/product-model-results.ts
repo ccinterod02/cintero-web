@@ -93,6 +93,8 @@ export const reportFailedRender = async (
   ])
 }
 
+const LONGEST_SLUG = 60
+
 const slugOf = (text: string) =>
   text
     .normalize("NFD")
@@ -100,11 +102,13 @@ const slugOf = (text: string) =>
     .trim()
     .replace(/ +/g, "-")
     .toLowerCase()
+    .slice(0, LONGEST_SLUG)
 
 const publishPhotos = async (
   container: MedusaContainer,
   job: RenderJob,
   product: ProductRecord,
+  created: string[],
 ) => {
   const published: { url: string; combination: string }[] = []
   for (const { id, name } of job.combinations) {
@@ -116,7 +120,7 @@ const publishPhotos = async (
         continue
       }
       const content = await readFile(modelFilePath(job.id, file))
-      const [{ url }] = await container.resolve(Modules.FILE).createFiles([
+      const [saved] = await container.resolve(Modules.FILE).createFiles([
         {
           filename: `${product.handle}-${slugOf(name)}-${view}-${file}`,
           mimeType: "image/jpeg",
@@ -124,7 +128,8 @@ const publishPhotos = async (
           access: "public",
         },
       ])
-      published.push({ url, combination: id })
+      created.push(saved.id)
+      published.push({ url: saved.url, combination: id })
     }
   }
   return published
@@ -140,12 +145,20 @@ const measured = (height: number, size: Size) => {
   }
 }
 
-const applyResults = async (
+const addPhotos = async (
   container: MedusaContainer,
   job: RenderJob,
-  product: ProductRecord,
+  before: ProductRecord,
+  created: string[],
 ) => {
-  const photos = await publishPhotos(container, job, product)
+  const photos = await publishPhotos(container, job, before, created)
+  const product = await readProduct(container, before.id)
+  if (!product) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_FOUND,
+      "The product was deleted before its photos were added",
+    )
+  }
   const existing = [...product.images].sort((a, b) => a.rank - b.rank)
   const known = new Set(existing.map(({ url }) => url))
   await updateProductsWorkflow(container).run({
@@ -164,6 +177,21 @@ const applyResults = async (
       ],
     },
   })
+  return photos
+}
+
+const applyResults = async (
+  container: MedusaContainer,
+  job: RenderJob,
+  product: ProductRecord,
+) => {
+  const created: string[] = []
+  const photos = await addPhotos(container, job, product, created).catch(
+    async (error) => {
+      await container.resolve(Modules.FILE).deleteFiles(created)
+      throw error
+    },
+  )
   const updated = await readProduct(container, product.id)
   const imageIds = new Map(updated!.images.map(({ id, url }) => [url, id]))
   const variants = new Map(
@@ -204,7 +232,7 @@ const applyResults = async (
 export const deliverResults = async (
   container: MedusaContainer,
   { product_id }: RenderJob,
-  approved = false,
+  { approved = false, resumed = false } = {},
 ) =>
   container
     .resolve(Modules.LOCKING)
@@ -221,6 +249,7 @@ export const deliverResults = async (
         )
       }
       if (product.status === "published" && !approved) {
+        if (resumed) return
         await tellOwner(container, product_id, [
           `Fotos listas: ${product.title}`,
           "El producto ya está publicado: revísalas y añádelas desde su ficha",
@@ -235,3 +264,20 @@ export const deliverResults = async (
         ])
       }
     })
+
+export const resumeDeliveries = async (container: MedusaContainer) => {
+  const jobs = await container
+    .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
+    .undelivered()
+  for (const job of jobs) {
+    try {
+      await deliverResults(container, job, { resumed: true })
+    } catch (error) {
+      reportError(error, "Render delivery")
+      container
+        .resolve(ContainerRegistrationKeys.LOGGER)
+        .error(`The photos of product ${job.product_id} were not added`)
+    }
+  }
+  return jobs.length > 0
+}

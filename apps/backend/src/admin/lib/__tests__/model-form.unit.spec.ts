@@ -59,6 +59,23 @@ describe("model form", () => {
     expect(name({ Cuerpo: "carbon", Astas: "carbon" })).toBe("Carbón")
   })
 
+  it("gives different names to different combinations of three parts", () => {
+    const name = (...slugs: string[]) =>
+      combinationName(
+        { Cuerpo: slugs[0], Astas: slugs[1], Base: slugs[2] },
+        ["Cuerpo", "Astas", "Base"],
+        palette,
+      )
+
+    expect(name("carbon", "marron-cacao", "carbon")).toBe(
+      "Carbón / Marrón cacao / Carbón",
+    )
+    expect(name("carbon", "marron-cacao", "marron-cacao")).toBe(
+      "Carbón / Marrón cacao / Marrón cacao",
+    )
+    expect(name("carbon", "carbon", "carbon")).toBe("Carbón")
+  })
+
   it("turns the form into the request the server expects", () => {
     expect(problemsOf(form())).toEqual([])
     expect(toRequest(form({ title: "  Ciervo " }), palette)).toEqual({
