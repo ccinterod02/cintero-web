@@ -46,10 +46,12 @@ services:
         mv "$$dump.partial" "$$dump"
         find /backups -maxdepth 1 -name '*.dump' -mtime +30 -delete
         find /backups -maxdepth 1 -name '*.partial' -mtime +1 -delete
-        mkdir -p /backups/files/static /backups/files/models
-        cp -Rpu /files/static/. /backups/files/static/
-        for model in /files/models/pmodel_*; do
-          [ ! -d "$$model" ] || cp -Rpu "$$model" /backups/files/models/
+        cd /files
+        find static models -type f ! -path 'models/uploads/*' | while IFS= read -r file; do
+          [ ! -e "/backups/files/$$file" ] || continue
+          mkdir -p "/backups/files/$$(dirname "$$file")"
+          cp -p "$$file" "/backups/files/$$file.partial"
+          mv "/backups/files/$$file.partial" "/backups/files/$$file"
         done
     environment:
       PGHOST: cintero3d-db

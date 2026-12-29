@@ -186,7 +186,13 @@ jobs:
               echo "::error::$ref does not use version ${TAG#v}"
               exit 1
             fi
-            digest=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r .digest)
+            digest=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r .digest) || true
+            if [[ $digest != sha256:* && $manifest == deploy/render/compose.yaml ]]; then
+              echo "::warning::$ref is not published; the shop is deployed without changing the render worker"
+              rm -r out/deploy/render
+              awk '/^---$/ { exit } { print }' .doco-cd.yaml > out/.doco-cd.yaml
+              continue
+            fi
             if [[ $digest != sha256:* ]]; then
               echo "::error::$ref has no digest"
               exit 1
