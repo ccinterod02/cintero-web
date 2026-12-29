@@ -30,6 +30,7 @@ import {
   uploadPart,
 } from "../lib/product-models-api"
 import { ColorGrid, CombinationRows } from "./colors-field"
+import { LoadFailed } from "./load-failed"
 import { PartsField } from "./parts-field"
 import { SizesField } from "./sizes-field"
 
@@ -68,7 +69,11 @@ export const ModelForm = () => {
   const navigate = useNavigate()
   const [form, setForm] = useState<Form>(emptyForm)
   const [checked, setChecked] = useState(false)
-  const { data: palette = [] } = useQuery({
+  const {
+    data: palette = [],
+    isError: paletteFailed,
+    refetch: loadPalette,
+  } = useQuery({
     queryKey: ["product-model-palette"],
     queryFn: getPalette,
   })
@@ -76,7 +81,7 @@ export const ModelForm = () => {
     mutationFn: createProductModel,
     onSuccess: ({ product_id }) => {
       toast.success(t("productModel.created"))
-      navigate(`/products/${product_id}`)
+      void navigate(`/products/${product_id}`)
     },
     onError: (error) =>
       toast.error(t("productModel.failed"), { description: error.message }),
@@ -174,6 +179,12 @@ export const ModelForm = () => {
               )}
               problems={shown("colors", "repeatedColors")}
             >
+              {paletteFailed && (
+                <LoadFailed
+                  message={t("productModel.colorsFailed")}
+                  onRetry={loadPalette}
+                />
+              )}
               {single ? (
                 <ColorGrid
                   palette={palette}

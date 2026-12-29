@@ -27,6 +27,7 @@
     "cancel": "Cancel",
     "create": "Create draft",
     "created": "Draft created. The photos are on their way.",
+    "colorsFailed": "The colours could not be loaded",
     "failed": "The draft could not be created",
     "problems": {
       "title": "Write a name.",
@@ -49,6 +50,7 @@
       "applyHint": "The photos are not in the product yet. If it is published, they will be seen in the shop as soon as you add them.",
       "apply": "Add the photos",
       "retry": "Try again",
+      "loadFailed": "The state of the photos could not be loaded",
       "actionFailed": "It could not be done"
     }
   }

@@ -27,6 +27,7 @@
     "cancel": "Cancelar",
     "create": "Crear borrador",
     "created": "Borrador creado. Las fotos están en camino.",
+    "colorsFailed": "No se han podido cargar los colores",
     "failed": "No se ha podido crear el borrador",
     "problems": {
       "title": "Escribe un nombre.",
@@ -49,6 +50,7 @@
       "applyHint": "Las fotos aún no están en el producto. Si está publicado, se verán en la tienda en cuanto las añadas.",
       "apply": "Añadir las fotos",
       "retry": "Volver a intentarlo",
+      "loadFailed": "No se ha podido cargar el estado de las fotos",
       "actionFailed": "No se ha podido hacer"
     }
   }
