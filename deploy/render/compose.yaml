@@ -1,0 +1,46 @@
+name: cintero3d-render
+
+services:
+  cintero3d-render:
+    image: ghcr.io/ccinterod02/cintero3d-render:0.1.0
+    container_name: cintero3d-render
+    hostname: cintero3d-render.docker
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpus: 2
+    cpu_shares: 128
+    mem_limit: 3g
+    memswap_limit: 3g
+    oom_score_adj: 500
+    pids_limit: 256
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    environment:
+      MEDUSA_URL: http://cintero3d-medusa:9000
+      RENDER_SECRET: ${RENDER_SECRET:?}
+      RENDER_BACKGROUND: /background.png
+      RENDER_THREADS: "2"
+    volumes:
+      - type: bind
+        source: ${CINTERO3D_RENDER_BACKGROUND:?}
+        target: /background.png
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks:
+      - cintero3d-render
+
+networks:
+  cintero3d-render:
+    external: true

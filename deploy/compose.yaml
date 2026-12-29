@@ -39,7 +39,18 @@ services:
     memswap_limit: 256m
     entrypoint: ["sh", "-ec"]
     command:
-      - umask 077 && dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && pg_dump --format=custom --file="$$dump.partial" && mv "$$dump.partial" "$$dump" && find /backups -name '*.dump' -mtime +30 -delete && find /backups -name '*.partial' -mtime +1 -delete
+      - |
+        umask 077
+        dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+        pg_dump --format=custom --file="$$dump.partial"
+        mv "$$dump.partial" "$$dump"
+        find /backups -maxdepth 1 -name '*.dump' -mtime +30 -delete
+        find /backups -maxdepth 1 -name '*.partial' -mtime +1 -delete
+        mkdir -p /backups/files/static /backups/files/models
+        cp -Rpu /files/static/. /backups/files/static/
+        for model in /files/models/pmodel_*; do
+          [ ! -d "$$model" ] || cp -Rpu "$$model" /backups/files/models/
+        done
     environment:
       PGHOST: cintero3d-db
       PGUSER: ${POSTGRES_USER:?}
@@ -51,6 +62,18 @@ services:
         target: /backups
         bind:
           create_host_path: false
+      - type: volume
+        source: cintero3d-medusa-static
+        target: /files/static
+        read_only: true
+        volume:
+          nocopy: true
+      - type: volume
+        source: cintero3d-medusa-models
+        target: /files/models
+        read_only: true
+        volume:
+          nocopy: true
     depends_on:
       cintero3d-db:
         condition: service_healthy
@@ -101,6 +124,8 @@ services:
       ADMIN_CORS: ${ADMIN_CORS:?}
       AUTH_CORS: ${AUTH_CORS:?}
       FILE_BACKEND_URL: ${FILE_BACKEND_URL:?}
+      PRODUCT_MODELS_DIR: /app/product-models
+      RENDER_SECRET: ${RENDER_SECRET:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
@@ -117,6 +142,7 @@ services:
       AUTHENTIK_ALLOWED_GROUP: ${AUTHENTIK_ALLOWED_GROUP:-cintero3d-admins}
     volumes:
       - cintero3d-medusa-static:/app/static
+      - cintero3d-medusa-models:/app/product-models
     depends_on:
       cintero3d-db:
         condition: service_healthy
@@ -136,12 +162,13 @@ services:
     networks:
       cintero3d:
         gw_priority: 1
+      cintero3d-render: {}
       ingress-net: {}
     labels:
       - traefik.enable=true
       - traefik.docker.network=ingress-net
       - traefik.http.services.cintero3d-medusa.loadbalancer.server.port=9000
-      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && !PathRegexp(`(?i)^/render(/|$$)`)
       - traefik.http.routers.cintero3d-medusa.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa.tls=true
       - traefik.http.routers.cintero3d-medusa.tls.certresolver=resolver
@@ -155,12 +182,13 @@ services:
       - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.regex=^https://([^/]+)/$$
       - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.replacement=https://$${1}/app
       - traefik.http.routers.cintero3d-medusa-root.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && Path(`/`)
+      - traefik.http.routers.cintero3d-medusa-root.priority=1000
       - traefik.http.routers.cintero3d-medusa-root.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-root.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa-root.tls=true
       - traefik.http.routers.cintero3d-medusa-root.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-root.middlewares=crowdsec@file,cintero3d-medusa-root-redirect
-      - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`) && !PathRegexp(`(?i)^/render(/|$$)`)
       - traefik.http.routers.cintero3d-medusa-admin-lan.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-admin-lan.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa-admin-lan.tls=true
@@ -374,6 +402,7 @@ services:
 volumes:
   cintero3d-db-data:
   cintero3d-medusa-static:
+  cintero3d-medusa-models:
   cintero3d-storefront-images:
   cintero3d-umami-db-data:
   cintero3d-glitchtip-db-data:
@@ -381,5 +410,8 @@ volumes:
 networks:
   cintero3d:
     name: cintero3d
+  cintero3d-render:
+    name: cintero3d-render
+    internal: true
   ingress-net:
     external: true

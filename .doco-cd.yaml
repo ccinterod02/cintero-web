@@ -2,3 +2,9 @@ name: cintero3d
 working_dir: deploy
 compose_files: [compose.yaml]
 env_files: [/secrets/cintero3d.env]
+---
+name: cintero3d-render
+working_dir: deploy/render
+compose_files: [compose.yaml]
+env_files: [/secrets/cintero3d.env]
+timeout: 15m
