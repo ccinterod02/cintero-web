@@ -4,6 +4,7 @@ compose_files: [compose.yaml]
 env_files: [/secrets/cintero3d.env]
 ---
 name: cintero3d-render
+depends_on: [cintero3d]
 working_dir: deploy/render
 compose_files: [compose.yaml]
 env_files: [/secrets/cintero3d.env]
