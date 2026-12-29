@@ -3,9 +3,13 @@ import {
   defineMiddlewares,
   errorHandler,
   getHttpResponseFromError,
+  validateAndTransformBody,
   type MedusaErrorHandlerFunction,
 } from '@medusajs/framework/http'
 import { reportError } from '../lib/error-reporting'
+import { CompleteJob } from './render/jobs/[id]/complete/route'
+import { FailJob } from './render/jobs/[id]/fail/route'
+import { onlyRenderWorker } from './render/worker'
 
 const respondToError = errorHandler()
 
@@ -32,6 +36,20 @@ export default defineMiddlewares({
           },
         }),
       ],
+    },
+    {
+      matcher: '/render/*',
+      middlewares: [onlyRenderWorker],
+    },
+    {
+      method: ['POST'],
+      matcher: '/render/jobs/:id/complete',
+      middlewares: [validateAndTransformBody(CompleteJob)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/render/jobs/:id/fail',
+      middlewares: [validateAndTransformBody(FailJob)],
     },
   ],
 })
