@@ -10,6 +10,7 @@ import {
   makeFetchTransport,
 } from "@sentry/browser"
 import { cleanEvent } from "./clean-event"
+import { isCrawlerNoise } from "./crawler-noise"
 
 export function start(dsn: string, tunnel: string) {
   const client = new BrowserClient({
@@ -25,7 +26,7 @@ export function start(dsn: string, tunnel: string) {
       httpContextIntegration(),
     ],
     environment: process.env.NODE_ENV,
-    beforeSend: cleanEvent,
+    beforeSend: (event) => (isCrawlerNoise(event) ? null : cleanEvent(event)),
   })
 
   getCurrentScope().setClient(client)
