@@ -67,6 +67,7 @@ class FakeMedusa:
         self.heartbeats = 0
         self.lease_lost = False
         self.break_next = 0
+        self.refuse = {}
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -93,6 +94,8 @@ class FakeMedusa:
                     return self.reply(200, json.dumps(outer.jobs.pop(0)).encode())
                 if self.headers.get("X-Render-Lease") != LEASE or outer.lease_lost:
                     return self.reply(409)
+                if path[3] in outer.refuse:
+                    return self.reply(outer.refuse[path[3]])
                 match path[3:]:
                     case ["parts", part]:
                         return self.reply(200, outer.files[part])

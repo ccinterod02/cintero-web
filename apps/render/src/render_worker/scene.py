@@ -1,5 +1,6 @@
 import json
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -10,7 +11,9 @@ from mathutils import Vector
 WIDTH, HEIGHT = 1080, 1440
 FOCAL, HORIZON, GROUND = 3000, 340, 1090
 CLOSE_UP = (450, 600)
-SMALLEST_MM, BIGGEST_MM = 5, 1000
+PIECE_WIDTH, PIECE_HEIGHT = 740, 780
+CAMERA_DRIFT = 0.01
+SMALLEST_MM, BIGGEST_MM, THINNEST_MM = 5, 1000, 0.2
 WEB_TRIANGLES = 75_000
 ANGLES = {"entera": -25, "frente": -62, "detalle": -25}
 
@@ -44,6 +47,17 @@ def load_parts(parts):
     return objects
 
 
+def check_files(parts):
+    for part in parts:
+        content = Path(part["file"]).read_bytes()
+        triangles = int.from_bytes(content[80:84], "little")
+        if len(content) != 84 + 50 * triangles:
+            continue
+        for facet in struct.iter_unpack("<12x9f2x", content[84:]):
+            if not math.isfinite(sum(facet)):
+                raise Rejected("One of the STL files is empty or damaged")
+
+
 def limits(objects):
     points = [vertex.co for ob in objects for vertex in ob.data.vertices]
     low = Vector([min(p[i] for p in points) for i in range(3)])
@@ -53,8 +67,10 @@ def limits(objects):
 
 def check_size(size):
     longest = max(size)
-    if not math.isfinite(longest) or not SMALLEST_MM <= longest <= BIGGEST_MM:
+    if not SMALLEST_MM <= longest <= BIGGEST_MM:
         raise Rejected(f"The piece measures {longest:g} mm; export it in millimetres")
+    if min(size) < THINNEST_MM:
+        raise Rejected("The piece is flat; it has no volume to print")
 
 
 def stand_on_floor(objects, low, high, scale):
@@ -137,8 +153,8 @@ def place_camera(scene, width, height, wanted_width):
     data.sensor_fit = "HORIZONTAL"
     data.lens = 36 * FOCAL / WIDTH
     data.shift_y = (HORIZON - HEIGHT / 2) / WIDTH
-    distance = FOCAL / min(780 / height, wanted_width / width)
-    camera.location = (0.03 * distance / 3, -distance, (GROUND - HORIZON) * distance / FOCAL)
+    distance = FOCAL / min(PIECE_HEIGHT / height, wanted_width / width)
+    camera.location = (CAMERA_DRIFT * distance, -distance, (GROUND - HORIZON) * distance / FOCAL)
     camera.rotation_euler = (math.radians(90), 0, 0)
     return camera
 
@@ -164,9 +180,8 @@ def frame_close_up(scene, camera, objects, focus):
     return [left, top, *CLOSE_UP]
 
 
-def take_photo(objects, size, task, path):
+def take_photo(objects, size, scale, task, path):
     scene = bpy.context.scene
-    scale = 2 / size.length
     smooth(objects)
     paint({ob.data.materials[0] for ob in objects}, task["materials"], scale)
     light(scene)
@@ -178,7 +193,7 @@ def take_photo(objects, size, task, path):
         ob.parent = pivot
     pivot.rotation_euler.z = angle
     camera = place_camera(
-        scene, max(size.x, size.y) * scale, size.z * scale, views.get("width", 740)
+        scene, max(size.x, size.y) * scale, size.z * scale, views.get("width", PIECE_WIDTH)
     )
 
     render = scene.render
@@ -201,6 +216,8 @@ def take_photo(objects, size, task, path):
 
 def run(task, output):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    if task["action"] == "measure":
+        check_files(task["parts"])
     objects = load_parts(task["parts"])
     low, high = limits(objects)
     size = high - low
@@ -210,8 +227,9 @@ def run(task, output):
         export_model(objects, output / "model.glb")
         return {}
     if task["action"] == "photo":
-        stand_on_floor(objects, low, high, 2 / size.length)
-        return {"crop": take_photo(objects, size, task, output / "layer.png")}
+        scale = 2 / size.length
+        stand_on_floor(objects, low, high, scale)
+        return {"crop": take_photo(objects, size, scale, task, output / "layer.png")}
     return {"size": {"width": size.x, "depth": size.y, "height": size.z}}
 
 

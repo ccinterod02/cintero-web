@@ -36,6 +36,7 @@ COPY --from=app /usr/local/bin/uv /usr/local/bin/uv
 WORKDIR /tmp/render
 COPY --chown=render:render apps/render ./
 RUN uv sync --frozen \
+    && blender --version \
     && uv run ruff check . \
     && uv run ruff format --check . \
     && uv run pytest
