@@ -84,6 +84,37 @@ describe("HomeContainer", () => {
     ])
   })
 
+  it("opens with the main piece when it is not among the newest of a large collection", async () => {
+    getCollectionByHandle.mockResolvedValue({
+      id: "col_1",
+      metadata: { principal: "antiguo" },
+    })
+    listProducts.mockImplementation(
+      async ({
+        queryParams,
+      }: {
+        queryParams: { collection_id?: string[]; handle?: string }
+      }) => ({
+        response: {
+          products: (queryParams.collection_id?.[0] !== "col_1"
+            ? ["estrella"]
+            : queryParams.handle
+              ? [queryParams.handle]
+              : ["reno", "marco"]
+          ).map(product),
+        },
+      }),
+    )
+
+    await renderHome()
+
+    expect(heroLink()).toHaveAttribute("href", "/es/products/antiguo")
+    expect(cardLinks("featuredTitle")).toEqual([
+      "/es/products/reno",
+      "/es/products/marco",
+    ])
+  })
+
   it("keeps the newest pieces below when the collection has a single one", async () => {
     serve(["reno"])
 
