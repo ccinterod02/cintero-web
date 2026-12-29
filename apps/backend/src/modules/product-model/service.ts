@@ -12,6 +12,16 @@ import { ProductModel } from "./models/product-model"
 export const MAX_ATTEMPTS = 5
 export const LEASE_SECONDS = 180
 
+export const VIEWS = ["entera", "frente", "detalle"] as const
+
+export type ViewSettings = {
+  entera?: number
+  frente?: number
+  detalle?: number
+  width?: number
+  focus?: [number, number]
+}
+
 export type Part = { id: string; material: string; file: string }
 
 export type Finish = { hex: string; roughness: number }
@@ -24,7 +34,7 @@ export type RenderRequest = {
   product_id: string
   parts: Part[]
   combinations: Combination[]
-  views: Record<string, Record<string, number>>
+  views: ViewSettings
   viewer?: boolean
 }
 
@@ -51,9 +61,7 @@ export const photoKey = (combination: string, view: string) =>
   `${combination}/${view}`
 
 export const expectedPhotos = (job: RenderJob): string[] =>
-  job.combinations.flatMap(({ id }) =>
-    Object.keys(job.views).map((view) => photoKey(id, view)),
-  )
+  job.combinations.flatMap(({ id }) => VIEWS.map((view) => photoKey(id, view)))
 
 const invalid = (message: string) =>
   new MedusaError(MedusaError.Types.INVALID_DATA, message)
