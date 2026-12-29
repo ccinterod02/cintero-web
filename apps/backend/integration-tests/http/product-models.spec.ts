@@ -83,7 +83,7 @@ medusaIntegrationTestRunner({
         fetchSpy = jest
           .spyOn(globalThis, "fetch")
           .mockImplementation(async (url, init) => {
-            if (!String(url).startsWith("https://api.telegram.org")) {
+            if (!String(url).startsWith("https://api.telegram.org/")) {
               return realFetch(url, init)
             }
             messages.push(JSON.parse(String(init?.body)).text)
