@@ -1,0 +1,23 @@
+[project]
+name = "render-worker"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["pillow>=13,<14", "urllib3>=2.8,<3"]
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.14,<1"]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["blender: runs a real Blender"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+per-file-ignores = { "tests/*" = ["S101", "S105", "S106", "S603", "S607"] }
