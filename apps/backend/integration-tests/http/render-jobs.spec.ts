@@ -154,6 +154,56 @@ medusaIntegrationTestRunner({
         )
       })
 
+      it("closes a job abandoned too many times when a worker asks", async () => {
+        const { id } = await start()
+        await jobs().updateProductModels({
+          id,
+          attempts: 5,
+          lease_expires_at: new Date(Date.now() - 1000),
+        })
+
+        expect((await send("POST", "claim")).status).toBe(204)
+
+        expect((await jobs().retrieveProductModel(id)).status).toBe("failed")
+        expect(await jobs().retry(id)).toBe(true)
+      })
+
+      it("never deletes a photo whose record may have been saved", async () => {
+        const { id, put } = await start()
+        const service = jobs()
+        const record = service.recordPhoto.bind(service)
+        const spy = jest
+          .spyOn(service, "recordPhoto")
+          .mockImplementationOnce(async (...values: unknown[]) => {
+            await record(...values)
+            throw new Error("connection lost")
+          })
+
+        const { status } = await put("photos/red/entera", JPEG)
+        spy.mockRestore()
+
+        const { photos } = await jobs().retrieveProductModel(id)
+        expect(status).toBe(500)
+        expect(readFileSync(join(folder, id, photos["red/entera"]))).toEqual(
+          JPEG,
+        )
+      })
+
+      it("keeps only the files in use when the job ends", async () => {
+        const { id, put, post } = await start()
+        await writeFile(join(folder, id, "photo-leftover.jpg"), JPEG)
+        await put("photos/red/entera", JPEG)
+        await put("photos/red/entera", JPEG)
+        await put("model", GLB, "model/gltf-binary")
+
+        await post("complete", { size })
+
+        const { photos, model_file } = await jobs().retrieveProductModel(id)
+        expect(readdirSync(join(folder, id)).sort()).toEqual(
+          ["part-0.stl", photos["red/entera"], model_file].sort(),
+        )
+      })
+
       it("refuses files that are not what they claim or nobody asked for", async () => {
         const { id, put } = await start()
         const huge = Buffer.concat([JPEG, Buffer.alloc(21 * 1024 * 1024)])

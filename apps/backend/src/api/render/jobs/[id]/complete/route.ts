@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
+import { removeUnusedFiles } from "../../../../../lib/product-model-files"
 import { answer, leaseOf, productModels } from "../../../worker"
 
 const millimetres = z.number().positive().finite()
@@ -15,12 +16,18 @@ export const CompleteJob = z.object({
 export const POST = async (
   req: MedusaRequest<z.infer<typeof CompleteJob>>,
   res: MedusaResponse,
-) =>
-  answer(
-    res,
-    await productModels(req).complete(
-      req.params.id,
-      leaseOf(req),
-      req.validatedBody.size,
-    ),
+) => {
+  const job = await productModels(req).complete(
+    req.params.id,
+    leaseOf(req),
+    req.validatedBody.size,
   )
+  if (job) {
+    await removeUnusedFiles(job.id, [
+      ...job.parts.map(({ file }) => file),
+      ...Object.values(job.photos),
+      job.model_file!,
+    ])
+  }
+  answer(res, job)
+}

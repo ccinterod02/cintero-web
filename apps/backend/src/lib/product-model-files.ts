@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { createWriteStream } from "node:fs"
-import { mkdir, rm } from "node:fs/promises"
+import { mkdir, readdir, rm } from "node:fs/promises"
 import { basename, join, resolve } from "node:path"
 import { Transform, type Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
@@ -73,6 +73,15 @@ export const saveModelFile = async (
     throw error
   }
   return file
+}
+
+export const removeUnusedFiles = async (id: string, used: string[]) => {
+  const files = await readdir(join(modelsFolder(), basename(id)))
+  await Promise.all(
+    files
+      .filter((file) => !used.includes(file))
+      .map((file) => removeModelFile(id, file)),
+  )
 }
 
 export const removeModelFile = (id: string, file: string) =>

@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { productModels } from "../../worker"
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
+  await productModels(req).failAbandoned()
   const job = await productModels(req).claim()
   if (!job) {
     res.sendStatus(204)

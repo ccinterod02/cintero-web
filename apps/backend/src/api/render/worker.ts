@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto"
+import { MedusaError } from "@medusajs/framework/utils"
 import type {
   MedusaNextFunction,
   MedusaRequest,
@@ -12,7 +13,7 @@ import {
 } from "../../lib/product-model-files"
 import { PRODUCT_MODEL_MODULE } from "../../modules/product-model"
 import type ProductModelModuleService from "../../modules/product-model/service"
-import type { RenderJob } from "../../modules/product-model/service"
+import type { Delivery } from "../../modules/product-model/service"
 
 const MIN_SECRET_LENGTH = 32
 
@@ -51,8 +52,7 @@ export const receiveFile = async (
   req: MedusaRequest,
   res: MedusaResponse,
   kind: FileKind,
-  previous: (job: RenderJob) => string | null | undefined,
-  record: (file: string) => Promise<boolean>,
+  record: (file: string) => Promise<Delivery | null>,
 ) => {
   const job = await productModels(req).held(req.params.id, leaseOf(req))
   if (!job) return answer(res, false)
@@ -64,13 +64,14 @@ export const receiveFile = async (
     res.sendStatus(413)
     return
   }
-  let recorded = false
+  let delivery: Delivery | null
   try {
-    recorded = await record(file)
-  } finally {
-    if (!recorded) await removeModelFile(job.id, file)
+    delivery = await record(file)
+  } catch (error) {
+    if (MedusaError.isMedusaError(error)) await removeModelFile(job.id, file)
+    throw error
   }
-  const replaced = previous(job)
-  if (recorded && replaced) await removeModelFile(job.id, replaced)
-  answer(res, recorded)
+  const unused = delivery ? delivery.replaced : file
+  if (unused) await removeModelFile(job.id, unused)
+  answer(res, delivery)
 }

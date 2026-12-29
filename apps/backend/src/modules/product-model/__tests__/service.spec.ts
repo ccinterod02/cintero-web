@@ -139,6 +139,27 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
         )
       })
 
+      it("tells which file a new delivery replaces", async () => {
+        await enqueue()
+        const { id, lease } = (await service.claim())!
+        const photo = (file: string) =>
+          service.recordPhoto(id, lease!, "red", "entera", file)
+
+        const answers = [
+          await photo("a.jpg"),
+          await photo("b.jpg"),
+          await service.recordModel(id, lease!, "a.glb"),
+          await service.recordModel(id, lease!, "b.glb"),
+        ]
+
+        expect(answers).toEqual([
+          { replaced: null },
+          { replaced: "a.jpg" },
+          { replaced: null },
+          { replaced: "a.glb" },
+        ])
+      })
+
       it("rejects a photo nobody asked for", async () => {
         await enqueue()
         const job = (await service.claim())!
@@ -157,8 +178,8 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
 
         expect(
           await service.recordPhoto(id, "stale", "red", "entera", "a.jpg"),
-        ).toBe(false)
-        expect(await service.recordModel(id, "stale", "m.glb")).toBe(false)
+        ).toBeNull()
+        expect(await service.recordModel(id, "stale", "m.glb")).toBeNull()
         expect(await service.complete(id, "stale", size)).toBeNull()
         expect(await service.fail(id, "stale", "no", true)).toBeNull()
         expect(await read(id)).toEqual(
