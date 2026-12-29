@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 import { removeUnusedFiles } from "../../../../../lib/product-model-files"
+import { deliverResults } from "../../../../../lib/product-model-results"
 import { answer, leaseOf, productModels } from "../../../worker"
 
 const millimetres = z.number().positive().finite()
@@ -28,6 +29,7 @@ export const POST = async (
       ...Object.values(job.photos),
       job.model_file!,
     ])
+    await deliverResults(req.scope, job)
   }
   answer(res, job)
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { createWriteStream } from "node:fs"
-import { mkdir, readdir, rm } from "node:fs/promises"
+import { mkdir, readdir, rename, rm, stat } from "node:fs/promises"
 import { basename, join, resolve } from "node:path"
 import { Transform, type Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
@@ -9,6 +9,11 @@ import { MedusaError } from "@medusajs/framework/utils"
 const MEGABYTE = 1024 * 1024
 
 export const FILE_KINDS = {
+  part: {
+    extension: "stl",
+    signature: Buffer.alloc(0),
+    limit: 100 * MEGABYTE,
+  },
   photo: {
     extension: "jpg",
     signature: Buffer.from([0xff, 0xd8, 0xff]),
@@ -45,7 +50,7 @@ const checked = (kind: FileKind) => {
     },
     flush(done) {
       if (bytes > limit) return done(new FileTooLarge())
-      if (!start.equals(signature)) {
+      if (bytes === 0 || !start.equals(signature)) {
         return done(
           new MedusaError(
             MedusaError.Types.INVALID_DATA,
@@ -74,6 +79,51 @@ export const saveModelFile = async (
   }
   return file
 }
+
+const UPLOADS = "uploads"
+const UPLOAD_LIFETIME_MS = 24 * 60 * 60 * 1000
+const PART_NAME = /^part-[0-9a-f-]{36}\.stl$/
+
+const forgetOldUploads = async () => {
+  const oldest = Date.now() - UPLOAD_LIFETIME_MS
+  for (const file of await readdir(join(modelsFolder(), UPLOADS))) {
+    const { mtimeMs } = await stat(modelFilePath(UPLOADS, file))
+    if (mtimeMs < oldest) await removeModelFile(UPLOADS, file)
+  }
+}
+
+export const saveUpload = async (content: Readable): Promise<string> => {
+  const file = await saveModelFile(UPLOADS, "part", content)
+  await forgetOldUploads()
+  return file
+}
+
+export const isUploaded = async (file: string): Promise<boolean> => {
+  if (!PART_NAME.test(file)) return false
+  try {
+    return (await stat(modelFilePath(UPLOADS, file))).isFile()
+  } catch {
+    return false
+  }
+}
+
+const moveFiles = async (from: string, to: string, files: string[]) => {
+  await mkdir(join(modelsFolder(), basename(to)), { recursive: true })
+  for (const file of files) {
+    await rename(modelFilePath(from, file), modelFilePath(to, file))
+  }
+}
+
+export const takeUploads = (id: string, files: string[]) =>
+  moveFiles(UPLOADS, id, files)
+
+export const returnUploads = async (id: string, files: string[]) => {
+  await moveFiles(id, UPLOADS, files)
+  await removeModelFiles(id)
+}
+
+export const removeModelFiles = (id: string) =>
+  rm(join(modelsFolder(), basename(id)), { recursive: true, force: true })
 
 export const removeUnusedFiles = async (id: string, used: string[]) => {
   const files = await readdir(join(modelsFolder(), basename(id)))

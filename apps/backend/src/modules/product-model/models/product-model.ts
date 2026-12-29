@@ -18,6 +18,7 @@ export const ProductModel = model
     lease_expires_at: model.dateTime().nullable(),
     attempts: model.number().default(0),
     error: model.text().nullable(),
+    applied_at: model.dateTime().nullable(),
   })
   .indexes([
     { on: ["product_id"], unique: true },

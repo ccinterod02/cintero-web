@@ -1,7 +1,5 @@
 {
-  "namespaces": [
-    "public"
-  ],
+  "namespaces": ["public"],
   "name": "public",
   "tables": [
     {
@@ -51,12 +49,7 @@
           "scale": null,
           "default": "'queued'",
           "comment": null,
-          "enumItems": [
-            "queued",
-            "rendering",
-            "ready",
-            "failed"
-          ],
+          "enumItems": ["queued", "rendering", "ready", "failed"],
           "mappedType": "enum"
         },
         "parts": {
@@ -235,6 +228,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "applied_at": {
+          "name": "applied_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz",
@@ -316,9 +325,7 @@
         },
         {
           "keyName": "product_model_pkey",
-          "columnNames": [
-            "id"
-          ],
+          "columnNames": ["id"],
           "composite": false,
           "constraint": true,
           "primary": true,

@@ -1,8 +1,11 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { reportFailedRender } from "../../../../lib/product-model-results"
 import { productModels } from "../../worker"
 
 export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
-  await productModels(req).failAbandoned()
+  for (const abandoned of await productModels(req).failAbandoned()) {
+    await reportFailedRender(req.scope, abandoned)
+  }
   const job = await productModels(req).claim()
   if (!job) {
     res.sendStatus(204)
@@ -12,7 +15,10 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
     id: job.id,
     lease: job.lease,
     parts: job.parts.map(({ id, material }) => ({ id, material })),
-    combinations: job.combinations,
+    combinations: job.combinations.map(({ id, materials }) => ({
+      id,
+      materials,
+    })),
     views: job.views,
     done: Object.keys(job.photos),
     model: true,
