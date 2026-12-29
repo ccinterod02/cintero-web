@@ -8,12 +8,25 @@ declare global {
   }
 }
 
+let pendingEvents: { name: string; data: EventData }[] = []
+
 export function trackEvent(name: string, data: EventData) {
+  if (!window.umami) {
+    pendingEvents.push({ name, data })
+    return
+  }
+
   try {
-    window.umami?.track(name, data)
+    window.umami.track(name, data)
   } catch {
     return
   }
+}
+
+export function sendPendingEvents() {
+  const events = pendingEvents
+  pendingEvents = []
+  events.forEach(({ name, data }) => trackEvent(name, data))
 }
 
 const withoutOrderId = (url: string) =>
