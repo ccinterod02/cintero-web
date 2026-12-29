@@ -57,7 +57,7 @@ export const materialsOf = ({ parts }: ModelForm) => [
 ]
 
 const numberOf = (text: string) =>
-  text.trim() ? Number(text.trim().replace(",", ".")) : NaN
+  text.trim() ? Number(text.trim().replace(",", ".")) : Number.NaN
 
 export const combinationName = (
   colors: Record<string, string>,

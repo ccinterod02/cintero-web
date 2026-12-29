@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
+import { LoadFailed } from "../components/load-failed"
 import {
   applyPhotos,
   getModelState,
@@ -34,7 +35,11 @@ const ModelState = ({ data: product }: { data: { id: string } }) => {
   const { t } = useTranslation()
   const queries = useQueryClient()
   const queryKey = ["product-model", product.id]
-  const { data: state } = useQuery({
+  const {
+    data: state,
+    isLoadingError: stateFailed,
+    refetch: loadState,
+  } = useQuery({
     queryKey,
     queryFn: () => getModelState(product.id),
     refetchInterval: ({ state: { data } }) =>
@@ -54,6 +59,18 @@ const ModelState = ({ data: product }: { data: { id: string } }) => {
   useEffect(() => {
     if (applied) void queries.invalidateQueries({ queryKey: ["products"] })
   }, [applied, queries])
+
+  if (stateFailed) {
+    return (
+      <Container className="flex flex-col gap-y-3 px-6 py-4">
+        <Heading level="h2">{t("productModel.state.heading")}</Heading>
+        <LoadFailed
+          message={t("productModel.state.loadFailed")}
+          onRetry={loadState}
+        />
+      </Container>
+    )
+  }
 
   if (!state) return null
 
