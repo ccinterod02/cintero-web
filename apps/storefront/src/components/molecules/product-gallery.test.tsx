@@ -83,6 +83,10 @@ describe("ProductGallery", () => {
     )
 
     expect(screen.getByRole("img", { name: "Dragón azul" })).toBeInTheDocument()
+
+    rerender(<ProductGallery images={images} />)
+
+    expect(screen.getByRole("img", { name: images[0].alt })).toBeInTheDocument()
   })
 
   it("shows the viewer instead of the photo until a photo is chosen", async () => {
