@@ -47,7 +47,9 @@ services:
         find /backups -maxdepth 1 -name '*.dump' -mtime +30 -delete
         find /backups -maxdepth 1 -name '*.partial' -mtime +1 -delete
         cd /files
-        find static models -type f ! -path 'models/uploads/*' | while IFS= read -r file; do
+        list() { find static models -path models/uploads -prune -o -type f -print; }
+        files="$$(list || list)"
+        printf '%s\n' "$$files" | while IFS= read -r file; do
           version="$$(stat -c '%s %Y' "$$file")" || continue
           [ "$$version" != "$$(stat -c '%s %Y' "/backups/files/$$file" 2>/dev/null)" ] || continue
           mkdir -p "/backups/files/$$(dirname "$$file")"
