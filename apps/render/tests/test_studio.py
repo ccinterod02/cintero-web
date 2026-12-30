@@ -195,10 +195,21 @@ def test_measures_the_whole_piece_in_millimetres(studio, make_piece):
         (box_stl(4000, 2000, 5000), "millimetres"),
         (stl([((0, 0, 0), (100, 0, 0), (0, 100, 0))]), "flat"),
         (stl([((0, 0, 0), (100, 0, 0), (0, 0, 100))]), "flat"),
+        (stl([((0, 0, 0), (100, 0, 100), (0, 100, 100))]), "flat"),
         (box_stl(100, 0.001, 0.001), "flat"),
         (broken_box(), "damaged"),
     ],
-    ids=["garbage", "no triangles", "metres", "microns", "lying", "standing", "needle", "nan"],
+    ids=[
+        "garbage",
+        "no triangles",
+        "metres",
+        "microns",
+        "lying",
+        "standing",
+        "tilted",
+        "needle",
+        "nan",
+    ],
 )
 def test_rejects_a_piece_that_cannot_be_right(studio, make_piece, content, reason):
     with pytest.raises(RejectedPiece, match=reason):

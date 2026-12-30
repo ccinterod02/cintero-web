@@ -4,6 +4,7 @@ import struct
 from pathlib import Path
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -72,7 +73,13 @@ def check_size(size):
     longest = max(size)
     if not SMALLEST_MM <= longest <= BIGGEST_MM:
         raise Rejected(f"The piece measures {longest:g} mm; export it in millimetres")
-    if min(size) < THINNEST_MM:
+
+
+def check_volume(objects):
+    points = np.array([vertex.co for ob in objects for vertex in ob.data.vertices])
+    points -= points.mean(axis=0)
+    thinnest = np.linalg.eigh(points.T @ points)[1][:, 0]
+    if np.ptp(points @ thinnest) < THINNEST_MM:
         raise Rejected("The piece is flat; it has no volume to print")
 
 
@@ -225,6 +232,7 @@ def run(task, output):
     low, high = limits(objects)
     size = high - low
     check_size(size)
+    check_volume(objects)
     if task["action"] == "model":
         stand_on_floor(objects, low, high, 0.001)
         export_model(objects, output / "model.glb")
