@@ -25,6 +25,18 @@ describe("modelRoom", () => {
     expect(room.y * unit).toBeCloseTo(60)
   })
 
+  it.each([
+    [{ width: 1000, depth: 1000, height: 1 }, 10],
+    [{ width: 1000, depth: 1000, height: 1000 }, 400],
+  ])("keeps the room small whatever the piece measures", (size, tallest) => {
+    const { unit, room } = modelRoom(size, tallest)
+
+    expect(Math.max(room.x, room.y, room.z)).toBeLessThanOrEqual(35)
+    expect(room.x * unit).toBeGreaterThanOrEqual(
+      (size.width * tallest) / size.height,
+    )
+  })
+
   it("measures a wide piece by its longest side", () => {
     const { unit, room } = modelRoom(
       { width: 400, depth: 100, height: 100 },

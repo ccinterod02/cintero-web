@@ -26,6 +26,7 @@ type ProductGalleryProps = {
 export function ProductGallery({ images, viewer }: ProductGalleryProps) {
   const album = images.map((image) => image.id).join(",")
   const [choice, setChoice] = useState({ album, id: images[0]?.id })
+  if (choice.album !== album) setChoice({ album, id: images[0]?.id })
   const selected =
     images.find((image) => choice.album === album && image.id === choice.id) ??
     images[0]
