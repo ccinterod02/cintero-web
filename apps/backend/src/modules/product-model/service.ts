@@ -10,6 +10,7 @@ import type { EntityManager } from "@medusajs/framework/mikro-orm/postgresql"
 import { ProductModel } from "./models/product-model"
 
 export const MAX_ATTEMPTS = 5
+export const MAX_REDELIVERIES = 5
 const LEASE_SECONDS = 180
 const REDELIVERY_SECONDS = 600
 
@@ -55,12 +56,14 @@ export type RenderJob = Required<RenderRequest> & {
   attempts: number
   error: string | null
   applied_at: Date | null
+  notified_at: Date | null
+  delivery_attempts: number
 }
 
 export type Delivery = { replaced: string | null }
 
 const COLUMNS =
-  "id, product_id, status, parts, combinations, views, photos, viewer, model_file, size, lease, attempts, error, applied_at"
+  "id, product_id, status, parts, combinations, views, photos, viewer, model_file, size, lease, attempts, error, applied_at, notified_at, delivery_attempts"
 
 const HELD =
   "id = ? and lease = ? and status = 'rendering' and deleted_at is null"
@@ -94,6 +97,14 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
   async markApplied(id: string): Promise<void> {
     await this.run(
       `update product_model set applied_at = now(), updated_at = now()
+       where id = ? returning id`,
+      [id],
+    )
+  }
+
+  async markNotified(id: string): Promise<void> {
+    await this.run(
+      `update product_model set notified_at = now(), updated_at = now()
        where id = ? returning id`,
       [id],
     )
@@ -237,11 +248,14 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
 
   async undelivered(): Promise<RenderJob[]> {
     return this.run(
-      `update product_model set updated_at = now()
-       where status = 'ready' and applied_at is null and deleted_at is null
-         and updated_at < now() - make_interval(secs => ?)
+      `update product_model
+       set delivery_attempts = delivery_attempts + 1, updated_at = now()
+       where status = 'ready' and notified_at is null and deleted_at is null
+         and delivery_attempts < ?
+         and updated_at
+           < now() - make_interval(secs => ? * power(2, delivery_attempts))
        returning ${COLUMNS}`,
-      [REDELIVERY_SECONDS],
+      [MAX_REDELIVERIES, REDELIVERY_SECONDS],
     )
   }
 

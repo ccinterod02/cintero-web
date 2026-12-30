@@ -19,6 +19,8 @@ export const ProductModel = model
     attempts: model.number().default(0),
     error: model.text().nullable(),
     applied_at: model.dateTime().nullable(),
+    notified_at: model.dateTime().nullable(),
+    delivery_attempts: model.number().default(0),
   })
   .indexes([
     { on: ["product_id"], unique: true },

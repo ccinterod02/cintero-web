@@ -4,7 +4,9 @@ import {
   readdirSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs"
+import { get } from "node:http"
 import { utimes } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -43,6 +45,7 @@ medusaIntegrationTestRunner({
       const realFetch = globalThis.fetch
       let admin: { headers: Record<string, string>; validateStatus: () => true }
       let messages: string[]
+      let telegramFails: boolean
       let fetchSpy: jest.SpyInstance
 
       beforeEach(async () => {
@@ -80,12 +83,14 @@ medusaIntegrationTestRunner({
           input: { data: [{ name: "Default", type: "default" }] },
         })
         messages = []
+        telegramFails = false
         fetchSpy = jest
           .spyOn(globalThis, "fetch")
           .mockImplementation(async (url, init) => {
             if (!String(url).startsWith("https://api.telegram.org/")) {
               return realFetch(url, init)
             }
+            if (telegramFails) throw new Error("Telegram is down")
             messages.push(JSON.parse(String(init?.body)).text)
             return new Response("{}")
           })
@@ -215,6 +220,16 @@ medusaIntegrationTestRunner({
         updateProductsWorkflow(getContainer()).run({
           input: { products: [{ id, status: status as never }] },
         })
+
+      const later = async (time = "11 minutes") => {
+        await getContainer()
+          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+          .raw(
+            "update product_model set updated_at = now() - cast(? as interval)",
+            [time],
+          )
+        return worker("POST", "claim")
+      }
 
       it("is only for administrators", async () => {
         const anonymous = { validateStatus: () => true }
@@ -557,12 +572,7 @@ medusaIntegrationTestRunner({
         expect((await worker("POST", "claim")).status).toBe(204)
         expect((await state(data.product_id)).applied).toBe(false)
 
-        await getContainer()
-          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-          .raw(
-            "update product_model set updated_at = now() - interval '11 minutes'",
-          )
-        expect((await worker("POST", "claim")).status).toBe(204)
+        expect((await later()).status).toBe(204)
 
         expect((await state(data.product_id)).applied).toBe(true)
         expect((await readProduct(data.product_id)).images).toHaveLength(6)
@@ -582,12 +592,7 @@ medusaIntegrationTestRunner({
         )
         expect(messages[0]).toContain("ya está publicado")
 
-        await getContainer()
-          .resolve(ContainerRegistrationKeys.PG_CONNECTION)
-          .raw(
-            "update product_model set updated_at = now() - interval '11 minutes'",
-          )
-        await worker("POST", "claim")
+        await later()
         expect(messages).toHaveLength(1)
         expect((await state(data.product_id)).applied).toBe(false)
 
@@ -599,6 +604,107 @@ medusaIntegrationTestRunner({
 
         expect(status).toBe(200)
         expect((await readProduct(data.product_id)).images).toHaveLength(6)
+      })
+
+      it("tells the owner once when the render service repeats the end", async () => {
+        const { data } = await create()
+
+        const { complete } = await render(async () => {
+          await setStatus(data.product_id, "published")
+        })
+        await complete()
+
+        expect(messages).toHaveLength(1)
+      })
+
+      it.each(["draft", "published"])(
+        "tells the owner of a %s product later when the message is not sent",
+        async (status) => {
+          const { data } = await create()
+          telegramFails = true
+          await render(async () => {
+            await setStatus(data.product_id, status)
+          })
+          expect(messages).toEqual([])
+
+          telegramFails = false
+          await later()
+          await later()
+
+          expect(messages).toHaveLength(1)
+          expect(messages[0]).toContain("Fotos listas: Ciervo")
+        },
+      )
+
+      it("waits longer each time, gives up and tells the owner", async () => {
+        const { data } = await create()
+        const files = getContainer().resolve(Modules.FILE)
+        const saving = jest
+          .spyOn(files, "createFiles")
+          .mockRejectedValue(new Error("The disk is full"))
+        await render()
+        await later()
+        expect(saving).toHaveBeenCalledTimes(2)
+        await later()
+        expect(saving).toHaveBeenCalledTimes(2)
+
+        for (let i = 0; i < 6; i++) await later("1 day")
+
+        expect(saving).toHaveBeenCalledTimes(6)
+        saving.mockRestore()
+        expect(messages).toHaveLength(1)
+        expect(messages[0]).toContain("No se han podido añadir las fotos")
+        const { status } = await api.post(
+          `/admin/product-models/${data.product_id}/apply`,
+          {},
+          admin,
+        )
+        expect(status).toBe(200)
+        expect((await readProduct(data.product_id)).images).toHaveLength(6)
+      })
+
+      it("asks first when the product is published during the delivery", async () => {
+        const { data } = await create()
+        const files = getContainer().resolve(Modules.FILE)
+        const save = files.createFiles.bind(files)
+        const saving = jest
+          .spyOn(files, "createFiles")
+          .mockImplementationOnce(async (input: any): Promise<any> => {
+            await setStatus(data.product_id, "published")
+            return save(input)
+          })
+        const removing = jest.spyOn(files, "deleteFiles")
+
+        await render()
+        saving.mockRestore()
+
+        expect(removing.mock.calls.flat(2)).toHaveLength(6)
+        removing.mockRestore()
+        expect((await readProduct(data.product_id)).images).toEqual([])
+        expect((await state(data.product_id)).applied).toBe(false)
+        expect(messages).toHaveLength(1)
+        expect(messages[0]).toContain("ya está publicado")
+      })
+
+      it("keeps the first error when the cleanup fails too", async () => {
+        await create()
+        const files = getContainer().resolve(Modules.FILE)
+        const saving = jest
+          .spyOn(files, "createFiles")
+          .mockRejectedValue(new Error("The disk is full"))
+        const removing = jest
+          .spyOn(files, "deleteFiles")
+          .mockRejectedValue(new Error("The cleanup failed"))
+        const logged = jest.spyOn(
+          getContainer().resolve(ContainerRegistrationKeys.LOGGER),
+          "error",
+        )
+
+        await render()
+
+        const errors = logged.mock.calls.flat().map(String).join()
+        for (const spy of [saving, removing, logged]) spy.mockRestore()
+        expect(errors).toContain("The disk is full")
       })
 
       describe("in the shop", () => {
@@ -659,6 +765,39 @@ medusaIntegrationTestRunner({
           expect(file.headers["content-type"]).toBe("model/gltf-binary")
           expect(file.headers.etag).toBe(`"${model.data.model.version}"`)
           expect(Buffer.from(file.data)).toEqual(GLB)
+        })
+
+        it("does not count a customer who leaves as an error", async () => {
+          const { data } = await create()
+          const { job } = await render()
+          await setStatus(data.product_id, "published")
+          const key = await shopKey()
+          const piece = join(folder, job.id)
+          const file = readdirSync(piece).find((name) => name.endsWith(".glb"))!
+          writeFileSync(join(piece, file), Buffer.alloc(30 * 1024 * 1024))
+          const logged = jest.spyOn(
+            getContainer().resolve(ContainerRegistrationKeys.LOGGER),
+            "error",
+          )
+
+          await new Promise<void>((done) => {
+            get(
+              `${api.defaults.baseURL}/store/product-models/${data.product_id}/file`,
+              { headers: { "x-publishable-api-key": key } },
+              (answer) =>
+                answer.once("data", () => {
+                  answer.destroy()
+                  done()
+                }),
+            )
+          })
+          await new Promise((done) => setTimeout(done, 500))
+
+          const codes = logged.mock.calls
+            .flat()
+            .map((error: any) => error?.code)
+          logged.mockRestore()
+          expect(codes).not.toContain("ERR_STREAM_PREMATURE_CLOSE")
         })
 
         it("hides everything the shop should not show", async () => {
