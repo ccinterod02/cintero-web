@@ -102,11 +102,11 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
     )
   }
 
-  async markNotified(id: string): Promise<void> {
+  async markNotified({ id, status }: RenderJob): Promise<void> {
     await this.run(
       `update product_model set notified_at = now(), updated_at = now()
-       where id = ? returning id`,
-      [id],
+       where id = ? and status = ? returning id`,
+      [id, status],
     )
   }
 
@@ -250,7 +250,7 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
     return this.run(
       `update product_model
        set delivery_attempts = delivery_attempts + 1, updated_at = now()
-       where status = 'ready' and notified_at is null and deleted_at is null
+       where status in ('ready', 'failed') and notified_at is null and deleted_at is null
          and delivery_attempts < ?
          and updated_at
            < now() - make_interval(secs => ? * power(2, delivery_attempts))
@@ -262,7 +262,8 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
   async retry(id: string): Promise<boolean> {
     const rows = await this.run(
       `update product_model
-       set status = 'queued', attempts = 0, error = null, updated_at = now()
+       set status = 'queued', attempts = 0, error = null, notified_at = null,
+           delivery_attempts = 0, updated_at = now()
        where id = ? and status = 'failed' and deleted_at is null returning id`,
       [id],
     )
