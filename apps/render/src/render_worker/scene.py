@@ -12,6 +12,7 @@ WIDTH, HEIGHT = 1080, 1440
 FOCAL, HORIZON, GROUND = 3000, 340, 1090
 CLOSE_UP = (450, 600)
 PIECE_WIDTH, PIECE_HEIGHT = 740, 780
+SIDE_MARGIN = 40
 CAMERA_DRIFT = 0.01
 SMALLEST_MM, BIGGEST_MM, THINNEST_MM = 5, 1000, 0.2
 WEB_TRIANGLES = 75_000
@@ -155,7 +156,17 @@ def light(scene):
     scene.collection.objects.link(lamp)
 
 
-def place_camera(scene, width, height, wanted_width):
+def distance_to_fit(objects):
+    bpy.context.view_layer.update()
+    points = np.array([ob.matrix_world @ v.co for ob in objects for v in ob.data.vertices])
+    half, drift = WIDTH / 2 - SIDE_MARGIN, FOCAL * CAMERA_DRIFT
+    across, away = FOCAL * points[:, 0], half * points[:, 1]
+    left = (-across - away) / (half - drift)
+    right = (across - away) / (half + drift)
+    return max(left.max(), right.max())
+
+
+def place_camera(scene, objects, width, height, wanted_width):
     data = bpy.data.cameras.new("Camera")
     camera = bpy.data.objects.new("Camera", data)
     scene.collection.objects.link(camera)
@@ -163,7 +174,8 @@ def place_camera(scene, width, height, wanted_width):
     data.sensor_fit = "HORIZONTAL"
     data.lens = 36 * FOCAL / WIDTH
     data.shift_y = (HORIZON - HEIGHT / 2) / WIDTH
-    distance = FOCAL / min(PIECE_HEIGHT / height, wanted_width / width)
+    wanted = FOCAL / min(PIECE_HEIGHT / height, wanted_width / width)
+    distance = max(wanted, distance_to_fit(objects))
     camera.location = (CAMERA_DRIFT * distance, -distance, (GROUND - HORIZON) * distance / FOCAL)
     camera.rotation_euler = (math.radians(90), 0, 0)
     return camera
@@ -203,7 +215,11 @@ def take_photo(objects, size, scale, task, path):
         ob.parent = pivot
     pivot.rotation_euler.z = angle
     camera = place_camera(
-        scene, max(size.x, size.y) * scale, size.z * scale, views.get("width", PIECE_WIDTH)
+        scene,
+        objects,
+        max(size.x, size.y) * scale,
+        size.z * scale,
+        views.get("width", PIECE_WIDTH),
     )
 
     render = scene.render
