@@ -47,7 +47,10 @@ const ModelState = ({ data: product }: { data: { id: string } }) => {
   })
   const action = useMutation({
     mutationFn: (run: (id: string) => Promise<State>) => run(product.id),
-    onSuccess: (next) => queries.setQueryData(queryKey, next),
+    onSuccess: async (next) => {
+      await queries.cancelQueries({ queryKey })
+      queries.setQueryData(queryKey, next)
+    },
     onError: (error) =>
       toast.error(t("productModel.state.actionFailed"), {
         description: error.message,

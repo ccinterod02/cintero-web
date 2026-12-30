@@ -152,6 +152,32 @@ describe("model form", () => {
       },
       "repeatedSizes",
     ],
+    [
+      "a height the server refuses",
+      { sizes: [{ id: "s", height: "101", price: "5" }] },
+      "sizeLimits",
+    ],
+    [
+      "a price the server refuses",
+      { sizes: [{ id: "s", height: "10", price: "100001" }] },
+      "sizeLimits",
+    ],
+    [
+      "an endless price",
+      { sizes: [{ id: "s", height: "10", price: "Infinity" }] },
+      "sizeLimits",
+    ],
+    [
+      "more sizes than the server takes",
+      {
+        sizes: [1, 2, 3, 4, 5, 6, 7].map((height) => ({
+          id: `s${height}`,
+          height: `${height}`,
+          price: "5",
+        })),
+      },
+      "sizeLimits",
+    ],
   ])("notices %s", (_name, changes, problem) => {
     expect(problemsOf(form(changes))).toContain(problem)
   })

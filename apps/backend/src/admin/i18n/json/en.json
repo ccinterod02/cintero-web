@@ -37,7 +37,8 @@
       "colors": "Choose all the colours.",
       "repeatedColors": "There are repeated colour combinations.",
       "sizes": "Write a height and a price for every size.",
-      "repeatedSizes": "There are repeated heights."
+      "repeatedSizes": "There are repeated heights.",
+      "sizeLimits": "Use at most 6 sizes, of up to 100 cm and 100,000 € each."
     },
     "state": {
       "heading": "3D model",
