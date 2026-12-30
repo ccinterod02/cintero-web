@@ -8,7 +8,7 @@ dependencies = ["pillow>=13,<14", "urllib3>=2.8,<3"]
 dev = ["pytest>=9,<10", "ruff>=0.14,<1"]
 
 [build-system]
-requires = ["uv_build>=0.9,<1"]
+requires = ["uv_build>=0.14.0,<1"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]
