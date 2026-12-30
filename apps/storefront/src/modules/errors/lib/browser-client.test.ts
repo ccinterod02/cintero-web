@@ -32,8 +32,16 @@ describe("browser client", () => {
     expect(await reported(ua, ABORTED)).toBe(0)
   })
 
+  it("ignores it when the browser puts its name first", async () => {
+    expect(await reported(CRAWLERS[0], `InvalidStateError: ${ABORTED}`)).toBe(0)
+  })
+
   it("reports the same error from a customer", async () => {
     expect(await reported(CUSTOMER, ABORTED)).toBe(1)
+  })
+
+  it("reports an error that only ends like it", async () => {
+    expect(await reported(CRAWLERS[0], `Checkout failed: ${ABORTED}`)).toBe(1)
   })
 
   it("reports any other error from a crawler", async () => {
