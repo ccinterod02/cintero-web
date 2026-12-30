@@ -22,6 +22,7 @@ import {
   linkSalesChannelsToApiKeyWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { Migration20261230005500 } from "../../src/modules/product-model/migrations/Migration20261230005500"
 import { takeUploads } from "../../src/lib/product-model-files"
 
 jest.setTimeout(120 * 1000)
@@ -635,6 +636,27 @@ medusaIntegrationTestRunner({
           expect(messages[0]).toContain("Fotos listas: Ciervo")
         },
       )
+
+      it("does not announce again what was delivered before the update", async () => {
+        await create()
+        await render()
+        const database = getContainer().resolve(
+          ContainerRegistrationKeys.PG_CONNECTION,
+        )
+        const migration = new Migration20261230005500(
+          undefined as never,
+          undefined as never,
+        )
+        await migration.down()
+        await migration.up()
+        for (const query of migration.getQueries()) {
+          await database.raw(String(query))
+        }
+
+        await later()
+
+        expect(messages).toHaveLength(1)
+      })
 
       it("waits longer each time, gives up and tells the owner", async () => {
         const { data } = await create()
