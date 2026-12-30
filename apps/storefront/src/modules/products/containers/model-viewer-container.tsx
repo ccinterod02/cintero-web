@@ -72,6 +72,7 @@ export function ModelViewerContainer({
       left = true
       created?.dispose()
       setScene(null)
+      setFailed(false)
     }
   }, [src, long, deep, tall, tallest, locale])
 
