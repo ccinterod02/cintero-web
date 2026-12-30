@@ -3,15 +3,25 @@ import {
   defineMiddlewares,
   errorHandler,
   getHttpResponseFromError,
+  validateAndTransformBody,
   type MedusaErrorHandlerFunction,
-} from '@medusajs/framework/http'
-import { reportError } from '../lib/error-reporting'
+} from "@medusajs/framework/http"
+import { reportError } from "../lib/error-reporting"
+import { CreateProductModel } from "./admin/product-models/route"
+import { CompleteJob } from "./render/jobs/[id]/complete/route"
+import { FailJob } from "./render/jobs/[id]/fail/route"
+import { onlyRenderWorker } from "./render/worker"
 
 const respondToError = errorHandler()
 
-const reportAndRespond: MedusaErrorHandlerFunction = (error, req, res, next) => {
+const reportAndRespond: MedusaErrorHandlerFunction = (
+  error,
+  req,
+  res,
+  next,
+) => {
   if (getHttpResponseFromError(error).statusCode >= 500) {
-    reportError(error, `${req.method} ${req.route?.path ?? ''}`.trim())
+    reportError(error, `${req.method} ${req.route?.path ?? ""}`.trim())
   }
 
   respondToError(error, req, res, next)
@@ -23,8 +33,8 @@ export default defineMiddlewares({
   errorHandler: reportAndRespond,
   routes: [
     {
-      method: ['POST'],
-      matcher: '/store/search',
+      method: ["POST"],
+      matcher: "/store/search",
       middlewares: [
         configureStoreSearch({
           allowed_indexes: {
@@ -32,6 +42,25 @@ export default defineMiddlewares({
           },
         }),
       ],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/product-models",
+      middlewares: [validateAndTransformBody(CreateProductModel)],
+    },
+    {
+      matcher: "/render/*",
+      middlewares: [onlyRenderWorker],
+    },
+    {
+      method: ["POST"],
+      matcher: "/render/jobs/:id/complete",
+      middlewares: [validateAndTransformBody(CompleteJob)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/render/jobs/:id/fail",
+      middlewares: [validateAndTransformBody(FailJob)],
     },
   ],
 })

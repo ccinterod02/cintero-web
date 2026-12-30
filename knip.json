@@ -8,6 +8,7 @@
         "instrumentation.ts",
         "src/api/**/route.ts",
         "src/api/middlewares.ts",
+        "src/jobs/*.ts",
         "src/subscribers/*.ts",
         "src/modules/*/index.ts",
         "src/modules/*/migrations/*.ts",
@@ -22,17 +23,12 @@
         "src/search/helpers/pricing.ts": ["exports", "types"]
       },
       "ignoreDependencies": [
-        "@medusajs/admin-sdk",
         "@medusajs/admin-shared",
         "@medusajs/caching",
         "@medusajs/dashboard",
         "@medusajs/draft-order",
-        "@medusajs/ui",
         "@medusajs/utils",
-        "@tanstack/react-query",
         "prop-types",
-        "react-i18next",
-        "react-router-dom",
         "ts-node",
         "zod"
       ]

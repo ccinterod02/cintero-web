@@ -5,6 +5,21 @@ export type ColorOption = {
   id: string
   name: string
   hex: string
+  hexes?: string[]
+}
+
+const swatchStyle = ({ hex, hexes }: ColorOption) => {
+  if (!hexes) {
+    return { backgroundColor: hex }
+  }
+
+  const edge = (index: number) =>
+    `${Number(((index * 100) / hexes.length).toFixed(2))}%`
+  const stops = hexes.map(
+    (color, index) => `${color} ${edge(index)} ${edge(index + 1)}`,
+  )
+
+  return { backgroundImage: `linear-gradient(135deg, ${stops.join(", ")})` }
 }
 
 type ColorSwatchGroupProps = {
@@ -45,7 +60,7 @@ export function ColorSwatchGroup({
             <span
               data-swatch
               aria-hidden="true"
-              style={{ backgroundColor: option.hex }}
+              style={swatchStyle(option)}
               className="block h-11 w-11 rounded-full ring-1 ring-ink peer-checked:ring-2 peer-checked:ring-petrol peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-petrol"
             />
           </label>

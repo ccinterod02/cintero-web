@@ -159,3 +159,5 @@ apps/storefront/src/modules/store/components/store-refinements/refinement-group.
 apps/storefront/src/modules/store/components/store-search-box/index.tsx
 apps/storefront/tsconfig.json
 package.json
+**/.venv
+**/.pytest_cache

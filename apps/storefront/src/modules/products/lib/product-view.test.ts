@@ -142,6 +142,42 @@ describe("toOptionGroups", () => {
     })
   })
 
+  it("keeps every color of a piece printed in several", () => {
+    const split = {
+      ...(product as object),
+      options: [
+        {
+          id: "color",
+          title: "Color",
+          values: [
+            {
+              id: "v1",
+              value: "Negro",
+              metadata: { hex: "#13221D", hexes: ["#13221D", "#2A44D4"] },
+            },
+            {
+              id: "v2",
+              value: "Azul",
+              metadata: { hex: "#2A44D4", hexes: ["#2A44D4", "url(x)"] },
+            },
+          ],
+        },
+      ],
+    }
+
+    const [color] = toOptionGroups(split as never, { color: "Negro" })
+
+    expect(color.options).toEqual([
+      {
+        id: "Negro",
+        name: "Negro",
+        hex: "#13221D",
+        hexes: ["#13221D", "#2A44D4"],
+      },
+      { id: "Azul", name: "Azul", hex: "#2A44D4" },
+    ])
+  })
+
   it("treats an option with an invalid hex as a chip group", () => {
     const odd = {
       ...(product as object),
@@ -363,5 +399,20 @@ describe("toDetailRows", () => {
 
   it("is empty when the product has no details", () => {
     expect(toDetailRows({} as never, labels)).toEqual([])
+  })
+
+  it("prefers the dimensions of the chosen variant", () => {
+    const sized = { length: 10, width: 5, height: 20 } as never
+
+    expect(
+      toDetailRows(sized, labels, {
+        length: 6,
+        width: 7.5,
+        height: 15,
+      } as never),
+    ).toEqual([{ label: "Dimensiones", value: "6 × 7.5 × 15 cm" }])
+    expect(toDetailRows(sized, labels, { height: 15 } as never)).toEqual([
+      { label: "Dimensiones", value: "10 × 5 × 20 cm" },
+    ])
   })
 })

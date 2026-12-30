@@ -36,3 +36,4 @@ src/**/*.stp
 src/**/*.3mf
 src/**/*.glb
 src/**/*.gltf
+/product-models
