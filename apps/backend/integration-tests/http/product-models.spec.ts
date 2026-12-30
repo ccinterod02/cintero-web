@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -609,6 +610,32 @@ medusaIntegrationTestRunner({
         expect((await readProduct(data.product_id)).images).toHaveLength(6)
       })
 
+      it("measures with the height the owner sets during the delivery", async () => {
+        const { data } = await create()
+        const { variants } = await readProduct(data.product_id)
+        const { id } = variants.find(({ height }: any) => height === 15)
+        const files = getContainer().resolve(Modules.FILE)
+        const save = files.createFiles.bind(files)
+        const saving = jest
+          .spyOn(files, "createFiles")
+          .mockImplementationOnce(async (input: any): Promise<any> => {
+            await api.post(
+              `/admin/products/${data.product_id}/variants/${id}`,
+              { height: 30 },
+              admin,
+            )
+            return save(input)
+          })
+
+        await render()
+        saving.mockRestore()
+
+        const product = await readProduct(data.product_id)
+        expect(product.variants.find((one: any) => one.id === id)).toEqual(
+          expect.objectContaining({ height: 30, width: 15, length: 12 }),
+        )
+      })
+
       it("tells the owner once when the render service repeats the end", async () => {
         const { data } = await create()
 
@@ -878,6 +905,46 @@ medusaIntegrationTestRunner({
         expect((await state(data.product_id)).status).toBe("queued")
       })
 
+      it("tells the owner later about a failure when the message is not sent", async () => {
+        await create()
+        const { data: job } = await worker("POST", "claim")
+        telegramFails = true
+        await worker(
+          "POST",
+          `${job.id}/fail`,
+          { error: "The piece is flat", permanent: true },
+          job.lease,
+        )
+
+        telegramFails = false
+        await later()
+        await later("1 day")
+
+        expect(messages).toHaveLength(1)
+        expect(messages[0]).toContain("The piece is flat")
+      })
+
+      it("announces the photos of a render that failed before", async () => {
+        const { data } = await create()
+        const { data: job } = await worker("POST", "claim")
+        await worker(
+          "POST",
+          `${job.id}/fail`,
+          { error: "The piece is flat", permanent: true },
+          job.lease,
+        )
+        await api.post(
+          `/admin/product-models/${data.product_id}/retry`,
+          {},
+          admin,
+        )
+
+        await render()
+
+        expect(messages).toHaveLength(2)
+        expect(messages[1]).toContain("Fotos listas: Ciervo")
+      })
+
       it("does not bother the owner with failures that will be retried", async () => {
         await create()
         const { data: job } = await worker("POST", "claim")
@@ -926,6 +993,36 @@ medusaIntegrationTestRunner({
           [job.id, "pmodel_new", "other", "uploads"].sort(),
         )
         expect((await state(data.product_id)).status).toBe("rendering")
+      })
+
+      it("cleans the other files when one folder cannot be removed", async () => {
+        const old = new Date(Date.now() - 25 * 60 * 60 * 1000)
+        const stuck = join(folder, "pmodel_a", "inside")
+        for (const name of ["pmodel_a", "pmodel_b"]) {
+          mkdirSync(join(folder, name, "inside"), { recursive: true })
+          writeFileSync(join(folder, name, "inside", "part.stl"), STL)
+          await utimes(join(folder, name), old, old)
+        }
+        chmodSync(stuck, 0o500)
+
+        await cleanProductModels(getContainer())
+
+        chmodSync(stuck, 0o700)
+        expect(existsSync(join(folder, "pmodel_a"))).toBe(true)
+        expect(existsSync(join(folder, "pmodel_b"))).toBe(false)
+        rmSync(join(folder, "pmodel_a"), { recursive: true })
+      })
+
+      it("says so when the models folder cannot be read", async () => {
+        const file = `${folder}-file`
+        writeFileSync(file, "")
+        process.env.PRODUCT_MODELS_DIR = file
+
+        const cleaning = cleanProductModels(getContainer())
+        process.env.PRODUCT_MODELS_DIR = folder
+
+        await expect(cleaning).rejects.toThrow("ENOTDIR")
+        rmSync(file)
       })
 
       it("has nothing to clean before the first model", async () => {

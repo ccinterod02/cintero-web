@@ -89,12 +89,23 @@ export const reportFailedRender = async (
   container: MedusaContainer,
   job: RenderJob,
 ) => {
-  const product = await readProduct(container, job.product_id)
-  if (!product) return
-  await tellOwner(container, job.product_id, [
-    `No se han podido hacer las fotos: ${product.title}`,
-    job.error ?? "",
-  ])
+  try {
+    const product = await readProduct(container, job.product_id)
+    if (!product) return
+    const told = await tellOwner(container, job.product_id, [
+      `No se han podido hacer las fotos: ${product.title}`,
+      job.error ?? "",
+    ])
+    if (!told) return
+    await container
+      .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
+      .markNotified(job)
+  } catch (error) {
+    reportError(error, "Failed render notice")
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .error(`The owner was not told about product ${job.product_id}`)
+  }
 }
 
 const LONGEST_SLUG = 60
@@ -220,9 +231,7 @@ const applyResults = async (
   }
   const updated = await readProduct(container, product.id)
   const imageIds = new Map(updated!.images.map(({ id, url }) => [url, id]))
-  const variants = new Map(
-    product.variants.map((variant) => [variant.id, variant]),
-  )
+  const variants = new Set(updated!.variants.map(({ id }) => id))
   for (const { id, variant_ids } of job.combinations) {
     const add = photos
       .filter(({ combination }) => combination === id)
@@ -238,7 +247,7 @@ const applyResults = async (
       })
     }
   }
-  const sized = product.variants.filter(({ height }) => height)
+  const sized = updated!.variants.filter(({ height }) => height)
   if (sized.length > 0) {
     await updateProductVariantsWorkflow(container).run({
       input: {
@@ -287,7 +296,7 @@ export const deliverResults = async (
             ? `${expectedPhotos(job).length} fotos añadidas al borrador`
             : "El producto ya está publicado: revísalas y añádelas desde su ficha",
         ]))
-      if (told) await models.markNotified(job.id)
+      if (told) await models.markNotified(job)
     })
 
 const reportStuckDelivery = async (
@@ -307,6 +316,10 @@ export const resumeDeliveries = async (container: MedusaContainer) => {
     .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
     .undelivered()
   for (const job of jobs) {
+    if (job.status === "failed") {
+      await reportFailedRender(container, job)
+      continue
+    }
     try {
       await deliverResults(container, job)
     } catch (error) {

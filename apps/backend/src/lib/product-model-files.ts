@@ -139,7 +139,10 @@ const JOB_FOLDER = /^pmodel_/
 
 export const abandonedFolders = async (): Promise<string[]> => {
   const oldest = Date.now() - UPLOAD_LIFETIME_MS
-  const names = await readdir(modelsFolder()).catch(() => [])
+  const names = await readdir(modelsFolder()).catch((error) => {
+    if (error.code === "ENOENT") return []
+    throw error
+  })
   const found = await Promise.all(
     names
       .filter((name) => JOB_FOLDER.test(name))
