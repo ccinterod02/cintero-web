@@ -12,7 +12,9 @@ import {
 } from "@medusajs/medusa/core-flows"
 import { PRODUCT_MODEL_MODULE } from "../modules/product-model"
 import {
+  MAX_REDELIVERIES,
   VIEWS,
+  expectedPhotos,
   photoKey,
   type RenderJob,
   type Size,
@@ -64,7 +66,7 @@ const tellOwner = async (
 ) => {
   const token = process.env.TELEGRAM_BOT_TOKEN
   const chatId = process.env.TELEGRAM_CHAT_ID
-  if (!token || !chatId) return
+  if (!token || !chatId) return true
   const adminUrl = process.env.MEDUSA_ADMIN_URL
   const link = adminUrl ? ["", `${adminUrl}/products/${productId}`] : []
   try {
@@ -73,11 +75,13 @@ const tellOwner = async (
       chatId,
       text: [...lines, ...link].join("\n"),
     })
+    return true
   } catch (error) {
     reportError(error, "Telegram render alert")
     container
       .resolve(ContainerRegistrationKeys.LOGGER)
       .error(`Telegram render alert failed for product ${productId}`)
+    return false
   }
 }
 
@@ -150,6 +154,7 @@ const addPhotos = async (
   job: RenderJob,
   before: ProductRecord,
   created: string[],
+  approved: boolean,
 ) => {
   const photos = await publishPhotos(container, job, before, created)
   const product = await readProduct(container, before.id)
@@ -159,6 +164,7 @@ const addPhotos = async (
       "The product was deleted before its photos were added",
     )
   }
+  if (product.status === "published" && !approved) return null
   const existing = [...product.images].sort((a, b) => a.rank - b.rank)
   const known = new Set(existing.map(({ url }) => url))
   await updateProductsWorkflow(container).run({
@@ -180,18 +186,38 @@ const addPhotos = async (
   return photos
 }
 
+const forgetPhotos = async (container: MedusaContainer, created: string[]) => {
+  try {
+    await container.resolve(Modules.FILE).deleteFiles(created)
+  } catch (error) {
+    reportError(error, "Render photo cleanup")
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .error("Some photos that are not used could not be deleted")
+  }
+}
+
 const applyResults = async (
   container: MedusaContainer,
   job: RenderJob,
   product: ProductRecord,
+  approved: boolean,
 ) => {
   const created: string[] = []
-  const photos = await addPhotos(container, job, product, created).catch(
-    async (error) => {
-      await container.resolve(Modules.FILE).deleteFiles(created)
-      throw error
-    },
-  )
+  const photos = await addPhotos(
+    container,
+    job,
+    product,
+    created,
+    approved,
+  ).catch(async (error) => {
+    await forgetPhotos(container, created)
+    throw error
+  })
+  if (!photos) {
+    await forgetPhotos(container, created)
+    return false
+  }
   const updated = await readProduct(container, product.id)
   const imageIds = new Map(updated!.images.map(({ id, url }) => [url, id]))
   const variants = new Map(
@@ -226,44 +252,55 @@ const applyResults = async (
   await container
     .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
     .markApplied(job.id)
-  return photos.length
+  return true
 }
 
 export const deliverResults = async (
   container: MedusaContainer,
   { product_id }: RenderJob,
-  { approved = false, resumed = false } = {},
+  { approved = false } = {},
 ) =>
   container
     .resolve(Modules.LOCKING)
     .execute(`product-model-${product_id}`, async () => {
-      const job = await container
-        .resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
-        .ofProduct(product_id)
+      const models =
+        container.resolve<ProductModelModuleService>(PRODUCT_MODEL_MODULE)
+      const job = await models.ofProduct(product_id)
       const product = await readProduct(container, product_id)
-      if (!job || !product || job.applied_at) return
+      if (!job || !product) return
       if (job.status !== "ready") {
         throw new MedusaError(
           MedusaError.Types.CONFLICT,
           "The photos are not ready yet",
         )
       }
-      if (product.status === "published" && !approved) {
-        if (resumed) return
-        await tellOwner(container, product_id, [
+      const waiting = product.status === "published" && !approved
+      const applied =
+        Boolean(job.applied_at) ||
+        (!waiting && (await applyResults(container, job, product, approved)))
+      if (job.notified_at) return
+      const told =
+        approved ||
+        (await tellOwner(container, product_id, [
           `Fotos listas: ${product.title}`,
-          "El producto ya está publicado: revísalas y añádelas desde su ficha",
-        ])
-        return
-      }
-      const count = await applyResults(container, job, product)
-      if (!approved) {
-        await tellOwner(container, product_id, [
-          `Fotos listas: ${product.title}`,
-          `${count} fotos añadidas al borrador`,
-        ])
-      }
+          applied
+            ? `${expectedPhotos(job).length} fotos añadidas al borrador`
+            : "El producto ya está publicado: revísalas y añádelas desde su ficha",
+        ]))
+      if (told) await models.markNotified(job.id)
     })
+
+const reportStuckDelivery = async (
+  container: MedusaContainer,
+  job: RenderJob,
+) => {
+  const product = await readProduct(container, job.product_id)
+  if (!product) return
+  await tellOwner(container, job.product_id, [
+    `No se han podido añadir las fotos: ${product.title}`,
+    "Las fotos están hechas: vuelve a intentarlo desde su ficha",
+  ])
+}
 
 export const resumeDeliveries = async (container: MedusaContainer) => {
   const jobs = await container
@@ -271,12 +308,15 @@ export const resumeDeliveries = async (container: MedusaContainer) => {
     .undelivered()
   for (const job of jobs) {
     try {
-      await deliverResults(container, job, { resumed: true })
+      await deliverResults(container, job)
     } catch (error) {
       reportError(error, "Render delivery")
       container
         .resolve(ContainerRegistrationKeys.LOGGER)
         .error(`The photos of product ${job.product_id} were not added`)
+      if (job.delivery_attempts >= MAX_REDELIVERIES) {
+        await reportStuckDelivery(container, job)
+      }
     }
   }
   return jobs.length > 0

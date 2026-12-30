@@ -14,5 +14,10 @@ export const GET = async (req: MedusaStoreRequest, res: MedusaResponse) => {
   res.setHeader("content-type", "model/gltf-binary")
   res.setHeader("etag", `"${modelVersion(model)}"`)
   res.setHeader("content-length", (await stat(path)).size)
-  await pipeline(createReadStream(path), res)
+  try {
+    await pipeline(createReadStream(path), res)
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException
+    if (code !== "ERR_STREAM_PREMATURE_CLOSE") throw error
+  }
 }
