@@ -30,6 +30,11 @@ export type Problem =
   | "repeatedColors"
   | "sizes"
   | "repeatedSizes"
+  | "sizeLimits"
+
+const TALLEST_CM = 100
+const HIGHEST_PRICE = 100_000
+const MOST_SIZES = 6
 
 let lastId = 0
 
@@ -113,6 +118,14 @@ export const problemsOf = (form: ModelForm): Problem[] => {
     problems.push("sizes")
   } else if (hasRepeated(sizes.map(([height]) => height))) {
     problems.push("repeatedSizes")
+  }
+  if (
+    sizes.length > MOST_SIZES ||
+    sizes.some(
+      ([height, price]) => height > TALLEST_CM || price > HIGHEST_PRICE,
+    )
+  ) {
+    problems.push("sizeLimits")
   }
   return problems
 }
