@@ -8,7 +8,7 @@ import time
 
 import pytest
 from conftest import box_stl, make_job
-from PIL import Image
+from PIL import Image, ImageChops
 
 from render_worker.client import Halted
 from render_worker.compose import compose
@@ -266,3 +266,21 @@ def test_photographs_the_piece_in_its_colour_over_the_background(studio, make_pi
     assert green > 2 * max(red, blue)
     if view == "entera":
         assert near(photo.getpixel((10, 10)), WALL)
+
+
+@pytest.mark.blender
+@pytest.mark.parametrize("view", ["entera", "frente"])
+@pytest.mark.parametrize("size", [(40, 40, 40), (200, 200, 20), (20, 200, 20)])
+def test_the_whole_piece_fits_in_the_photo(studio, make_piece, view, size):
+    materials = {"body": {"hex": "00FF00", "roughness": 0.6}}
+    combination = make_job()["combinations"][0] | {"materials": materials}
+    piece = make_piece(("body", box_stl(*size)))
+
+    photo = Image.open(io.BytesIO(studio.photo(piece, combination, view, threading.Event())))
+
+    red, green, blue = photo.split()
+    others = ImageChops.lighter(red, blue).point(lambda value: min(2 * value, 255))
+    painted = ImageChops.subtract(green, others).point(lambda value: 255 * (value > 10))
+    left, _, right, _ = painted.getbbox()
+    assert left >= 30
+    assert right <= 1050
