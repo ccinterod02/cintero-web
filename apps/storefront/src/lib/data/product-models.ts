@@ -1,6 +1,8 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { FetchError } from "@medusajs/js-sdk"
+import { reportServerError } from "@modules/errors/lib/report-server-error"
 import type { ProductModel } from "@modules/products/lib/product-model"
 import { getCacheOptions } from "./cookies"
 
@@ -14,7 +16,10 @@ export async function getProductModel(
       { method: "GET", next, cache: "force-cache" },
     )
     return model
-  } catch {
+  } catch (error) {
+    if (!(error instanceof FetchError && error.status === 404)) {
+      await reportServerError(error, "Product model")
+    }
     return null
   }
 }
