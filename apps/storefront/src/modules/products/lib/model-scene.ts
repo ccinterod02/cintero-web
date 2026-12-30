@@ -112,6 +112,15 @@ const floor = () => {
   return ground
 }
 
+const surroundingsOf = (renderer: WebGLRenderer) => {
+  const generator = new PMREMGenerator(renderer)
+  const surroundings = new RoomEnvironment()
+  const environment = generator.fromScene(surroundings, 0.04)
+  surroundings.dispose()
+  generator.dispose()
+  return environment
+}
+
 const release = (root: Object3D) =>
   root.traverse((object) => {
     if (object instanceof Mesh || object instanceof LineSegments) {
@@ -159,11 +168,7 @@ export async function createModelScene({
   stage.prepend(canvas)
 
   const scene = new Scene()
-  const generator = new PMREMGenerator(renderer)
-  const surroundings = new RoomEnvironment()
-  const environment = generator.fromScene(surroundings, 0.04)
-  surroundings.dispose()
-  generator.dispose()
+  let environment = surroundingsOf(renderer)
   scene.environment = environment.texture
   scene.environmentIntensity = 0.42
   const sun = sunlight()
@@ -267,6 +272,9 @@ export async function createModelScene({
   }
 
   canvas.addEventListener("webglcontextrestored", () => {
+    environment.dispose()
+    environment = surroundingsOf(renderer)
+    scene.environment = environment.texture
     stale = true
   })
   const observer = new ResizeObserver(fit)

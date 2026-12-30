@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createModelScene } from "./model-scene"
 
-const { renderer, loadAsync, created } = vi.hoisted(() => ({
+const { renderer, loadAsync, created, surroundings } = vi.hoisted(() => ({
   renderer: {
     domElement: null as unknown as HTMLCanvasElement,
     shadowMap: {},
@@ -22,6 +22,7 @@ const { renderer, loadAsync, created } = vi.hoisted(() => ({
   },
   loadAsync: vi.fn(),
   created: vi.fn(),
+  surroundings: [] as { texture: null; dispose: () => void }[],
 }))
 
 vi.mock("three", async (original) => ({
@@ -33,7 +34,10 @@ vi.mock("three", async (original) => ({
     }
   },
   PMREMGenerator: class {
-    fromScene = () => ({ texture: null, dispose: vi.fn() })
+    fromScene = () => {
+      surroundings.push({ texture: null, dispose: vi.fn() })
+      return surroundings.at(-1)
+    }
     dispose = vi.fn()
   },
 }))
@@ -77,6 +81,7 @@ describe("createModelScene", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    surroundings.length = 0
     renderer.domElement = document.createElement("canvas")
     vi.stubGlobal(
       "ResizeObserver",
@@ -148,7 +153,7 @@ describe("createModelScene", () => {
   })
 
   it("draws again when the browser gives the graphics back", async () => {
-    const { draw } = await start()
+    const { scene, draw } = await start()
     draw()
     const before = renderer.render.mock.calls.length
 
@@ -156,6 +161,11 @@ describe("createModelScene", () => {
     draw()
 
     expect(renderer.render).toHaveBeenCalledTimes(before + 1)
+    expect(surroundings).toHaveLength(2)
+    scene.dispose()
+    for (const { dispose } of surroundings) {
+      expect(dispose).toHaveBeenCalledTimes(1)
+    }
   })
 
   it("takes no graphics memory when the piece cannot be loaded", async () => {
