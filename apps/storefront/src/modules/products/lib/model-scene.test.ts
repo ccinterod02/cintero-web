@@ -147,6 +147,17 @@ describe("createModelScene", () => {
     expect(drawn.children.some(({ visible }) => !visible)).toBe(true)
   })
 
+  it("draws again when the browser gives the graphics back", async () => {
+    const { draw } = await start()
+    draw()
+    const before = renderer.render.mock.calls.length
+
+    renderer.domElement.dispatchEvent(new Event("webglcontextrestored"))
+    draw()
+
+    expect(renderer.render).toHaveBeenCalledTimes(before + 1)
+  })
+
   it("takes no graphics memory when the piece cannot be loaded", async () => {
     loadAsync.mockRejectedValue(new Error("Not found"))
 

@@ -266,6 +266,9 @@ export async function createModelScene({
     renderer.render(scene, camera)
   }
 
+  canvas.addEventListener("webglcontextrestored", () => {
+    stale = true
+  })
   const observer = new ResizeObserver(fit)
   observer.observe(stage)
   fit()

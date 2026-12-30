@@ -192,4 +192,17 @@ describe("3D viewer", () => {
       screen.getByRole("button", { name: "viewer.close" }),
     ).toBeInTheDocument()
   })
+
+  it("recovers when another version of the model can be shown", async () => {
+    createModelScene.mockRejectedValueOnce(new Error("Not found"))
+    const { rerender } = renderProduct()
+    await open()
+    expect(await screen.findByRole("alert")).toBeInTheDocument()
+
+    rerender(page({ ...model, version: "v2" }))
+
+    await vi.waitFor(() => expect(scene.setHeight).toHaveBeenLastCalledWith(15))
+    expect(createModelScene).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
 })
