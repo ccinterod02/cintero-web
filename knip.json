@@ -8,6 +8,7 @@
         "instrumentation.ts",
         "src/api/**/route.ts",
         "src/api/middlewares.ts",
+        "src/jobs/*.ts",
         "src/subscribers/*.ts",
         "src/modules/*/index.ts",
         "src/modules/*/migrations/*.ts",

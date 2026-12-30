@@ -1,5 +1,6 @@
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   rmSync,
@@ -22,6 +23,7 @@ import {
   linkSalesChannelsToApiKeyWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import cleanProductModels from "../../src/jobs/clean-product-models"
 import { Migration20261230005500 } from "../../src/modules/product-model/migrations/Migration20261230005500"
 import { takeUploads } from "../../src/lib/product-model-files"
 
@@ -904,6 +906,30 @@ medusaIntegrationTestRunner({
           (await worker("POST", `${job.id}/heartbeat`, undefined, job.lease))
             .status,
         ).toBe(409)
+      })
+
+      it("cleans the files that a deletion left behind", async () => {
+        const { data } = await create()
+        const { data: job } = await worker("POST", "claim")
+        const old = new Date(Date.now() - 25 * 60 * 60 * 1000)
+        for (const name of ["pmodel_old", "pmodel_new", "other"]) {
+          mkdirSync(join(folder, name))
+          writeFileSync(join(folder, name, "part.stl"), STL)
+        }
+        for (const name of [job.id, "pmodel_old", "other", "uploads"]) {
+          await utimes(join(folder, name), old, old)
+        }
+
+        await cleanProductModels(getContainer())
+
+        expect(readdirSync(folder).sort()).toEqual(
+          [job.id, "pmodel_new", "other", "uploads"].sort(),
+        )
+        expect((await state(data.product_id)).status).toBe("rendering")
+      })
+
+      it("has nothing to clean before the first model", async () => {
+        await expect(cleanProductModels(getContainer())).resolves.not.toThrow()
       })
 
       it("knows nothing about products made by hand", async () => {

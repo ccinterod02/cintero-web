@@ -135,6 +135,22 @@ export const returnUploads = async (id: string, files: string[]) => {
 export const removeModelFiles = (id: string) =>
   rm(join(modelsFolder(), basename(id)), { recursive: true, force: true })
 
+const JOB_FOLDER = /^pmodel_/
+
+export const abandonedFolders = async (): Promise<string[]> => {
+  const oldest = Date.now() - UPLOAD_LIFETIME_MS
+  const names = await readdir(modelsFolder()).catch(() => [])
+  const found = await Promise.all(
+    names
+      .filter((name) => JOB_FOLDER.test(name))
+      .map(async (name) => {
+        const folder = await stat(join(modelsFolder(), name)).catch(() => null)
+        return folder && folder.mtimeMs < oldest ? [name] : []
+      }),
+  )
+  return found.flat()
+}
+
 export const removeUnusedFiles = async (id: string, used: string[]) => {
   const files = await readdir(join(modelsFolder(), basename(id)))
   await Promise.all(
