@@ -34,8 +34,8 @@ export function ModelViewerContainer({
   const [measures, setMeasures] = useState(true)
 
   const src = modelUrl(product.id, model)
-  const { size } = model
-  const natural = size.height / MILLIMETRES
+  const { width: long, depth: deep, height: tall } = model.size
+  const natural = tall / MILLIMETRES
   const heights = (product.variants ?? []).map((item) => item.height ?? natural)
   const tallest = Math.max(...heights, 0) || natural
   const chosen = variant ? (variant.height ?? natural) : undefined
@@ -53,7 +53,7 @@ export function ModelViewerContainer({
         if (left) return
         const next = await createModelScene({
           src,
-          size,
+          size: { width: long, depth: deep, height: tall },
           tallest,
           stage: stage.current!,
           labels: { x: width.current!, y: height.current!, z: depth.current! },
@@ -73,7 +73,7 @@ export function ModelViewerContainer({
       created?.dispose()
       setScene(null)
     }
-  }, [src, size, tallest, locale])
+  }, [src, long, deep, tall, tallest, locale])
 
   useEffect(() => {
     if (chosen) scene?.setHeight(chosen)

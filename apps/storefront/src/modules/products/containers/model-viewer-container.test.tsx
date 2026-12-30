@@ -63,16 +63,15 @@ const model = {
   },
 }
 
+const page = (shown: typeof model | null) => (
+  <ProductSelectionProvider product={product as never}>
+    <ProductGalleryContainer product={product as never} model={shown} />
+    <ProductPurchaseContainer product={product as never} countryCode="es" />
+  </ProductSelectionProvider>
+)
+
 const renderProduct = (withModel = true) =>
-  render(
-    <ProductSelectionProvider product={product as never}>
-      <ProductGalleryContainer
-        product={product as never}
-        model={withModel ? model : null}
-      />
-      <ProductPurchaseContainer product={product as never} countryCode="es" />
-    </ProductSelectionProvider>,
-  )
+  render(page(withModel ? model : null))
 
 const open = () =>
   userEvent.click(screen.getByRole("button", { name: "viewer.open" }))
@@ -126,6 +125,16 @@ describe("3D viewer", () => {
 
     expect(scene.setFinishes).toHaveBeenLastCalledWith(blue)
     expect(scene.setHeight).toHaveBeenLastCalledWith(20)
+    expect(createModelScene).toHaveBeenCalledTimes(1)
+    expect(scene.dispose).not.toHaveBeenCalled()
+  })
+
+  it("keeps the scene when the page refreshes with the same model", async () => {
+    const { rerender } = renderProduct()
+    await open()
+
+    rerender(page(structuredClone(model)))
+
     expect(createModelScene).toHaveBeenCalledTimes(1)
     expect(scene.dispose).not.toHaveBeenCalled()
   })

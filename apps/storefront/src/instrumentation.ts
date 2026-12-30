@@ -1,3 +1,4 @@
+import { reportServerError } from "@modules/errors/lib/report-server-error"
 import type { Instrumentation } from "next"
 
 export async function register() {
@@ -14,8 +15,5 @@ export const onRequestError: Instrumentation.onRequestError = async (
   request,
   context,
 ) => {
-  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.GLITCHTIP_DSN) {
-    const { capture } = await import("@modules/errors/lib/server-client")
-    capture(error, `${request.method} ${context.routePath}`)
-  }
+  await reportServerError(error, `${request.method} ${context.routePath}`)
 }
