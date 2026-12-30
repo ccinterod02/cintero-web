@@ -283,6 +283,23 @@ moduleIntegrationTestRunner<ProductModelModuleService>({
         expect((await read(id)).status).toBe("failed")
       })
 
+      it("does not take an old notice for a later failure", async () => {
+        await service.enqueue(request("prod_1"))
+        const failAgain = async () => {
+          const job = await service.claim()
+          return service.fail(job!.id, job!.lease!, "Flat", true)
+        }
+        const first = await failAgain()
+        await service.retry(first!.id)
+        const second = await failAgain()
+
+        await service.markNotified(first!)
+        expect((await service.ofProduct("prod_1"))!.notified_at).toBeNull()
+
+        await service.markNotified(second!)
+        expect((await service.ofProduct("prod_1"))!.notified_at).not.toBeNull()
+      })
+
       it("runs a failed job again when the owner asks", async () => {
         await enqueue()
         const job = (await service.claim())!

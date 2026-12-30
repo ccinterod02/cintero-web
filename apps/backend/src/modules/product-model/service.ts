@@ -102,11 +102,11 @@ class ProductModelModuleService extends MedusaService({ ProductModel }) {
     )
   }
 
-  async markNotified({ id, status }: RenderJob): Promise<void> {
+  async markNotified({ id, status, lease }: RenderJob): Promise<void> {
     await this.run(
       `update product_model set notified_at = now(), updated_at = now()
-       where id = ? and status = ? returning id`,
-      [id, status],
+       where id = ? and status = ? and lease = ? returning id`,
+      [id, status, lease],
     )
   }
 

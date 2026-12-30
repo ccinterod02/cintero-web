@@ -203,7 +203,7 @@ export const ModelForm = () => {
           )}
           <Section
             title={t("productModel.sizes")}
-            problems={shown("sizes", "repeatedSizes")}
+            problems={shown("sizes", "repeatedSizes", "sizeLimits")}
           >
             <SizesField
               sizes={form.sizes}
