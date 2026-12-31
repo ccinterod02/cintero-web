@@ -6684,8 +6684,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
+  glob@14.0.9:
+    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
   glob@7.2.3:
@@ -11595,7 +11595,7 @@ snapshots:
       compression: 1.8.2(supports-color@8.1.1)
       express: 5.3.0(supports-color@8.1.1)
       get-port: 7.2.0
-      glob: 14.0.7
+      glob: 14.0.9
       outdent: 0.8.0
       tailwindcss: 4.3.5
       vite: 8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
@@ -11775,7 +11775,7 @@ snapshots:
       express: 5.3.0(supports-color@8.1.1)
       fs-exists-cached: 1.0.0
       fs-extra: 11.4.1
-      glob: 14.0.7
+      glob: 14.0.9
       inquirer: 14.2.5(@types/node@20.19.43)
       is-valid-path: 0.1.1
       meant: 2.0.1
@@ -12050,7 +12050,7 @@ snapshots:
       cors: 2.8.6
       express: 5.3.0(supports-color@8.1.1)
       express-session: 1.19.0(supports-color@8.1.1)
-      glob: 14.0.7
+      glob: 14.0.9
       http-errors: 2.0.1
       jsonwebtoken: 9.0.3
       lodash.memoize: 4.1.2
@@ -14213,7 +14213,7 @@ snapshots:
   '@sentry/bundler-plugins@11.29.0(webpack@5.109.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@20.19.43)))':
     dependencies:
       '@sentry/core': 11.29.0
-      glob: 14.0.7
+      glob: 14.0.9
       magic-string: 1.4.5
       oxc-parser: 0.152.0
       sentry: 0.50.0
@@ -14223,7 +14223,7 @@ snapshots:
   '@sentry/bundler-plugins@11.29.0(webpack@5.109.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@22.20.5)))':
     dependencies:
       '@sentry/core': 11.29.0
-      glob: 14.0.7
+      glob: 14.0.9
       magic-string: 1.4.5
       oxc-parser: 0.152.0
       sentry: 0.50.0
@@ -14985,7 +14985,7 @@ snapshots:
       async-sema: 3.1.1
       bindings: 1.5.0
       estree-walker: 2.0.2
-      glob: 14.0.7
+      glob: 14.0.9
       graceful-fs: 4.2.12
       node-gyp-build: 4.8.4
       picomatch: 4.0.7
@@ -16976,7 +16976,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@14.0.7:
+  glob@14.0.9:
     dependencies:
       minimatch: 11.0.10
       minipass: 7.1.3
