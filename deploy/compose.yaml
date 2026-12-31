@@ -39,7 +39,26 @@ services:
     memswap_limit: 256m
     entrypoint: ["sh", "-ec"]
     command:
-      - umask 077 && dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump" && pg_dump --format=custom --file="$$dump.partial" && mv "$$dump.partial" "$$dump" && find /backups -name '*.dump' -mtime +30 -delete && find /backups -name '*.partial' -mtime +1 -delete
+      - |
+        umask 077
+        dump="/backups/$${PGDATABASE}-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+        pg_dump --format=custom --file="$$dump.partial"
+        mv "$$dump.partial" "$$dump"
+        find /backups -maxdepth 1 -name '*.dump' -mtime +30 -delete
+        find /backups -maxdepth 1 -name '*.partial' -mtime +1 -delete
+        cd /files
+        list() { find static models -path models/uploads -prune -o -type f -print; }
+        files="$$(list || list)"
+        printf '%s\n' "$$files" | while IFS= read -r file; do
+          version="$$(stat -c '%s %Y' "$$file")" || continue
+          [ "$$version" != "$$(stat -c '%s %Y' "/backups/files/$$file" 2>/dev/null)" ] || continue
+          mkdir -p "/backups/files/$$(dirname "$$file")"
+          cp -p "$$file" "/backups/files/$$file.partial" || {
+            [ ! -e "$$file" ] && continue
+            exit 1
+          }
+          mv "/backups/files/$$file.partial" "/backups/files/$$file"
+        done
     environment:
       PGHOST: cintero3d-db
       PGUSER: ${POSTGRES_USER:?}
@@ -51,6 +70,18 @@ services:
         target: /backups
         bind:
           create_host_path: false
+      - type: volume
+        source: cintero3d-medusa-static
+        target: /files/static
+        read_only: true
+        volume:
+          nocopy: true
+      - type: volume
+        source: cintero3d-medusa-models
+        target: /files/models
+        read_only: true
+        volume:
+          nocopy: true
     depends_on:
       cintero3d-db:
         condition: service_healthy
@@ -59,7 +90,7 @@ services:
       - cintero3d
 
   cintero3d-migrate:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.9@sha256:e379762971a47b83f08a1d0e28412e9870879bda8787c499f6019fb8da688512
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.10@sha256:f2e049abedc37c6b2d18b2f71ba3b8e6df131b562787c00bd64d6fa5e9dabaea
     container_name: cintero3d-migrate
     hostname: cintero3d-migrate.docker
     restart: "no"
@@ -85,7 +116,7 @@ services:
       - cintero3d
 
   cintero3d-medusa:
-    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.9@sha256:e379762971a47b83f08a1d0e28412e9870879bda8787c499f6019fb8da688512
+    image: ghcr.io/ccinterod02/cintero3d-medusa:0.1.10@sha256:f2e049abedc37c6b2d18b2f71ba3b8e6df131b562787c00bd64d6fa5e9dabaea
     container_name: cintero3d-medusa
     hostname: cintero3d-medusa.docker
     restart: unless-stopped
@@ -101,6 +132,8 @@ services:
       ADMIN_CORS: ${ADMIN_CORS:?}
       AUTH_CORS: ${AUTH_CORS:?}
       FILE_BACKEND_URL: ${FILE_BACKEND_URL:?}
+      PRODUCT_MODELS_DIR: /app/product-models
+      RENDER_SECRET: ${RENDER_SECRET:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       MEDUSA_ADMIN_URL: https://api-3d.${HOSTNAME_SERVER:?}/app
@@ -117,6 +150,7 @@ services:
       AUTHENTIK_ALLOWED_GROUP: ${AUTHENTIK_ALLOWED_GROUP:-cintero3d-admins}
     volumes:
       - cintero3d-medusa-static:/app/static
+      - cintero3d-medusa-models:/app/product-models
     depends_on:
       cintero3d-db:
         condition: service_healthy
@@ -136,12 +170,13 @@ services:
     networks:
       cintero3d:
         gw_priority: 1
+      cintero3d-render: {}
       ingress-net: {}
     labels:
       - traefik.enable=true
       - traefik.docker.network=ingress-net
       - traefik.http.services.cintero3d-medusa.loadbalancer.server.port=9000
-      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && !PathRegexp(`(?i)^/render(/|$$)`)
       - traefik.http.routers.cintero3d-medusa.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa.tls=true
       - traefik.http.routers.cintero3d-medusa.tls.certresolver=resolver
@@ -155,12 +190,13 @@ services:
       - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.regex=^https://([^/]+)/$$
       - traefik.http.middlewares.cintero3d-medusa-root-redirect.redirectregex.replacement=https://$${1}/app
       - traefik.http.routers.cintero3d-medusa-root.rule=Host(`api-3d.${HOSTNAME_SERVER:?}`) && Path(`/`)
+      - traefik.http.routers.cintero3d-medusa-root.priority=1000
       - traefik.http.routers.cintero3d-medusa-root.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-root.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa-root.tls=true
       - traefik.http.routers.cintero3d-medusa-root.tls.certresolver=resolver
       - traefik.http.routers.cintero3d-medusa-root.middlewares=crowdsec@file,cintero3d-medusa-root-redirect
-      - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`)
+      - traefik.http.routers.cintero3d-medusa-admin-lan.rule=Host(`admin-3d.${HOSTNAME_SERVER:?}`) && !PathRegexp(`(?i)^/render(/|$$)`)
       - traefik.http.routers.cintero3d-medusa-admin-lan.service=cintero3d-medusa
       - traefik.http.routers.cintero3d-medusa-admin-lan.entrypoints=websecure
       - traefik.http.routers.cintero3d-medusa-admin-lan.tls=true
@@ -178,7 +214,7 @@ services:
       - traefik.http.routers.cintero3d-medusa-store-write.middlewares=crowdsec@file,cintero3d-medusa-ratelimit
 
   cintero3d-storefront:
-    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.9@sha256:551d675aa58a5a3572b8246704f46b1eeaa2fe9ca02ea6f01a5d64f91a7d9be5
+    image: ghcr.io/ccinterod02/cintero3d-storefront:0.1.10@sha256:be879937e7ebde4a00b0abca093d16cd1b5c57d97f77fd0d2241e8af75fcc322
     container_name: cintero3d-storefront
     hostname: cintero3d-storefront.docker
     restart: unless-stopped
@@ -374,6 +410,7 @@ services:
 volumes:
   cintero3d-db-data:
   cintero3d-medusa-static:
+  cintero3d-medusa-models:
   cintero3d-storefront-images:
   cintero3d-umami-db-data:
   cintero3d-glitchtip-db-data:
@@ -381,5 +418,8 @@ volumes:
 networks:
   cintero3d:
     name: cintero3d
+  cintero3d-render:
+    name: cintero3d-render
+    internal: true
   ingress-net:
     external: true
